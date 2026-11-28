@@ -29,6 +29,7 @@ describe("Marketplace integration", () => {
     name: "Gather Test Wedding Hall",
     description: "A test venue for marketplace integration",
     type: "WEDDING_HALL",
+    supportedEventTypes: ["WEDDING"],
     address: "123 Test Street",
     city: "Cairo",
     capacity: 300,
@@ -258,6 +259,18 @@ describe("Marketplace integration", () => {
     assert.equal(response.status, 400);
   });
 
+  it("rejects duplicate supported event types", async () => {
+    const response = await request(app)
+      .post("/api/venues")
+      .set("Cookie", `accessToken=${providerToken}`)
+      .send({
+        ...venueData,
+        supportedEventTypes: ["WEDDING", "WEDDING"],
+      });
+
+    assert.equal(response.status, 400);
+  });
+
   it("allows the public to retrieve a venue", async () => {
     const response = await request(app).get(`/api/venues/${venueId}`);
 
@@ -286,6 +299,39 @@ describe("Marketplace integration", () => {
     const response = await request(app)
       .get("/api/venues")
       .query({ type: "INVALID_TYPE" });
+
+    assert.equal(response.status, 400);
+  });
+  it("filters venues by supported event type", async () => {
+    const response = await request(app)
+      .get("/api/venues")
+      .query({ supportedEventType: "WEDDING" });
+
+    assert.equal(response.status, 200);
+
+    assert.ok(
+      response.body.data.venues.some(
+        (venue: { id: string }) => venue.id === venueId,
+      ),
+    );
+
+    const birthdayResponse = await request(app)
+      .get("/api/venues")
+      .query({ supportedEventType: "BIRTHDAY" });
+
+    assert.equal(birthdayResponse.status, 200);
+
+    assert.ok(
+      !birthdayResponse.body.data.venues.some(
+        (venue: { id: string }) => venue.id === venueId,
+      ),
+    );
+  });
+
+  it("rejects invalid supported event type filters", async () => {
+    const response = await request(app)
+      .get("/api/venues")
+      .query({ supportedEventType: "INVALID_EVENT" });
 
     assert.equal(response.status, 400);
   });
