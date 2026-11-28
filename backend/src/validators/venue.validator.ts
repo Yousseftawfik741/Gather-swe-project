@@ -1,4 +1,3 @@
-
 import { z } from "zod";
 
 export const venueTypes = [
@@ -24,7 +23,12 @@ export const createVenueSchema = z.object({
   name: z.string().trim().min(2).max(150),
   description: z.string().trim().min(1).max(3000),
   type: z.enum(venueTypes),
-  supportedEventTypes: z.array(z.enum(supportedEventTypes)).default([]),
+  supportedEventTypes: z
+    .array(z.enum(supportedEventTypes))
+    .refine((types) => new Set(types).size === types.length, {
+      message: "Supported event types must be unique",
+    })
+    .default([]),
   address: z.string().trim().min(3).max(500),
   city: z.string().trim().min(2).max(100),
   capacity: z.number().int().positive(),
