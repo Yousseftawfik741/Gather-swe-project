@@ -67,6 +67,19 @@ export async function register(
       data: { user },
     });
   } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "P2002"
+    ) {
+      res.status(409).json({
+        success: false,
+        message: "Email is already registered",
+      });
+      return;
+    }
+
     next(error);
   }
 }
@@ -130,19 +143,6 @@ export async function login(
       },
     });
   } catch (error) {
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "P2002"
-    ) {
-      res.status(409).json({
-        success: false,
-        message: "Email is already registered",
-      });
-      return;
-    }
-
     next(error);
   }
 }
