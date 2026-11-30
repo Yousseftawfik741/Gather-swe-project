@@ -3,6 +3,8 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import EventCategories from './components/EventCategories';
 import Footer from './components/Footer';
+import Login from './pages/Login';
+import Register from './pages/Register';
 import Venues from './pages/Venues';
 import VenueDetails from './pages/VenueDetails';
 
@@ -42,6 +44,8 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
         <Route path="/venues" element={<VenuesPage />} />
         <Route path="/venues/:venueId" element={<VenueDetailsPage />} />
         <Route path="/venue-details" element={<Navigate to="/venues/venue-001" replace />} />
