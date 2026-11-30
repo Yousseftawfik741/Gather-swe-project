@@ -10,9 +10,8 @@ The Events API provides event creation, retrieval, updating and deletion using E
 - Input validation implemented.
 - Five CRUD endpoints implemented.
 - Database and isolated HTTP integration tests passed.
-- Production authentication integration pending.
-- Main server integration pending.
-
+- Production authentication middleware integrated.
+- Database-backed Events router mounted in the main Express application.
 ## Base URL
 
 `http://localhost:5000/api/events`
@@ -23,8 +22,9 @@ All database-backed event endpoints require authentication.
 
 The event owner ID is obtained from the authenticated user identity, never from the request body.
 
-The final authentication mechanism will be confirmed after integration with the authentication API.
+The Events router uses the existing authenticateToken middleware. The authenticated user ID is obtained from the server-side authenticated request context.
 
+The event owner ID is never accepted from the request body.
 ## Endpoints
 
 | Method | Endpoint | Description |
@@ -193,8 +193,7 @@ HTTP integration tests use simulated authentication, not production authenticati
 
 ## Current Limitations
 
-- Production authentication integration is pending.
-- The database router is not yet mounted in the main server.
+
 - Collaborator access and approval workflows are not implemented.
 - Event status transitions are not implemented.
 - Linked-record deletion restrictions require additional testing.
