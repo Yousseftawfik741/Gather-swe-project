@@ -7,15 +7,20 @@ function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const scrollToEvents = () => {
+    const eventsSection = document.getElementById('events');
+
+    if (typeof eventsSection?.scrollIntoView === 'function') {
+      eventsSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
+
   useEffect(() => {
     if (location.pathname === '/' && location.hash === '#events') {
-      const timer = setTimeout(() => {
-        document.getElementById('events')?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
-        });
-      }, 100);
-
+      const timer = setTimeout(scrollToEvents, 100);
       return () => clearTimeout(timer);
     }
   }, [location.pathname, location.hash]);
@@ -25,10 +30,7 @@ function Navbar() {
     setMenuOpen(false);
 
     if (location.pathname === '/') {
-      document.getElementById('events')?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
+      scrollToEvents();
     } else {
       navigate('/#events');
     }
