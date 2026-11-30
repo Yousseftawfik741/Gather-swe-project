@@ -193,7 +193,13 @@ function Venues() {
             <button
               type="button"
               className="venues-search-button"
-              onClick={() => setAdvancedOpen(false)}
+              onClick={() => {
+                setAdvancedOpen(false);
+                document.querySelector('.venues-results')?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'start'
+                });
+              }}
             >
               Search venues
             </button>

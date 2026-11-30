@@ -406,7 +406,7 @@ function VenueDetails() {
 
                 <p>
                   This is fictional demonstration information, not the
-                  verified address of The Grand Garden.
+                  verified venue address.
                 </p>
 
                 <div className="venue-nearby-landmarks">
