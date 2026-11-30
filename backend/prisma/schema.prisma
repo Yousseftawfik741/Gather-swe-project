@@ -105,6 +105,15 @@ enum CancellationStatus {
   COMPLETED
 }
 
+enum NotificationType {
+  BOOKING_REQUESTED
+  BOOKING_CONFIRMED
+  BOOKING_REJECTED
+  CANCELLATION_REQUESTED
+  CANCELLATION_APPROVED
+  CANCELLATION_REJECTED
+}
+
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   firstName    String
@@ -129,6 +138,7 @@ model User {
   reviewedChanges  EventChangeRequest[] @relation("ChangeReviewer")
 
   bookingCancellations BookingCancellation[] @relation("CancellationRequester")
+  notifications        Notification[]
 }
 
 model Provider {
@@ -338,6 +348,7 @@ model Booking {
 
   cancellations  BookingCancellation[]
   changeRequests EventChangeRequest[]
+  notifications  Notification[]
 
   @@unique([id, eventId])
   @@index([eventId, status])
@@ -372,4 +383,24 @@ model BookingCancellation {
   @@index([bookingId, requestedAt])
   @@index([requestedById])
   @@index([status])
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  bookingId String?          @db.Uuid
+  type      NotificationType
+  title     String
+  message   String
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  readAt    DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  booking Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([userId, isRead, createdAt])
+  @@index([bookingId])
 }
