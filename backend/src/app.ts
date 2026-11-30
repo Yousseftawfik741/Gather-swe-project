@@ -7,8 +7,15 @@ import errorHandler from "./middleware/error.middleware";
 import authRoutes from "./routes/auth.routes";
 import providerRoutes from "./routes/provider.routes";
 import venueRoutes from "./routes/venue.routes";
+import { authenticateToken, AuthenticatedRequest } from "./middleware/auth.middleware";
+import { createEventsRouter } from "./routes/events.database";
 
 const app = express();
+
+const eventsRouter = createEventsRouter(
+  authenticateToken,
+  (req) => (req as AuthenticatedRequest).userId,
+);
 
 app.use(helmet());
 
@@ -32,6 +39,7 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/providers", providerRoutes);
 app.use("/api/venues", venueRoutes);
+app.use("/api/events", eventsRouter);
 
 app.use(errorHandler);
 
