@@ -1,24 +1,55 @@
-
 import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import './Navbar.css';
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (location.pathname === '/' && location.hash === '#events') {
+      const timer = setTimeout(() => {
+        document.getElementById('events')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }, 100);
+
+      return () => clearTimeout(timer);
+    }
+  }, [location.pathname, location.hash]);
+
+  const handleEventsClick = (event) => {
+    event.preventDefault();
+    setMenuOpen(false);
+
+    if (location.pathname === '/') {
+      document.getElementById('events')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    } else {
+      navigate('/#events');
+    }
+  };
 
   const links = [
-    { label: 'Home', href: '#home' },
-    { label: 'Events', href: '#events' }
+    { label: 'Home', href: '/' },
+    { label: 'Events', href: '/#events', onClick: handleEventsClick },
+    { label: 'Venues', href: '/venues' }
   ];
 
   return (
     <header className="navbar">
-      <a
-        href="#home"
+      <Link
+        to="/"
         className="navbar-logo"
         onClick={() => setMenuOpen(false)}
       >
         Gather<span>.</span>
-      </a>
+      </Link>
 
       <button
         className="navbar-toggle"
@@ -38,13 +69,13 @@ function Navbar() {
         aria-label="Main navigation"
       >
         {links.map((link) => (
-          <a
+          <Link
             key={link.label}
-            href={link.href}
-            onClick={() => setMenuOpen(false)}
+            to={link.href}
+            onClick={link.onClick || (() => setMenuOpen(false))}
           >
             {link.label}
-          </a>
+          </Link>
         ))}
       </nav>
     </header>

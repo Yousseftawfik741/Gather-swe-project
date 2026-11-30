@@ -1,9 +1,10 @@
-
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import EventCategories from './components/EventCategories';
 import Footer from './components/Footer';
+import Venues from './pages/Venues';
+import VenueDetails from './pages/VenueDetails';
 
 function Home() {
   return (
@@ -16,11 +17,35 @@ function Home() {
   );
 }
 
+function VenuesPage() {
+  return (
+    <div className="venues-layout-page">
+      <Navbar />
+      <Venues />
+      <Footer />
+    </div>
+  );
+}
+
+function VenueDetailsPage() {
+  return (
+    <div className="venue-details-layout-page">
+      <Navbar />
+      <VenueDetails />
+      <Footer />
+    </div>
+  );
+}
+
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/venues" element={<VenuesPage />} />
+        <Route path="/venues/:venueId" element={<VenueDetailsPage />} />
+        <Route path="/venue-details" element={<Navigate to="/venues/venue-001" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
