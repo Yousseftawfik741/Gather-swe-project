@@ -1,25 +1,56 @@
-
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import './Navbar.css';
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const scrollToEvents = () => {
+    const eventsSection = document.getElementById('events');
+
+    if (typeof eventsSection?.scrollIntoView === 'function') {
+      eventsSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (location.pathname === '/' && location.hash === '#events') {
+      const timer = setTimeout(scrollToEvents, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [location.pathname, location.hash]);
+
+  const handleEventsClick = (event) => {
+    event.preventDefault();
+    setMenuOpen(false);
+
+    if (location.pathname === '/') {
+      scrollToEvents();
+    } else {
+      navigate('/#events');
+    }
+  };
 
   const links = [
-    { label: 'Home', href: '#home' },
-    { label: 'Events', href: '#events' }
+    { label: 'Home', href: '/' },
+    { label: 'Events', href: '/#events', onClick: handleEventsClick },
+    { label: 'Venues', href: '/venues' }
   ];
 
   return (
     <header className="navbar">
-      <a
-        href="#home"
+      <Link
+        to="/"
         className="navbar-logo"
         onClick={() => setMenuOpen(false)}
       >
         Gather<span>.</span>
-      </a>
+      </Link>
 
       <button
         type="button"
@@ -40,13 +71,13 @@ function Navbar() {
         aria-label="Main navigation"
       >
         {links.map((link) => (
-          <a
+          <Link
             key={link.label}
-            href={link.href}
-            onClick={() => setMenuOpen(false)}
+            to={link.href}
+            onClick={link.onClick || (() => setMenuOpen(false))}
           >
             {link.label}
-          </a>
+          </Link>
         ))}
 
         <div className="navbar-actions">
