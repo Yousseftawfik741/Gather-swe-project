@@ -40,38 +40,34 @@ describe('Gather homepage', () => {
     });
   });
 
-  test('navigation contains only implemented destinations', () => {
+  test('navigation contains implemented destinations', () => {
     render(<App />);
 
     const navigation = screen.getByRole('navigation', {
       name: 'Main navigation'
     });
 
-    expect(
-      within(navigation).getByRole('link', { name: 'Home' })
-    ).toHaveAttribute('href', '#home');
+    expect(within(navigation).getByRole('link', { name: 'Home' }))
+      .toHaveAttribute('href', '/');
 
-    expect(
-      within(navigation).getByRole('link', { name: 'Events' })
-    ).toHaveAttribute('href', '#events');
+    expect(within(navigation).getByRole('link', { name: 'Events' }))
+      .toHaveAttribute('href', '/#events');
 
-    expect(
-      within(navigation).getByRole('link', { name: 'Log In' })
-    ).toHaveAttribute('href', '/login');
+    expect(within(navigation).getByRole('link', { name: 'Venues' }))
+      .toHaveAttribute('href', '/venues');
 
-    expect(
-      within(navigation).getByRole('link', { name: 'Sign Up' })
-    ).toHaveAttribute('href', '/register');
+    expect(within(navigation).getByRole('link', { name: 'Log In' }))
+      .toHaveAttribute('href', '/login');
 
-    ['Venues', 'Services', 'Packages', 'My Events'].forEach(
-      (label) => {
-        expect(
-          within(navigation).queryByRole('link', { name: label })
-        ).not.toBeInTheDocument();
-      }
-    );
+    expect(within(navigation).getByRole('link', { name: 'Sign Up' }))
+      .toHaveAttribute('href', '/register');
+
+    ['Services', 'Packages', 'My Events'].forEach((label) => {
+      expect(
+        within(navigation).queryByRole('link', { name: label })
+      ).not.toBeInTheDocument();
+    });
   });
-
   test('Hero buttons navigate to the existing events section', () => {
     render(<App />);
 
