@@ -1,4 +1,3 @@
-
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -10,7 +9,7 @@ import venueRoutes from "./routes/venue.routes";
 import { authenticateToken, AuthenticatedRequest } from "./middleware/auth.middleware";
 import { createEventsRouter } from "./routes/events.database";
 import bookingRoutes from "./routes/booking.routes";
-
+import notificationRoutes from "./routes/notification.routes";
 
 const app = express();
 
@@ -43,6 +42,7 @@ app.use("/api/providers", providerRoutes);
 app.use("/api/venues", venueRoutes);
 app.use("/api/events", eventsRouter);
 app.use("/api/bookings", bookingRoutes);
+app.use("/api/notifications", notificationRoutes);
 app.use(errorHandler);
 
 export default app;

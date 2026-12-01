@@ -1,6 +1,11 @@
 import { prisma } from "../config/database";
 import type { CreateBookingInput } from "../validators/booking.validator";
 import type { Prisma } from "../generated/prisma/client";
+import {
+  getNotificationMessage,
+  type NotificationMessageType
+} from "../utils/notification.messages";
+
 
 const ACTIVE_BOOKING_STATUSES = [
   "PENDING",
@@ -68,6 +73,25 @@ async function withSerializableRetry<T>(
   );
 }
 
+async function createBookingNotification(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  bookingId: string,
+  type: NotificationMessageType
+) {
+  const content = getNotificationMessage(type);
+
+  return tx.notification.create({
+    data: {
+      userId,
+      bookingId,
+      type,
+      title: content.title,
+      message: content.message
+    }
+  });
+}
+
 
 function getVenueEndDate(startDate: Date, endDate: Date | null) {
   return endDate ?? new Date(startDate.getTime() + DEFAULT_VENUE_DURATION_MS);
@@ -107,6 +131,13 @@ export async function createBooking(
           },
           supportedEventTypes: {
             has: event.type
+          }
+        },
+        include: {
+          provider: {
+            select: {
+              userId: true
+            }
           }
         }
       });
@@ -161,7 +192,7 @@ export async function createBooking(
         );
       }
 
-      return tx.booking.create({
+      const booking = await tx.booking.create({
         data: {
           eventId: event.id,
           venueId: venue.id,
@@ -174,6 +205,15 @@ export async function createBooking(
           event: true
         }
       });
+
+      await createBookingNotification(
+        tx,
+        venue.provider.userId,
+        booking.id,
+        "BOOKING_REQUESTED"
+      );
+
+      return booking;
     }
 
     const servicePackage = await tx.servicePackage.findFirst({
@@ -184,6 +224,17 @@ export async function createBooking(
           isActive: true,
           provider: {
             status: "APPROVED"
+          }
+        }
+      },
+      include: {
+        service: {
+          include: {
+            provider: {
+              select: {
+                userId: true
+              }
+            }
           }
         }
       }
@@ -234,7 +285,7 @@ export async function createBooking(
       );
     }
 
-    return tx.booking.create({
+    const booking = await tx.booking.create({
       data: {
         eventId: event.id,
         servicePackageId: servicePackage.id,
@@ -251,6 +302,15 @@ export async function createBooking(
         event: true
       }
     });
+
+    await createBookingNotification(
+      tx,
+      servicePackage.service.provider.userId,
+      booking.id,
+      "BOOKING_REQUESTED"
+    );
+
+    return booking;
   });
 }
 
@@ -412,6 +472,9 @@ export async function respondToBooking(
             }
           }
         ]
+      },
+      include: {
+        event: true
       }
     });
 
@@ -439,6 +502,15 @@ export async function respondToBooking(
       );
     }
 
+    await createBookingNotification(
+      tx,
+      booking.event.ownerId,
+      booking.id,
+      status === "CONFIRMED"
+        ? "BOOKING_CONFIRMED"
+        : "BOOKING_REJECTED"
+    );
+
     return tx.booking.findUniqueOrThrow({
       where: {
         id: bookingId
@@ -462,7 +534,29 @@ export async function requestBookingCancellation(
         }
       },
       include: {
-        cancellations: true
+        cancellations: true,
+        venue: {
+          include: {
+            provider: {
+              select: {
+                userId: true
+              }
+            }
+          }
+        },
+        servicePackage: {
+          include: {
+            service: {
+              include: {
+                provider: {
+                  select: {
+                    userId: true
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     });
 
@@ -508,7 +602,7 @@ export async function requestBookingCancellation(
       );
     }
 
-    return tx.bookingCancellation.create({
+    const cancellation = await tx.bookingCancellation.create({
       data: {
         bookingId,
         requestedById: customerId,
@@ -517,6 +611,26 @@ export async function requestBookingCancellation(
         status: "REQUESTED"
       }
     });
+
+    const providerUserId =
+      booking.venue?.provider.userId ??
+      booking.servicePackage?.service.provider.userId;
+
+    if (!providerUserId) {
+      throw new BookingServiceError(
+        "Booking provider could not be found",
+        500
+      );
+    }
+
+    await createBookingNotification(
+      tx,
+      providerUserId,
+      booking.id,
+      "CANCELLATION_REQUESTED"
+    );
+
+    return cancellation;
   });
 }
 
@@ -555,7 +669,11 @@ export async function respondToCancellation(
         }
       },
       include: {
-        booking: true
+        booking: {
+          include: {
+            event: true
+          }
+        }
       }
     });
 
@@ -605,6 +723,15 @@ export async function respondToCancellation(
         409
       );
     }
+
+    await createBookingNotification(
+      tx,
+      cancellation.booking.event.ownerId,
+      cancellation.bookingId,
+      status === "COMPLETED"
+        ? "CANCELLATION_APPROVED"
+        : "CANCELLATION_REJECTED"
+    );
 
     return tx.bookingCancellation.findUniqueOrThrow({
       where: {
