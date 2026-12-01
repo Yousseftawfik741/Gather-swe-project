@@ -161,6 +161,20 @@ async function runTests() {
     assert.equal(Number(venueBooking.totalPrice), 5000);
     assert.equal(venueBooking.currency, "EGP");
 
+const venueBookingNotification =
+  await prisma.notification.findFirst({
+    where: {
+      userId: providerUserId,
+      bookingId: venueBooking.id,
+      type: "BOOKING_REQUESTED"
+    }
+  });
+
+assert.ok(venueBookingNotification);
+assert.equal(venueBookingNotification.isRead, false);
+
+console.log("PASS: Create venue booking notification");
+
     console.log("PASS: Create venue booking with database price");
 
     await assert.rejects(
@@ -237,6 +251,19 @@ async function runTests() {
 
     assert.equal(confirmedBooking.status, "CONFIRMED");
 
+const confirmedNotification =
+  await prisma.notification.findFirst({
+    where: {
+      userId: customerId,
+      bookingId: venueBooking.id,
+      type: "BOOKING_CONFIRMED"
+    }
+  });
+
+assert.ok(confirmedNotification);
+
+console.log("PASS: Notify customer when booking is confirmed");
+
     console.log("PASS: Provider confirms booking");
 
     await assert.rejects(
@@ -285,6 +312,19 @@ async function runTests() {
 
     assert.equal(rejectedBooking.status, "REJECTED");
 
+const rejectedNotification =
+  await prisma.notification.findFirst({
+    where: {
+      userId: customerId,
+      bookingId: serviceBooking.id,
+      type: "BOOKING_REJECTED"
+    }
+  });
+
+assert.ok(rejectedNotification);
+
+console.log("PASS: Notify customer when booking is rejected");
+
     console.log("PASS: Provider rejects booking");
 
     const cancellation = await requestBookingCancellation(
@@ -294,6 +334,19 @@ async function runTests() {
     );
 
     assert.equal(cancellation.status, "REQUESTED");
+
+const cancellationRequestedNotification =
+  await prisma.notification.findFirst({
+    where: {
+      userId: providerUserId,
+      bookingId: venueBooking.id,
+      type: "CANCELLATION_REQUESTED"
+    }
+  });
+
+assert.ok(cancellationRequestedNotification);
+
+console.log("PASS: Notify provider when cancellation is requested");
 
     console.log("PASS: Customer requests booking cancellation");
 
@@ -341,6 +394,18 @@ async function runTests() {
 
     assert.equal(rejectedCancellation.status, "PROVIDER_REJECTED");
 
+const cancellationRejectedNotification =
+  await prisma.notification.findFirst({
+    where: {
+      userId: customerId,
+      bookingId: venueBooking.id,
+      type: "CANCELLATION_REJECTED"
+    }
+  });
+
+assert.ok(cancellationRejectedNotification);
+console.log("PASS: Cancellation rejection notification");
+
     console.log("PASS: Provider rejects cancellation");
 
     const restoredBooking = await getCustomerBookingById(
@@ -366,6 +431,19 @@ async function runTests() {
     );
 
     assert.equal(completedCancellation.status, "COMPLETED");
+
+const cancellationApprovedNotification =
+  await prisma.notification.findFirst({
+    where: {
+      userId: customerId,
+      bookingId: venueBooking.id,
+      type: "CANCELLATION_APPROVED"
+    }
+  });
+
+assert.ok(cancellationApprovedNotification);
+console.log("PASS: Cancellation approval notification");
+
     assert.ok(completedCancellation.completedAt);
 
     console.log("PASS: Complete booking cancellation");
@@ -603,6 +681,19 @@ assert.equal(concurrentConfirmedBooking.status, "CONFIRMED");
         }
       }
     });
+
+await prisma.notification.deleteMany({
+  where: {
+    userId: {
+      in: [
+        customerId,
+        otherCustomerId,
+        providerUserId,
+        otherProviderUserId
+      ]
+    }
+  }
+});
 
     await prisma.booking.deleteMany({
       where: {
