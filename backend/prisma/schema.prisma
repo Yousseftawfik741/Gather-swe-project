@@ -432,7 +432,6 @@ model EventDraft {
 
   owner User @relation("EventDraftOwner", fields: [ownerId], references: [id], onDelete: Restrict)
 
-  completedEvent Event? @relation("DraftCompletedEvent", fields: [completedEventId], references: [id], onDelete: Restrict)
-
+completedEvent Event? @relation("DraftCompletedEvent", fields: [completedEventId], references: [id], onDelete: SetNull)
   @@index([ownerId, updatedAt])
 }
