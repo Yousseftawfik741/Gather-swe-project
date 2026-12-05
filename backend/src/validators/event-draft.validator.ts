@@ -29,5 +29,8 @@ export const eventDraftUpdateSchema = eventDraftSchema.refine(
 export type EventDraftInput = z.infer<typeof eventDraftSchema>;
 
 export type EventDraftUpdateInput = z.infer<
-  typeof eventDraftUpdateSchema
+typeof eventDraftUpdateSchema
 >;
+export const eventDraftCompletionSchema = eventSchema;
+
+export type EventDraftCompletionInput = z.infer<typeof eventDraftCompletionSchema>;

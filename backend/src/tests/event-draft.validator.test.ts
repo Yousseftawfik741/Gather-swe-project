@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   eventDraftIdSchema,
   eventDraftSchema,
-  eventDraftUpdateSchema
+  eventDraftUpdateSchema,
+  eventDraftCompletionSchema
 } from "../validators/event-draft.validator";
 
 test("accepts an empty event draft", () => {
@@ -170,6 +171,87 @@ test("accepts a valid draft ID", () => {
 test("rejects an invalid draft ID", () => {
   assert.equal(
     eventDraftIdSchema.safeParse("invalid-id").success,
+    false
+  );
+});
+
+const completeDraft = {
+  title: "My Wedding",
+  type: "WEDDING",
+  startDate: "2027-06-15T18:00:00+02:00",
+  timeZone: "Africa/Cairo"
+};
+
+test("accepts a complete event draft", () => {
+  assert.equal(
+    eventDraftCompletionSchema.safeParse(completeDraft).success,
+    true
+  );
+});
+
+test("rejects completion of an empty draft", () => {
+  assert.equal(
+    eventDraftCompletionSchema.safeParse({}).success,
+    false
+  );
+});
+
+test("rejects completion without a title", () => {
+  assert.equal(
+    eventDraftCompletionSchema.safeParse({
+      ...completeDraft,
+      title: undefined
+    }).success,
+    false
+  );
+});
+
+test("rejects completion without an event type", () => {
+  assert.equal(
+    eventDraftCompletionSchema.safeParse({
+      ...completeDraft,
+      type: undefined
+    }).success,
+    false
+  );
+});
+
+test("rejects completion without a start date", () => {
+  assert.equal(
+    eventDraftCompletionSchema.safeParse({
+      ...completeDraft,
+      startDate: undefined
+    }).success,
+    false
+  );
+});
+
+test("rejects completion without a time zone", () => {
+  assert.equal(
+    eventDraftCompletionSchema.safeParse({
+      ...completeDraft,
+      timeZone: undefined
+    }).success,
+    false
+  );
+});
+
+test("rejects completion with invalid date order", () => {
+  assert.equal(
+    eventDraftCompletionSchema.safeParse({
+      ...completeDraft,
+      endDate: "2027-06-15T16:00:00+02:00"
+    }).success,
+    false
+  );
+});
+
+test("rejects completion with client-supplied ownership", () => {
+  assert.equal(
+    eventDraftCompletionSchema.safeParse({
+      ...completeDraft,
+      ownerId: "another-user"
+    }).success,
     false
   );
 });

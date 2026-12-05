@@ -181,7 +181,9 @@ database and API coordination:
 
 ## Current Verification
 
-- Draft validation tests: 20 passed.
-- Full backend regression tests: 111 passed.
+- Draft input validation tests: 20 passed.
+- Draft completion validation tests: 8 passed.
+- Total draft validation tests: 28 passed.
+- Full backend regression tests: 119 passed.
 - TypeScript verification: Passed.
 - Backend build: Passed.
