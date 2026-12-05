@@ -1,0 +1,33 @@
+import { z } from "zod";
+import { eventSchema } from "./event.validator";
+
+export const eventDraftIdSchema = z.uuid();
+
+export const eventDraftSchema = z.object(
+  eventSchema.shape
+).partial().strict().refine(
+  (data) => {
+    if (!data.startDate || !data.endDate) {
+      return true;
+    }
+
+    return new Date(data.endDate) > new Date(data.startDate);
+  },
+  {
+    message: "End date must be after start date",
+    path: ["endDate"]
+  }
+);
+
+export const eventDraftUpdateSchema = eventDraftSchema.refine(
+  (data) => Object.keys(data).length > 0,
+  {
+    message: "At least one field must be provided"
+  }
+);
+
+export type EventDraftInput = z.infer<typeof eventDraftSchema>;
+
+export type EventDraftUpdateInput = z.infer<
+  typeof eventDraftUpdateSchema
+>;
