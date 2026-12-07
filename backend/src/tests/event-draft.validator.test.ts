@@ -255,3 +255,119 @@ test("rejects completion with client-supplied ownership", () => {
     false
   );
 });
+
+test("accepts a valid guest count", () => {
+  assert.equal(eventDraftSchema.safeParse({
+    guestCount: 150
+  }).success, true);
+});
+
+test("accepts zero guests", () => {
+  assert.equal(eventDraftSchema.safeParse({
+    guestCount: 0
+  }).success, true);
+});
+
+test("rejects a negative guest count", () => {
+  assert.equal(eventDraftSchema.safeParse({
+    guestCount: -1
+  }).success, false);
+});
+
+test("rejects a fractional guest count", () => {
+  assert.equal(eventDraftSchema.safeParse({
+    guestCount: 10.5
+  }).success, false);
+});
+
+test("rejects a guest count above the database limit", () => {
+  assert.equal(eventDraftSchema.safeParse({
+    guestCount: 2147483648
+  }).success, false);
+});
+
+test("accepts a valid planned budget", () => {
+  assert.equal(eventDraftSchema.safeParse({
+    plannedBudget: 25000.50
+  }).success, true);
+});
+
+test("accepts a zero planned budget", () => {
+  assert.equal(eventDraftSchema.safeParse({
+    plannedBudget: 0
+  }).success, true);
+});
+
+test("rejects a negative planned budget", () => {
+  assert.equal(eventDraftSchema.safeParse({
+    plannedBudget: -100
+  }).success, false);
+});
+
+test("rejects a budget with excessive decimal places", () => {
+  assert.equal(eventDraftSchema.safeParse({
+    plannedBudget: 100.123
+  }).success, false);
+});
+
+test("rejects a budget above the database limit", () => {
+  assert.equal(eventDraftSchema.safeParse({
+    plannedBudget: 10000000000
+  }).success, false);
+});
+
+test("accepts external venue details", () => {
+  assert.equal(eventDraftSchema.safeParse({
+    externalVenueName: "Garden Hall",
+    externalVenueAddress: "Main Street",
+    externalVenueCity: "Cairo"
+  }).success, true);
+});
+
+test("accepts partial external venue details", () => {
+  assert.equal(eventDraftSchema.safeParse({
+    externalVenueName: "Garden Hall"
+  }).success, true);
+});
+
+test("rejects blank external venue details", () => {
+  for (const field of [
+    "externalVenueName",
+    "externalVenueAddress",
+    "externalVenueCity"
+  ]) {
+    assert.equal(eventDraftSchema.safeParse({
+      [field]: "   "
+    }).success, false);
+  }
+});
+
+test("trims external venue details", () => {
+  const result = eventDraftSchema.parse({
+    externalVenueName: "  Garden Hall  "
+  });
+
+  assert.equal(result.externalVenueName, "Garden Hall");
+});
+
+test("accepts nullable additional draft fields", () => {
+  assert.equal(eventDraftUpdateSchema.safeParse({
+    guestCount: null,
+    plannedBudget: null,
+    externalVenueName: null,
+    externalVenueAddress: null,
+    externalVenueCity: null
+  }).success, true);
+});
+
+test("rejects client-supplied estimated cost", () => {
+  assert.equal(eventDraftSchema.safeParse({
+    estimatedCost: 5000
+  }).success, false);
+});
+
+test("rejects client-supplied currency", () => {
+  assert.equal(eventDraftSchema.safeParse({
+    currency: "USD"
+  }).success, false);
+});
