@@ -8,12 +8,18 @@ import providerRoutes from "./routes/provider.routes";
 import venueRoutes from "./routes/venue.routes";
 import { authenticateToken, AuthenticatedRequest } from "./middleware/auth.middleware";
 import { createEventsRouter } from "./routes/events.database";
+import { createEventDraftsRouter } from "./routes/event-draft.routes";
 import bookingRoutes from "./routes/booking.routes";
 import notificationRoutes from "./routes/notification.routes";
 
 const app = express();
 
 const eventsRouter = createEventsRouter(
+  authenticateToken,
+  (req) => (req as AuthenticatedRequest).userId,
+);
+
+const eventDraftsRouter = createEventDraftsRouter(
   authenticateToken,
   (req) => (req as AuthenticatedRequest).userId,
 );
@@ -41,6 +47,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/providers", providerRoutes);
 app.use("/api/venues", venueRoutes);
 app.use("/api/events", eventsRouter);
+app.use("/api/event-drafts", eventDraftsRouter);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use(errorHandler);
