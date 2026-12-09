@@ -47,7 +47,9 @@
     "serialize-javascript": "7.1.4",
     "uuid": "11.1.1",
     "@svgr/webpack": "6.5.1",
-    "webpack-dev-server": "5.2.7"
+    "webpack-dev-server": "5.2.7",
+    "cross-spawn": "7.1.2",
+    "websocket-driver": "0.8.3"
   },
   "jest": {
     "moduleNameMapper": {
