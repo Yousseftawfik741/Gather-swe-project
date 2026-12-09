@@ -6,7 +6,10 @@ import errorHandler from "./middleware/error.middleware";
 import authRoutes from "./routes/auth.routes";
 import providerRoutes from "./routes/provider.routes";
 import venueRoutes from "./routes/venue.routes";
-import { authenticateToken, AuthenticatedRequest } from "./middleware/auth.middleware";
+import {
+  authenticateToken,
+  AuthenticatedRequest,
+} from "./middleware/auth.middleware";
 import { createEventsRouter } from "./routes/events.database";
 import { createEventDraftsRouter } from "./routes/event-draft.routes";
 import bookingRoutes from "./routes/booking.routes";
@@ -25,6 +28,13 @@ const eventDraftsRouter = createEventDraftsRouter(
 );
 
 app.use(helmet());
+
+app.use("/api/auth", (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+  next();
+});
 
 app.use(
   cors({
