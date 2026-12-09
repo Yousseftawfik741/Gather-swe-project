@@ -1,11 +1,13 @@
 import { prisma } from "../config/database";
+import type { Prisma } from "../generated/prisma/client";
 import type { EventInput } from "../validators/event.validator";
 
 export async function createEvent(
   ownerId: string,
-  input: EventInput
+  input: EventInput,
+  db: Prisma.TransactionClient = prisma
 ) {
-  return prisma.event.create({
+  return db.event.create({
     data: {
       ownerId,
       title: input.title,
