@@ -425,3 +425,47 @@
     transition: none;
   }
 }
+
+
+.auth-field input:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  background: #f5eee6;
+}
+
+.auth-password-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+.auth-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  background: #795c50;
+}
+
+.auth-message--success {
+  background: #edf4ee;
+  border-color: #c4d8c7;
+  color: #365c40;
+}
+
+.auth-message--error {
+  background: #fcf0ee;
+  border-color: #e8c4be;
+  color: #a43e3e;
+}
+
+.auth-success-link {
+  display: block;
+  color: #795c50;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.auth-success-link:hover {
+  text-decoration: underline;
+}
