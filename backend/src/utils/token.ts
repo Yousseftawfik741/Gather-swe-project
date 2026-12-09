@@ -1,17 +1,34 @@
+import jwt from "jsonwebtoken";
 
-import jwt, { JwtPayload } from "jsonwebtoken";
+const USER_ID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isValidUserId(userId: unknown): userId is string {
+  return (
+    typeof userId === "string" &&
+    USER_ID_PATTERN.test(userId)
+  );
+}
 
 function getJwtSecret(): string {
   const secret = process.env.JWT_SECRET;
 
-  if (!secret || secret.length < 32) {
+  if (!secret || secret.trim().length < 32) {
     throw new Error("JWT_SECRET must contain at least 32 characters");
   }
 
   return secret;
 }
 
+export function validateJwtConfiguration(): void {
+  getJwtSecret();
+}
+
 export function generateAccessToken(userId: string): string {
+  if (!isValidUserId(userId)) {
+    throw new Error("Invalid user identifier");
+  }
+
   return jwt.sign(
     { sub: userId },
     getJwtSecret(),
@@ -31,9 +48,9 @@ export function verifyAccessToken(token: string): string | null {
     if (
       typeof decoded === "object" &&
       decoded !== null &&
-      typeof (decoded as JwtPayload).sub === "string"
+      isValidUserId(decoded.sub)
     ) {
-      return (decoded as JwtPayload).sub as string;
+      return decoded.sub;
     }
 
     return null;
