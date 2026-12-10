@@ -6,13 +6,19 @@ import {
   listPendingProviders,
   updateProviderStatus,
   getPublicProvider,
+  getProviderDashboard,
+  listMyProviderVenues,
 } from "../controllers/provider.controller";
 import { authenticateToken } from "../middleware/auth.middleware";
 import { requireRole } from "../middleware/marketplace.middleware";
 
 const router = Router();
 
-router.post("/", authenticateToken, createProviderProfile);
+router.post(
+  "/",
+  authenticateToken,
+  createProviderProfile,
+);
 
 router.get(
   "/me",
@@ -26,6 +32,20 @@ router.patch(
   authenticateToken,
   requireRole("PROVIDER"),
   updateMyProviderProfile,
+);
+
+router.get(
+  "/me/dashboard",
+  authenticateToken,
+  requireRole("PROVIDER"),
+  getProviderDashboard,
+);
+
+router.get(
+  "/me/venues",
+  authenticateToken,
+  requireRole("PROVIDER"),
+  listMyProviderVenues,
 );
 
 router.get(
