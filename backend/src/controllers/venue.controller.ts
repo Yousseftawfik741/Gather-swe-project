@@ -1,4 +1,3 @@
-
 import type { Request, Response, NextFunction } from "express";
 import { Prisma } from "../generated/prisma/client";
 import { prisma } from "../config/database";
@@ -88,7 +87,13 @@ export async function listVenues(
 
     const where: Prisma.VenueWhereInput = {
       isActive: true,
-      provider: { status: "APPROVED" },
+      provider: {
+        status: "APPROVED",
+        user: {
+          isActive: true,
+          role: "PROVIDER",
+        },
+      },
       ...(city ? { city: { contains: city, mode: "insensitive" } } : {}),
       ...(type
         ? {
@@ -178,7 +183,13 @@ export async function getVenueById(
       where: {
         id: req.params.venueId,
         isActive: true,
-        provider: { status: "APPROVED" },
+        provider: {
+          status: "APPROVED",
+          user: {
+            isActive: true,
+            role: "PROVIDER",
+          },
+        },
       },
       include: {
         images: { orderBy: { sortOrder: "asc" } },
