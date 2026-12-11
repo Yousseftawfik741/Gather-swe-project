@@ -6,7 +6,83 @@ import {
   createVenueSchema,
   updateVenueSchema,
   createVenueImageSchema,
+  updateVenueImageSchema,
+  listVenuesQuerySchema,
+  venueParamsSchema,
+  venueImageParamsSchema,
+  type VenueSortOption,
 } from "../validators/venue.validator";
+
+const imageOrder: Prisma.VenueImageOrderByWithRelationInput[] = [
+  { sortOrder: "asc" },
+  { id: "asc" },
+];
+
+const venueSortOrders: Record<
+  VenueSortOption,
+  Prisma.VenueOrderByWithRelationInput[]
+> = {
+  newest: [{ createdAt: "desc" }, { id: "desc" }],
+  oldest: [{ createdAt: "asc" }, { id: "asc" }],
+  price_asc: [{ price: "asc" }, { id: "asc" }],
+  price_desc: [{ price: "desc" }, { id: "asc" }],
+  capacity_asc: [{ capacity: "asc" }, { id: "asc" }],
+  capacity_desc: [{ capacity: "desc" }, { id: "asc" }],
+  name_asc: [{ name: "asc" }, { id: "asc" }],
+  name_desc: [{ name: "desc" }, { id: "asc" }],
+};
+
+function publicVenueWhere(): Prisma.VenueWhereInput {
+  return {
+    isActive: true,
+    provider: {
+      status: "APPROVED",
+      user: {
+        isActive: true,
+        role: "PROVIDER",
+      },
+    },
+  };
+}
+
+function isRecordNotFound(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2025"
+  );
+}
+
+function sendVenueNotFound(res: Response): void {
+  res.status(404).json({
+    success: false,
+    message: "Venue not found",
+  });
+}
+
+function sendImageNotFound(res: Response): void {
+  res.status(404).json({
+    success: false,
+    message: "Venue image not found",
+  });
+}
+
+async function lockOwnedVenue(
+  tx: Prisma.TransactionClient,
+  venueId: string,
+  providerId: string,
+  requireActive = false,
+): Promise<boolean> {
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    SELECT "id"
+    FROM "Venue"
+    WHERE "id" = ${venueId}::uuid
+      AND "providerId" = ${providerId}::uuid
+      AND (${requireActive} = false OR "isActive" = true)
+    FOR UPDATE
+  `;
+
+  return rows.length === 1;
+}
 
 export async function listVenues(
   req: Request,
@@ -14,99 +90,53 @@ export async function listVenues(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const page = Math.max(1, Number(req.query.page) || 1);
-    const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 12));
-    const search = String(req.query.search || "").trim();
-    const city = String(req.query.city || "").trim();
-    const type = req.query.type ? String(req.query.type) : undefined;
-    const supportedEventType = req.query.supportedEventType
-      ? String(req.query.supportedEventType)
-      : undefined;
+    const parsed = listVenuesQuerySchema.safeParse(req.query);
 
-    const validTypes = [
-      "HOTEL",
-      "WEDDING_HALL",
-      "GARDEN",
-      "CONFERENCE_HALL",
-      "RESTAURANT",
-      "OTHER",
-    ];
-
-    const validEventTypes = [
-      "WEDDING",
-      "BIRTHDAY",
-      "ENGAGEMENT",
-      "BUSINESS",
-      "CONFERENCE",
-      "GRADUATION",
-      "OTHER",
-    ];
-
-    if (type && !validTypes.includes(type)) {
-      res.status(400).json({
-        success: false,
-        message: "Invalid venue type",
-      });
-      return;
-    }
-
-    if (supportedEventType && !validEventTypes.includes(supportedEventType)) {
-      res.status(400).json({
-        success: false,
-        message: "Invalid supported event type",
-      });
-      return;
-    }
-
-    const minPrice =
-      req.query.minPrice === undefined ? undefined : Number(req.query.minPrice);
-
-    const maxPrice =
-      req.query.maxPrice === undefined ? undefined : Number(req.query.maxPrice);
-
-    const minCapacity =
-      req.query.minCapacity === undefined
-        ? undefined
-        : Number(req.query.minCapacity);
-
-    if (
-      (minPrice !== undefined &&
-        (!Number.isFinite(minPrice) || minPrice < 0)) ||
-      (maxPrice !== undefined &&
-        (!Number.isFinite(maxPrice) || maxPrice < 0)) ||
-      (minCapacity !== undefined &&
-        (!Number.isInteger(minCapacity) || minCapacity < 1)) ||
-      (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice)
-    ) {
+    if (!parsed.success) {
       res.status(400).json({
         success: false,
         message: "Invalid venue filters",
+        errors: parsed.error.flatten().fieldErrors,
       });
       return;
     }
 
+    const {
+      page,
+      limit,
+      search,
+      city,
+      type,
+      supportedEventType,
+      minPrice,
+      maxPrice,
+      minCapacity,
+      maxCapacity,
+      sort,
+    } = parsed.data;
+
     const where: Prisma.VenueWhereInput = {
-      isActive: true,
-      provider: {
-        status: "APPROVED",
-        user: {
-          isActive: true,
-          role: "PROVIDER",
-        },
-      },
-      ...(city ? { city: { contains: city, mode: "insensitive" } } : {}),
-      ...(type
+      ...publicVenueWhere(),
+
+      ...(city
         ? {
-            type: type as
-              | "HOTEL"
-              | "WEDDING_HALL"
-              | "GARDEN"
-              | "CONFERENCE_HALL"
-              | "RESTAURANT"
-              | "OTHER",
+            city: {
+              contains: city,
+              mode: "insensitive",
+            },
           }
         : {}),
-      ...(minCapacity !== undefined ? { capacity: { gte: minCapacity } } : {}),
+
+      ...(type ? { type } : {}),
+
+      ...(supportedEventType
+        ? {
+            supportedEventTypes: {
+              has: supportedEventType,
+            },
+          }
+        : {}),
+
       ...(minPrice !== undefined || maxPrice !== undefined
         ? {
             price: {
@@ -115,46 +145,67 @@ export async function listVenues(
             },
           }
         : {}),
+
+      ...(minCapacity !== undefined || maxCapacity !== undefined
+        ? {
+            capacity: {
+              ...(minCapacity !== undefined ? { gte: minCapacity } : {}),
+              ...(maxCapacity !== undefined ? { lte: maxCapacity } : {}),
+            },
+          }
+        : {}),
+
       ...(search
         ? {
             OR: [
-              { name: { contains: search, mode: "insensitive" } },
-              { description: { contains: search, mode: "insensitive" } },
-              { city: { contains: search, mode: "insensitive" } },
+              {
+                name: {
+                  contains: search,
+                  mode: "insensitive",
+                },
+              },
+              {
+                description: {
+                  contains: search,
+                  mode: "insensitive",
+                },
+              },
+              {
+                city: {
+                  contains: search,
+                  mode: "insensitive",
+                },
+              },
             ],
-          }
-        : {}),
-      ...(supportedEventType
-        ? {
-            supportedEventTypes: {
-              has: supportedEventType as
-                | "WEDDING"
-                | "BIRTHDAY"
-                | "ENGAGEMENT"
-                | "BUSINESS"
-                | "CONFERENCE"
-                | "GRADUATION"
-                | "OTHER",
-            },
           }
         : {}),
     };
 
-    const [venues, total] = await prisma.$transaction([
-      prisma.venue.findMany({
-        where,
-        include: {
-          images: { orderBy: { sortOrder: "asc" } },
-          provider: {
-            select: { id: true, businessName: true },
+    const [venues, total] = await prisma.$transaction(
+      [
+        prisma.venue.findMany({
+          where,
+          include: {
+            images: {
+              orderBy: imageOrder,
+            },
+            provider: {
+              select: {
+                id: true,
+                businessName: true,
+              },
+            },
           },
-        },
-        orderBy: { createdAt: "desc" },
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      prisma.venue.count({ where }),
-    ]);
+          orderBy: venueSortOrders[sort],
+          skip: (page - 1) * limit,
+          take: limit,
+        }),
+        prisma.venue.count({ where }),
+      ],
+      {
+        isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+      },
+    );
 
     res.status(200).json({
       success: true,
@@ -179,20 +230,25 @@ export async function getVenueById(
   next: NextFunction,
 ): Promise<void> {
   try {
+    const params = venueParamsSchema.safeParse(req.params);
+
+    if (!params.success) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid venue identifier",
+      });
+      return;
+    }
+
     const venue = await prisma.venue.findFirst({
       where: {
-        id: req.params.venueId,
-        isActive: true,
-        provider: {
-          status: "APPROVED",
-          user: {
-            isActive: true,
-            role: "PROVIDER",
-          },
-        },
+        ...publicVenueWhere(),
+        id: params.data.venueId,
       },
       include: {
-        images: { orderBy: { sortOrder: "asc" } },
+        images: {
+          orderBy: imageOrder,
+        },
         provider: {
           select: {
             id: true,
@@ -205,10 +261,7 @@ export async function getVenueById(
     });
 
     if (!venue) {
-      res.status(404).json({
-        success: false,
-        message: "Venue not found",
-      });
+      sendVenueNotFound(res);
       return;
     }
 
@@ -261,34 +314,32 @@ export async function updateVenue(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const parsed = updateVenueSchema.safeParse(req.body);
+    const params = venueParamsSchema.safeParse(req.params);
 
-    if (!parsed.success || Object.keys(parsed.data ?? {}).length === 0) {
+    if (!params.success) {
       res.status(400).json({
         success: false,
-        message: "Valid venue update data is required",
-        errors: parsed.success ? undefined : parsed.error.flatten().fieldErrors,
+        message: "Invalid venue identifier",
       });
       return;
     }
 
-    const existing = await prisma.venue.findFirst({
-      where: {
-        id: req.params.venueId,
-        providerId: req.providerId!,
-      },
-    });
+    const parsed = updateVenueSchema.safeParse(req.body);
 
-    if (!existing) {
-      res.status(404).json({
+    if (!parsed.success) {
+      res.status(400).json({
         success: false,
-        message: "Venue not found",
+        message: "Valid venue update data is required",
+        errors: parsed.error.flatten().fieldErrors,
       });
       return;
     }
 
     const venue = await prisma.venue.update({
-      where: { id: existing.id },
+      where: {
+        id: params.data.venueId,
+        providerId: req.providerId!,
+      },
       data: parsed.data,
     });
 
@@ -298,6 +349,55 @@ export async function updateVenue(
       data: { venue },
     });
   } catch (error) {
+    if (isRecordNotFound(error)) {
+      sendVenueNotFound(res);
+      return;
+    }
+
+    next(error);
+  }
+}
+
+async function setVenueActiveStatus(
+  req: MarketplaceRequest,
+  res: Response,
+  next: NextFunction,
+  isActive: boolean,
+): Promise<void> {
+  try {
+    const params = venueParamsSchema.safeParse(req.params);
+
+    if (!params.success) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid venue identifier",
+      });
+      return;
+    }
+
+    const venue = await prisma.venue.update({
+      where: {
+        id: params.data.venueId,
+        providerId: req.providerId!,
+      },
+      data: {
+        isActive,
+      },
+    });
+
+    res.status(200).json({
+      success: true,
+      message: isActive
+        ? "Venue reactivated successfully"
+        : "Venue deactivated successfully",
+      data: { venue },
+    });
+  } catch (error) {
+    if (isRecordNotFound(error)) {
+      sendVenueNotFound(res);
+      return;
+    }
+
     next(error);
   }
 }
@@ -307,35 +407,15 @@ export async function deactivateVenue(
   res: Response,
   next: NextFunction,
 ): Promise<void> {
-  try {
-    const existing = await prisma.venue.findFirst({
-      where: {
-        id: req.params.venueId,
-        providerId: req.providerId!,
-      },
-    });
+  await setVenueActiveStatus(req, res, next, false);
+}
 
-    if (!existing) {
-      res.status(404).json({
-        success: false,
-        message: "Venue not found",
-      });
-      return;
-    }
-
-    const venue = await prisma.venue.update({
-      where: { id: existing.id },
-      data: { isActive: false },
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "Venue deactivated successfully",
-      data: { venue },
-    });
-  } catch (error) {
-    next(error);
-  }
+export async function reactivateVenue(
+  req: MarketplaceRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  await setVenueActiveStatus(req, res, next, true);
 }
 
 export async function addVenueImage(
@@ -344,6 +424,16 @@ export async function addVenueImage(
   next: NextFunction,
 ): Promise<void> {
   try {
+    const params = venueParamsSchema.safeParse(req.params);
+
+    if (!params.success) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid venue identifier",
+      });
+      return;
+    }
+
     const parsed = createVenueImageSchema.safeParse(req.body);
 
     if (!parsed.success) {
@@ -355,28 +445,45 @@ export async function addVenueImage(
       return;
     }
 
-    const venue = await prisma.venue.findFirst({
-      where: {
-        id: req.params.venueId,
-        providerId: req.providerId!,
-        isActive: true,
-      },
-    });
+    const { venueId } = params.data;
+    const data = parsed.data;
 
-    if (!venue) {
-      res.status(404).json({
-        success: false,
-        message: "Venue not found",
-      });
+    const image = await prisma.$transaction(
+      async (tx) => {
+        const owned = await lockOwnedVenue(tx, venueId, req.providerId!, true);
+
+        if (!owned) {
+          return null;
+        }
+
+        if (data.isPrimary) {
+          await tx.venueImage.updateMany({
+            where: {
+              venueId,
+              isPrimary: true,
+            },
+            data: {
+              isPrimary: false,
+            },
+          });
+        }
+
+        return tx.venueImage.create({
+          data: {
+            ...data,
+            venueId,
+          },
+        });
+      },
+      {
+        isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
+      },
+    );
+
+    if (!image) {
+      sendVenueNotFound(res);
       return;
     }
-
-    const image = await prisma.venueImage.create({
-      data: {
-        ...parsed.data,
-        venueId: venue.id,
-      },
-    });
 
     res.status(201).json({
       success: true,
@@ -388,33 +495,147 @@ export async function addVenueImage(
   }
 }
 
+export async function updateVenueImage(
+  req: MarketplaceRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const params = venueImageParamsSchema.safeParse(req.params);
+
+    if (!params.success) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid venue or image identifier",
+      });
+      return;
+    }
+
+    const parsed = updateVenueImageSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid venue image update data",
+        errors: parsed.error.flatten().fieldErrors,
+      });
+      return;
+    }
+
+    const { venueId, imageId } = params.data;
+    const data = parsed.data;
+
+    const image = await prisma.$transaction(
+      async (tx) => {
+        const owned = await lockOwnedVenue(tx, venueId, req.providerId!);
+
+        if (!owned) {
+          return null;
+        }
+
+        const existing = await tx.venueImage.findFirst({
+          where: {
+            id: imageId,
+            venueId,
+          },
+        });
+
+        if (!existing) {
+          return null;
+        }
+
+        if (data.isPrimary === true) {
+          await tx.venueImage.updateMany({
+            where: {
+              venueId,
+              isPrimary: true,
+              id: {
+                not: imageId,
+              },
+            },
+            data: {
+              isPrimary: false,
+            },
+          });
+        }
+
+        return tx.venueImage.update({
+          where: {
+            id: imageId,
+            venueId,
+          },
+          data,
+        });
+      },
+      {
+        isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
+      },
+    );
+
+    if (!image) {
+      sendImageNotFound(res);
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Venue image updated successfully",
+      data: { image },
+    });
+  } catch (error) {
+    if (isRecordNotFound(error)) {
+      sendImageNotFound(res);
+      return;
+    }
+
+    next(error);
+  }
+}
+
 export async function deleteVenueImage(
   req: MarketplaceRequest,
   res: Response,
   next: NextFunction,
 ): Promise<void> {
   try {
-    const image = await prisma.venueImage.findFirst({
-      where: {
-        id: req.params.imageId,
-        venueId: req.params.venueId,
-        venue: {
-          providerId: req.providerId!,
-        },
-      },
-    });
+    const params = venueImageParamsSchema.safeParse(req.params);
 
-    if (!image) {
-      res.status(404).json({
+    if (!params.success) {
+      res.status(400).json({
         success: false,
-        message: "Venue image not found",
+        message: "Invalid venue or image identifier",
       });
       return;
     }
 
-    await prisma.venueImage.delete({
-      where: { id: image.id },
-    });
+    const { venueId, imageId } = params.data;
+
+    const deleted = await prisma.$transaction(
+      async (tx) => {
+        const owned = await lockOwnedVenue(tx, venueId, req.providerId!);
+
+        if (!owned) {
+          return false;
+        }
+
+        const result = await tx.venueImage.deleteMany({
+          where: {
+            id: imageId,
+            venueId,
+          },
+        });
+
+        return result.count === 1;
+      },
+      {
+        isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
+      },
+    );
+
+    if (!deleted) {
+      sendImageNotFound(res);
+      return;
+    }
 
     res.status(200).json({
       success: true,
