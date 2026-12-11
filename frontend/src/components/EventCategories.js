@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 
 import './EventCategories.css';
 
@@ -72,7 +73,7 @@ function EventCategories() {
                 <p>{category.description}</p>
               </div>
 
-              <span className="category-arrow">↗</span>
+              {category.id === 1 ? (<Link to="/events/weddings" className="category-arrow" aria-label="Explore weddings" style={{ textDecoration: 'none' }}>&#8599;</Link>) : (<span className="category-arrow">&#8599;</span>)}
             </div>
           </article>
         ))}

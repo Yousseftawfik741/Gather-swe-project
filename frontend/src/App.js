@@ -7,6 +7,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Venues from './pages/Venues';
 import VenueDetails from './pages/VenueDetails';
+import Wedding from './pages/Wedding';
 
 function Home() {
   return (
@@ -46,6 +47,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/events/weddings" element={<Wedding />} />
         <Route path="/venues" element={<VenuesPage />} />
         <Route path="/venues/:venueId" element={<VenueDetailsPage />} />
         <Route path="/venue-details" element={<Navigate to="/venues/venue-001" replace />} />
