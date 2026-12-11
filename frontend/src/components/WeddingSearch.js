@@ -9,6 +9,7 @@ import {
   getLocalDateString,
   buildWeddingSearchDestination
 } from '../utils/weddingSearch';
+import { scrollToWeddingService } from '../utils/weddingNavigation';
 import './WeddingSearch.css';
 
 function WeddingSearch() {
@@ -63,6 +64,10 @@ function WeddingSearch() {
     }
 
     setSubmitted(result);
+
+    if (result.values.category !== 'venues') {
+      scrollToWeddingService(result.values.category);
+    }
   }
 
   return (

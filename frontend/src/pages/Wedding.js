@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import WeddingSearch from '../components/WeddingSearch';
 import PopularWeddingSettings from '../components/PopularWeddingSettings';
+import WeddingMarketplace from '../components/WeddingMarketplace';
 import WeddingVenues from './WeddingVenues';
 import './Wedding.css';
 import './WeddingHero.css';
@@ -333,25 +334,7 @@ function Wedding() {
 
         <WeddingVenues />
 
-        <section
-          className="wedding-marketplace"
-          id="wedding-marketplace"
-        >
-          <span className="wedding-eyebrow">
-            FIND EVERYTHING YOU NEED
-          </span>
-
-          <h2>
-            Explore the wedding
-            <br />
-            <span>marketplace.</span>
-          </h2>
-
-          <p>
-            From extraordinary venues to the finest wedding
-            professionals, discover everything for your special day.
-          </p>
-        </section>
+        <WeddingMarketplace />
       </main>
 
       <Footer />
