@@ -1,3 +1,4 @@
+
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -14,6 +15,7 @@ import { createEventsRouter } from "./routes/events.database";
 import { createEventDraftsRouter } from "./routes/event-draft.routes";
 import bookingRoutes from "./routes/booking.routes";
 import notificationRoutes from "./routes/notification.routes";
+import paymentRoutes from "./routes/payment.routes";
 
 const app = express();
 
@@ -60,6 +62,8 @@ app.use("/api/events", eventsRouter);
 app.use("/api/event-drafts", eventDraftsRouter);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/payments", paymentRoutes);
+
 app.use(errorHandler);
 
 export default app;
