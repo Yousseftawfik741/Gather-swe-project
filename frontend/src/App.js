@@ -7,6 +7,8 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Venues from './pages/Venues';
 import VenueDetails from './pages/VenueDetails';
+import { AuthProvider } from './context/AuthContext';
+import GuestRoute from './routing/GuestRoute';
 
 function Home() {
   return (
@@ -42,15 +44,46 @@ function VenueDetailsPage() {
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/venues" element={<VenuesPage />} />
-        <Route path="/venues/:venueId" element={<VenueDetailsPage />} />
-        <Route path="/venue-details" element={<Navigate to="/venues/venue-001" replace />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<Home />} />
+
+          <Route
+            path="/login"
+            element={
+              <GuestRoute>
+                <Login />
+              </GuestRoute>
+            }
+          />
+
+          <Route
+            path="/register"
+            element={
+              <GuestRoute>
+                <Register />
+              </GuestRoute>
+            }
+          />
+
+          <Route path="/venues" element={<VenuesPage />} />
+
+          <Route
+            path="/venues/:venueId"
+            element={<VenueDetailsPage />}
+          />
+
+          <Route
+            path="/venue-details"
+            element={<Navigate to="/venues/venue-001" replace />}
+          />
+
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }
