@@ -99,6 +99,18 @@ enum BookingStatus {
   COMPLETED
 }
 
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum PaymentType {
+  FULL
+  DEPOSIT
+}
+
 enum CancellationStatus {
   REQUESTED
   PROVIDER_REJECTED
@@ -351,6 +363,7 @@ model Booking {
   cancellations  BookingCancellation[]
   changeRequests EventChangeRequest[]
   notifications  Notification[]
+  payments       Payment[]
 
   @@unique([id, eventId])
   @@index([eventId, status])
@@ -358,6 +371,33 @@ model Booking {
   @@index([servicePackageId])
   @@index([status, scheduledAt])
 }
+
+
+model Payment {
+  id                    String        @id @default(uuid()) @db.Uuid
+  bookingId             String        @db.Uuid
+  type                  PaymentType
+  status                PaymentStatus @default(PENDING)
+  amount                Decimal       @db.Decimal(12, 2)
+  currency              String        @db.VarChar(3)
+  provider              String        @default("PAYMOB") @db.VarChar(30)
+
+  providerIntentionId   String?       @unique
+  providerOrderId       String?       @unique
+  providerTransactionId String?       @unique
+
+  idempotencyKey        String?       @unique
+  failureReason         String?
+  paidAt                DateTime?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([bookingId, status])
+  @@index([status, createdAt])
+}
+
 
 model BookingCancellation {
   id                         String             @id @default(uuid()) @db.Uuid
@@ -432,6 +472,7 @@ model EventDraft {
 
   owner User @relation("EventDraftOwner", fields: [ownerId], references: [id], onDelete: Restrict)
 
-completedEvent Event? @relation("DraftCompletedEvent", fields: [completedEventId], references: [id], onDelete: SetNull)
+  completedEvent Event? @relation("DraftCompletedEvent", fields: [completedEventId], references: [id], onDelete: SetNull)
+
   @@index([ownerId, updatedAt])
 }
