@@ -50,6 +50,9 @@ function Hero() {
           <img
             src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1100&q=85"
             alt="Elegant outdoor wedding celebration"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
           />
 
           <div className="hero-image-label">
@@ -62,6 +65,8 @@ function Hero() {
           <img
             src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=600&q=85"
             alt="Colorful birthday celebration"
+            loading="lazy"
+            decoding="async"
           />
           <span>Celebrations</span>
         </div>
@@ -70,6 +75,8 @@ function Hero() {
           <img
             src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=600&q=85"
             alt="Live music event with an audience"
+            loading="lazy"
+            decoding="async"
           />
           <span>Live Experiences</span>
         </div>
