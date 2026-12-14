@@ -1,3 +1,9 @@
+import {
+  assertResourceAvailability,
+  AvailabilityServiceError,
+  type AvailabilityResource
+} from "./availability.service";
+
 import { prisma } from "../config/database";
 import type { CreateBookingInput } from "../validators/booking.validator";
 import type { Prisma } from "../generated/prisma/client";
@@ -5,7 +11,6 @@ import {
   getNotificationMessage,
   type NotificationMessageType
 } from "../utils/notification.messages";
-
 
 const ACTIVE_BOOKING_STATUSES = [
   "PENDING",
@@ -25,7 +30,6 @@ export class BookingServiceError extends Error {
     this.name = "BookingServiceError";
   }
 }
-
 
 async function withSerializableRetry<T>(
   operation: (tx: Prisma.TransactionClient) => Promise<T>,
@@ -92,7 +96,6 @@ async function createBookingNotification(
   });
 }
 
-
 function getVenueEndDate(startDate: Date, endDate: Date | null) {
   return endDate ?? new Date(startDate.getTime() + DEFAULT_VENUE_DURATION_MS);
 }
@@ -101,6 +104,32 @@ function getServiceEndDate(startDate: Date, durationMinutes: number | null) {
   const duration = durationMinutes ?? 120;
 
   return new Date(startDate.getTime() + duration * 60 * 1000);
+}
+
+async function assertBookingAvailability(
+  resource: AvailabilityResource,
+  resourceId: string,
+  startAt: Date,
+  endAt: Date,
+  tx: Prisma.TransactionClient
+): Promise<void> {
+  try {
+    await assertResourceAvailability(
+      resource,
+      resourceId,
+      { startAt, endAt },
+      tx
+    );
+  } catch (error) {
+    if (error instanceof AvailabilityServiceError) {
+      throw new BookingServiceError(
+        error.message,
+        error.statusCode
+      );
+    }
+
+    throw error;
+  }
 }
 
 export async function createBooking(
@@ -153,6 +182,14 @@ export async function createBooking(
       const requestedEnd = getVenueEndDate(
         event.startDate,
         event.endDate
+      );
+
+      await assertBookingAvailability(
+        "venue",
+        venue.id,
+        requestedStart,
+        requestedEnd,
+        tx
       );
 
       const existingBookings = await tx.booking.findMany({
@@ -253,14 +290,33 @@ export async function createBooking(
       servicePackage.durationMinutes
     );
 
+    await assertBookingAvailability(
+      "service",
+      servicePackage.service.id,
+      requestedStart,
+      requestedEnd,
+      tx
+    );
+
     const existingBookings = await tx.booking.findMany({
       where: {
-        servicePackageId: servicePackage.id,
+        servicePackage: {
+          is: {
+            serviceId: servicePackage.service.id
+          }
+        },
         status: {
           in: [...ACTIVE_BOOKING_STATUSES]
         },
         scheduledAt: {
           lt: requestedEnd
+        }
+      },
+      include: {
+        servicePackage: {
+          select: {
+            durationMinutes: true
+          }
         }
       }
     });
@@ -269,7 +325,7 @@ export async function createBooking(
       const existingStart = booking.scheduledAt;
       const existingEnd = getServiceEndDate(
         existingStart,
-        servicePackage.durationMinutes
+        booking.servicePackage?.durationMinutes ?? null
       );
 
       return (
@@ -442,7 +498,6 @@ export async function getProviderBookingById(
   });
 }
 
-
 export async function respondToBooking(
   bookingId: string,
   providerId: string,
@@ -518,7 +573,6 @@ export async function respondToBooking(
     });
   });
 }
-
 
 export async function requestBookingCancellation(
   bookingId: string,
@@ -633,7 +687,6 @@ export async function requestBookingCancellation(
     return cancellation;
   });
 }
-
 
 export async function respondToCancellation(
   cancellationId: string,
