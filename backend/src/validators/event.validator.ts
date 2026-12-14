@@ -30,7 +30,13 @@ export const eventSchema = z.object({
 
   city: z.string().trim().min(1).nullable().optional(),
 
-  address: z.string().trim().min(1).nullable().optional()
+  address: z.string().trim().min(1).nullable().optional(),
+
+  externalVenueName: z.string().trim().min(1).nullable().optional(),
+
+  externalVenueAddress: z.string().trim().min(1).nullable().optional(),
+
+  externalVenueCity: z.string().trim().min(1).nullable().optional()
 }).strict().refine(
   (data) => {
     if (!data.endDate) {

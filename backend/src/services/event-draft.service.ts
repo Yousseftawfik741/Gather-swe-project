@@ -89,6 +89,7 @@ export async function createEventDraft(
     }
   });
 }
+
 export async function getEventDrafts(ownerId: string) {
   return prisma.eventDraft.findMany({
     where: {
@@ -131,10 +132,11 @@ export async function updateEventDraft(
     }
 
     if (draft.completedAt) {
-throw new EventDraftServiceError(
-  "Completed drafts cannot be updated",
-  409
-);    }
+      throw new EventDraftServiceError(
+        "Completed drafts cannot be updated",
+        409
+      );
+    }
 
     const startDate = input.startDate !== undefined
       ? new Date(input.startDate)
@@ -147,10 +149,11 @@ throw new EventDraftServiceError(
       : draft.endDate;
 
     if (startDate && endDate && endDate <= startDate) {
-throw new EventDraftServiceError(
-  "End date must be after start date",
-  400
-);    }
+      throw new EventDraftServiceError(
+        "End date must be after start date",
+        400
+      );
+    }
 
     return tx.eventDraft.update({
       where: {
@@ -166,6 +169,7 @@ throw new EventDraftServiceError(
     });
   });
 }
+
 export async function deleteEventDraft(
   draftId: string,
   ownerId: string
@@ -228,7 +232,10 @@ export async function completeEventDraft(
       endDate: draft.endDate?.toISOString() ?? null,
       timeZone: draft.timeZone,
       city: draft.city,
-      address: draft.address
+      address: draft.address,
+      externalVenueName: draft.externalVenueName,
+      externalVenueAddress: draft.externalVenueAddress,
+      externalVenueCity: draft.externalVenueCity
     });
 
     if (!validation.success) {

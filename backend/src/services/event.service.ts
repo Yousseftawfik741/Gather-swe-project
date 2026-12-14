@@ -17,7 +17,10 @@ export async function createEvent(
       endDate: input.endDate ? new Date(input.endDate) : null,
       timeZone: input.timeZone,
       city: input.city ?? null,
-      address: input.address ?? null
+      address: input.address ?? null,
+      externalVenueName: input.externalVenueName ?? null,
+      externalVenueAddress: input.externalVenueAddress ?? null,
+      externalVenueCity: input.externalVenueCity ?? null
     }
   });
 }
@@ -63,7 +66,16 @@ export async function updateEvent(
       endDate: input.endDate ? new Date(input.endDate) : null,
       timeZone: input.timeZone,
       city: input.city ?? null,
-      address: input.address ?? null
+      address: input.address ?? null,
+      ...(input.externalVenueName !== undefined
+        ? { externalVenueName: input.externalVenueName }
+        : {}),
+      ...(input.externalVenueAddress !== undefined
+        ? { externalVenueAddress: input.externalVenueAddress }
+        : {}),
+      ...(input.externalVenueCity !== undefined
+        ? { externalVenueCity: input.externalVenueCity }
+        : {})
     }
   });
 }

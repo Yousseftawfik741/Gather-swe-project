@@ -1,3 +1,4 @@
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -370,4 +371,136 @@ test("rejects client-supplied currency", () => {
   assert.equal(eventDraftSchema.safeParse({
     currency: "USD"
   }).success, false);
+});
+
+const externalVenueFields = [
+  "externalVenueName",
+  "externalVenueAddress",
+  "externalVenueCity"
+] as const;
+
+const externalVenue = {
+  externalVenueName: "Garden Hall",
+  externalVenueAddress: "15 Nile Street",
+  externalVenueCity: "Giza"
+};
+
+test("accepts each external venue field independently", () => {
+  for (const field of externalVenueFields) {
+    const result = eventDraftSchema.parse({
+      [field]: externalVenue[field]
+    });
+
+    assert.equal(result[field], externalVenue[field]);
+  }
+});
+
+test("rejects invalid external venue data types in drafts", () => {
+  for (const field of externalVenueFields) {
+    for (const invalidValue of [123, true, [], {}]) {
+      assert.equal(
+        eventDraftSchema.safeParse({
+          [field]: invalidValue
+        }).success,
+        false
+      );
+    }
+  }
+});
+
+test("accepts null external venue fields during draft creation", () => {
+  const result = eventDraftSchema.parse({
+    externalVenueName: null,
+    externalVenueAddress: null,
+    externalVenueCity: null
+  });
+
+  for (const field of externalVenueFields) {
+    assert.equal(result[field], null);
+  }
+});
+
+test("accepts external venue updates independently", () => {
+  for (const field of externalVenueFields) {
+    const result = eventDraftUpdateSchema.parse({
+      [field]: externalVenue[field]
+    });
+
+    assert.equal(result[field], externalVenue[field]);
+  }
+});
+
+test("rejects invalid external venue updates", () => {
+  for (const field of externalVenueFields) {
+    for (const invalidValue of ["", "   ", 123, true, [], {}]) {
+      assert.equal(
+        eventDraftUpdateSchema.safeParse({
+          [field]: invalidValue
+        }).success,
+        false
+      );
+    }
+  }
+});
+
+test("accepts completion with complete external venue details", () => {
+  const result = eventDraftCompletionSchema.parse({
+    ...completeDraft,
+    ...externalVenue
+  });
+
+  for (const field of externalVenueFields) {
+    assert.equal(result[field], externalVenue[field]);
+  }
+});
+
+test("accepts completion with partial external venue details", () => {
+  for (const field of externalVenueFields) {
+    const result = eventDraftCompletionSchema.parse({
+      ...completeDraft,
+      [field]: externalVenue[field]
+    });
+
+    assert.equal(result[field], externalVenue[field]);
+  }
+});
+
+test("accepts completion with null external venue details", () => {
+  const result = eventDraftCompletionSchema.parse({
+    ...completeDraft,
+    externalVenueName: null,
+    externalVenueAddress: null,
+    externalVenueCity: null
+  });
+
+  for (const field of externalVenueFields) {
+    assert.equal(result[field], null);
+  }
+});
+
+test("trims external venue details during completion", () => {
+  const result = eventDraftCompletionSchema.parse({
+    ...completeDraft,
+    externalVenueName: "  Garden Hall  ",
+    externalVenueAddress: "  15 Nile Street  ",
+    externalVenueCity: "  Giza  "
+  });
+
+  for (const field of externalVenueFields) {
+    assert.equal(result[field], externalVenue[field]);
+  }
+});
+
+test("rejects invalid external venue details during completion", () => {
+  for (const field of externalVenueFields) {
+    for (const invalidValue of ["", "   ", 123, true, [], {}]) {
+      assert.equal(
+        eventDraftCompletionSchema.safeParse({
+          ...completeDraft,
+          [field]: invalidValue
+        }).success,
+        false
+      );
+    }
+  }
 });
