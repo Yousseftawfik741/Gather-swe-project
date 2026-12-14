@@ -1,3 +1,4 @@
+
 import assert from "node:assert/strict";
 import {
   eventSchema,
@@ -91,4 +92,113 @@ console.log("PASS: Accept valid UUID");
 assert.equal(eventIdSchema.safeParse("123").success, false);
 console.log("PASS: Reject invalid UUID");
 
-console.log("All 10 validation tests passed!");
+const externalVenueFields = [
+  "externalVenueName",
+  "externalVenueAddress",
+  "externalVenueCity"
+] as const;
+
+const externalVenue = {
+  externalVenueName: "Garden Hall",
+  externalVenueAddress: "15 Nile Street",
+  externalVenueCity: "Giza"
+};
+
+const completeExternalVenueEvent = eventSchema.parse({
+  ...validEvent,
+  ...externalVenue
+});
+
+for (const field of externalVenueFields) {
+  assert.equal(
+    completeExternalVenueEvent[field],
+    externalVenue[field]
+  );
+}
+console.log("PASS: Accept complete external venue details");
+
+for (const field of externalVenueFields) {
+  const result = eventSchema.parse({
+    ...validEvent,
+    [field]: externalVenue[field]
+  });
+
+  assert.equal(result[field], externalVenue[field]);
+}
+console.log("PASS: Accept independent external venue fields");
+
+const eventWithoutExternalVenue = eventSchema.parse(validEvent);
+
+for (const field of externalVenueFields) {
+  assert.equal(eventWithoutExternalVenue[field], undefined);
+}
+console.log("PASS: Accept event without external venue details");
+
+const nullableExternalVenueEvent = eventSchema.parse({
+  ...validEvent,
+  externalVenueName: null,
+  externalVenueAddress: null,
+  externalVenueCity: null
+});
+
+for (const field of externalVenueFields) {
+  assert.equal(nullableExternalVenueEvent[field], null);
+}
+console.log("PASS: Accept nullable external venue fields");
+
+const trimmedExternalVenueEvent = eventSchema.parse({
+  ...validEvent,
+  externalVenueName: "  Garden Hall  ",
+  externalVenueAddress: "  15 Nile Street  ",
+  externalVenueCity: "  Giza  "
+});
+
+for (const field of externalVenueFields) {
+  assert.equal(
+    trimmedExternalVenueEvent[field],
+    externalVenue[field]
+  );
+}
+console.log("PASS: Trim external venue details");
+
+for (const field of externalVenueFields) {
+  assert.equal(
+    eventSchema.safeParse({
+      ...validEvent,
+      [field]: ""
+    }).success,
+    false
+  );
+}
+console.log("PASS: Reject empty external venue fields");
+
+for (const field of externalVenueFields) {
+  assert.equal(
+    eventSchema.safeParse({
+      ...validEvent,
+      [field]: "   "
+    }).success,
+    false
+  );
+}
+console.log("PASS: Reject whitespace-only external venue fields");
+
+for (const field of externalVenueFields) {
+  for (const invalidValue of [
+    123,
+    true,
+    [],
+    {}
+  ]) {
+    assert.equal(
+      eventSchema.safeParse({
+        ...validEvent,
+        [field]: invalidValue
+      }).success,
+      false
+    );
+  }
+}
+console.log("PASS: Reject invalid external venue data types");
+
+console.log("All 18 validation checks passed!");
