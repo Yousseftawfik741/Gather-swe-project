@@ -7,6 +7,7 @@ import errorHandler from "./middleware/error.middleware";
 import authRoutes from "./routes/auth.routes";
 import providerRoutes from "./routes/provider.routes";
 import venueRoutes from "./routes/venue.routes";
+import serviceRoutes from "./routes/service.routes";
 import {
   authenticateToken,
   AuthenticatedRequest,
@@ -58,6 +59,7 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/providers", providerRoutes);
 app.use("/api/venues", venueRoutes);
+app.use("/api/services", serviceRoutes);
 app.use("/api/events", eventsRouter);
 app.use("/api/event-drafts", eventDraftsRouter);
 app.use("/api/bookings", bookingRoutes);
