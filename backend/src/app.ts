@@ -8,6 +8,9 @@ import authRoutes from "./routes/auth.routes";
 import providerRoutes from "./routes/provider.routes";
 import venueRoutes from "./routes/venue.routes";
 import serviceRoutes from "./routes/service.routes";
+import adminRoutes from "./routes/admin.routes";
+import favoriteRoutes from "./routes/favorite.routes";
+import reviewRoutes from "./routes/review.routes";
 import {
   authenticateToken,
   AuthenticatedRequest,
@@ -57,9 +60,12 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/api/providers", providerRoutes);
 app.use("/api/venues", venueRoutes);
 app.use("/api/services", serviceRoutes);
+app.use("/api/favorites", favoriteRoutes);
+app.use("/api/reviews", reviewRoutes);
 app.use("/api/events", eventsRouter);
 app.use("/api/event-drafts", eventDraftsRouter);
 app.use("/api/bookings", bookingRoutes);

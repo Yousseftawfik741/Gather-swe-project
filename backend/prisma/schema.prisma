@@ -1,7 +1,4 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
 generator client {
   provider     = "prisma-client"
   output       = "../src/generated/prisma"
@@ -152,6 +149,8 @@ model User {
 
   bookingCancellations BookingCancellation[] @relation("CancellationRequester")
   notifications        Notification[]
+  favorites            Favorite[]
+  reviews              Review[]
 }
 
 model Provider {
@@ -186,12 +185,14 @@ model Venue {
   price                  Decimal                      @db.Decimal(12, 2)
   currency               String                       @default("EGP") @db.VarChar(3)
   isActive               Boolean                      @default(true)
+  isModerationActive     Boolean                      @default(true)
   createdAt              DateTime                     @default(now())
   updatedAt              DateTime                     @updatedAt
 
-  provider Provider     @relation(fields: [providerId], references: [id], onDelete: Restrict)
-  images   VenueImage[]
-  bookings Booking[]
+  provider  Provider     @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  images    VenueImage[]
+  bookings  Booking[]
+  favorites Favorite[]
 
   @@index([providerId])
   @@index([city, type])
@@ -224,11 +225,13 @@ model Service {
   price                  Decimal                        @db.Decimal(12, 2)
   currency               String                         @default("EGP") @db.VarChar(3)
   isActive               Boolean                        @default(true)
+  isModerationActive     Boolean                        @default(true)
   createdAt              DateTime                       @default(now())
   updatedAt              DateTime                       @updatedAt
 
-  provider Provider         @relation(fields: [providerId], references: [id], onDelete: Restrict)
-  packages ServicePackage[]
+  provider  Provider         @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  packages  ServicePackage[]
+  favorites Favorite[]
 
   @@index([providerId])
   @@index([category])
@@ -374,6 +377,7 @@ model Booking {
   changeRequests EventChangeRequest[]
   notifications  Notification[]
   payments       Payment[]
+  review         Review?
 
   @@unique([id, eventId])
   @@index([eventId, status])
@@ -539,4 +543,37 @@ model ServiceAvailabilityException {
   service Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
 
   @@unique([serviceId, startAt, endAt])
+}
+
+model Favorite {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  venueId   String?  @db.Uuid
+  serviceId String?  @db.Uuid
+  createdAt DateTime @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  venue   Venue?   @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  service Service? @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, venueId])
+  @@unique([userId, serviceId])
+  @@index([userId, createdAt])
+  @@index([venueId])
+  @@index([serviceId])
+}
+
+model Review {
+  id        String   @id @default(uuid()) @db.Uuid
+  bookingId String   @unique @db.Uuid
+  userId    String   @db.Uuid
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
 }

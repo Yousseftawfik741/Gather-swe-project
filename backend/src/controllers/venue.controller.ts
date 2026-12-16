@@ -35,6 +35,7 @@ const venueSortOrders: Record<
 function publicVenueWhere(): Prisma.VenueWhereInput {
   return {
     isActive: true,
+    isModerationActive: true,
     provider: {
       status: "APPROVED",
       user: {

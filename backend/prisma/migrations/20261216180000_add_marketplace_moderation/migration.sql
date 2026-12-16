@@ -1,0 +1,6 @@
+
+ALTER TABLE "Venue"
+ADD COLUMN "isModerationActive" BOOLEAN NOT NULL DEFAULT true;
+
+ALTER TABLE "Service"
+ADD COLUMN "isModerationActive" BOOLEAN NOT NULL DEFAULT true;
