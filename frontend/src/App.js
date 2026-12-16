@@ -8,6 +8,8 @@ import Register from './pages/Register';
 import Venues from './pages/Venues';
 import VenueDetails from './pages/VenueDetails';
 import Wedding from './pages/Wedding';
+import ServiceMarketplace from './pages/ServiceMarketplace';
+import ServiceProviderDetails from './pages/ServiceProviderDetails';
 
 function Home() {
   return (
@@ -48,9 +50,20 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/events/weddings" element={<Wedding />} />
+        <Route
+          path="/services/:categoryId"
+          element={<ServiceMarketplace />}
+        />
+        <Route
+          path="/services/:categoryId/providers/:providerId"
+          element={<ServiceProviderDetails />}
+        />
         <Route path="/venues" element={<VenuesPage />} />
         <Route path="/venues/:venueId" element={<VenueDetailsPage />} />
-        <Route path="/venue-details" element={<Navigate to="/venues/venue-001" replace />} />
+        <Route
+          path="/venue-details"
+          element={<Navigate to="/venues/venue-001" replace />}
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

@@ -1,10 +1,14 @@
-
 import {
   render,
   screen,
   fireEvent,
   within
 } from '@testing-library/react';
+
+import {
+  MemoryRouter,
+  useLocation
+} from 'react-router-dom';
 
 import WeddingMarketplace from './WeddingMarketplace';
 
@@ -22,11 +26,28 @@ const allCollections = weddingServices.flatMap(
     }))
 );
 
-const marketplaceNotice =
-  'Collection selected. Provider listings and booking will be connected when marketplace integration is ready.';
-
 const planningNotice =
   'The event planning experience will be connected when the event builder integration is ready.';
+
+function LocationDisplay() {
+  const location = useLocation();
+
+  return (
+    <div data-testid="current-location">
+      {location.pathname}
+      {location.search}
+    </div>
+  );
+}
+
+function renderMarketplace() {
+  return render(
+    <MemoryRouter initialEntries={['/events/weddings']}>
+      <WeddingMarketplace />
+      <LocationDisplay />
+    </MemoryRouter>
+  );
+}
 
 function selectCollection(title) {
   fireEvent.click(
@@ -44,9 +65,66 @@ function startPlanning() {
   );
 }
 
+function getCurrentLocation() {
+  return screen.getByTestId('current-location')
+    .textContent;
+}
+
+function expectMarketplaceDestination(
+  serviceId,
+  collectionId
+) {
+  const location = new URL(
+    getCurrentLocation(),
+    'http://localhost'
+  );
+
+  expect(location.pathname)
+    .toBe(`/services/${serviceId}`);
+
+  expect(location.searchParams.get('occasion'))
+    .toBe('wedding');
+
+  if (collectionId) {
+    expect(location.searchParams.get('collection'))
+      .toBe(collectionId);
+  } else {
+    expect(location.searchParams.has('collection'))
+      .toBe(false);
+  }
+}
+
+function findCollection(title) {
+  const collection = allCollections.find(
+    (item) => item.title === title
+  );
+
+  expect(collection).toBeDefined();
+
+  return collection;
+}
+
+function expectCollectionDestination(title) {
+  const collection = findCollection(title);
+
+  expectMarketplaceDestination(
+    collection.serviceId,
+    collection.id
+  );
+}
+
+beforeEach(() => {
+  jest.spyOn(window, 'scrollTo')
+    .mockImplementation(() => {});
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
 describe('WeddingMarketplace rendering', () => {
   test('renders the marketplace introduction heading', () => {
-    render(<WeddingMarketplace />);
+    renderMarketplace();
 
     expect(
       screen.getByRole('heading', {
@@ -57,7 +135,7 @@ describe('WeddingMarketplace rendering', () => {
   });
 
   test('provides an accessible marketplace region', () => {
-    render(<WeddingMarketplace />);
+    renderMarketplace();
 
     expect(
       screen.getByRole('region', {
@@ -67,7 +145,7 @@ describe('WeddingMarketplace rendering', () => {
   });
 
   test('renders the introduction description', () => {
-    render(<WeddingMarketplace />);
+    renderMarketplace();
 
     expect(
       screen.getByText(
@@ -77,7 +155,7 @@ describe('WeddingMarketplace rendering', () => {
   });
 
   test('renders all four introduction photographs', () => {
-    render(<WeddingMarketplace />);
+    renderMarketplace();
 
     weddingMarketplaceIntroduction.images.forEach(
       (source) => {
@@ -94,7 +172,7 @@ describe('WeddingMarketplace rendering', () => {
   });
 
   test('renders exactly five category navigation links', () => {
-    render(<WeddingMarketplace />);
+    renderMarketplace();
 
     const navigation = screen.getByRole('navigation', {
       name: 'Wedding service categories'
@@ -108,7 +186,7 @@ describe('WeddingMarketplace rendering', () => {
   test.each(weddingServices)(
     'renders the $id service section',
     (service) => {
-      render(<WeddingMarketplace />);
+      renderMarketplace();
 
       expect(
         screen.getByRole('region', {
@@ -121,7 +199,7 @@ describe('WeddingMarketplace rendering', () => {
   test.each(weddingServices)(
     'links the $id category to its existing section',
     (service) => {
-      render(<WeddingMarketplace />);
+      renderMarketplace();
 
       const navigation = screen.getByRole('navigation', {
         name: 'Wedding service categories'
@@ -142,7 +220,7 @@ describe('WeddingMarketplace rendering', () => {
   );
 
   test('renders the categories in the approved order', () => {
-    render(<WeddingMarketplace />);
+    renderMarketplace();
 
     const navigation = screen.getByRole('navigation', {
       name: 'Wedding service categories'
@@ -162,14 +240,14 @@ describe('WeddingMarketplace rendering', () => {
   });
 
   test('renders all nineteen collection cards', () => {
-    render(<WeddingMarketplace />);
+    renderMarketplace();
 
     expect(screen.getAllByRole('article'))
       .toHaveLength(19);
   });
 
   test('renders the marketplace closing content', () => {
-    render(<WeddingMarketplace />);
+    renderMarketplace();
 
     expect(
       screen.getByRole('heading', {
@@ -190,123 +268,99 @@ describe('WeddingMarketplace rendering', () => {
     ).toBeInTheDocument();
   });
 
-  test('starts without an active marketplace selection', () => {
-    render(<WeddingMarketplace />);
+  test('starts on the wedding discovery page', () => {
+    renderMarketplace();
 
-    expect(screen.getByRole('status'))
-      .toBeEmptyDOMElement();
+    expect(getCurrentLocation())
+      .toBe('/events/weddings');
+  });
+
+  test('does not display inactive selection controls', () => {
+    renderMarketplace();
 
     expect(
       screen.queryByRole('button', {
         name: 'Dismiss marketplace selection'
       })
     ).not.toBeInTheDocument();
-  });
 
-  test('provides polite live selection feedback', () => {
-    render(<WeddingMarketplace />);
-
-    expect(screen.getByRole('status'))
-      .toHaveAttribute('aria-live', 'polite');
+    expect(
+      screen.queryByText(
+        /provider listings and booking will be connected/i
+      )
+    ).not.toBeInTheDocument();
   });
 });
 
 describe('WeddingMarketplace collection interactions', () => {
   test.each(allCollections)(
-    'selects the $title collection',
+    'navigates to the $title collection',
     (collection) => {
-      render(<WeddingMarketplace />);
+      renderMarketplace();
 
       selectCollection(collection.title);
 
-      const status = screen.getByRole('status');
-
-      expect(
-        within(status).getByText(collection.title)
-      ).toBeInTheDocument();
-
-      expect(status).toHaveTextContent(
-        marketplaceNotice
+      expectMarketplaceDestination(
+        collection.serviceId,
+        collection.id
       );
     }
   );
 
   test('switches between collections in different services', () => {
-    render(<WeddingMarketplace />);
+    renderMarketplace();
 
     selectCollection('Editorial portraits');
 
-    expect(screen.getByRole('status'))
-      .toHaveTextContent('Editorial portraits');
+    expectCollectionDestination('Editorial portraits');
 
     selectCollection('Live musicians');
 
-    expect(screen.getByRole('status'))
-      .toHaveTextContent('Live musicians');
-
-    expect(screen.getByRole('status'))
-      .not.toHaveTextContent('Editorial portraits');
+    expectCollectionDestination('Live musicians');
   });
 
   test('handles repeated collection selection consistently', () => {
-    render(<WeddingMarketplace />);
+    renderMarketplace();
 
     selectCollection('Concept development');
+
+    const firstDestination = getCurrentLocation();
+
     selectCollection('Concept development');
 
-    expect(screen.getAllByRole('status'))
-      .toHaveLength(1);
+    expect(getCurrentLocation())
+      .toBe(firstDestination);
 
-    expect(screen.getByRole('status'))
-      .toHaveTextContent('Concept development');
-
-    expect(
-      screen.getAllByRole('button', {
-        name: 'Dismiss marketplace selection'
-      })
-    ).toHaveLength(1);
+    expectCollectionDestination('Concept development');
   });
 
-  test('dismisses an active collection selection', () => {
-    render(<WeddingMarketplace />);
+  test('includes the selected collection in the destination', () => {
+    renderMarketplace();
 
     selectCollection('Personalized details');
 
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Dismiss marketplace selection'
-      })
-    );
-
-    expect(screen.getByRole('status'))
-      .toBeEmptyDOMElement();
-
-    expect(
-      screen.queryByRole('button', {
-        name: 'Dismiss marketplace selection'
-      })
-    ).not.toBeInTheDocument();
+    expectCollectionDestination('Personalized details');
   });
 
-  test('allows another selection after dismissal', () => {
-    render(<WeddingMarketplace />);
+  test('updates the destination when another collection is selected', () => {
+    renderMarketplace();
 
     selectCollection('Wedding films');
 
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Dismiss marketplace selection'
-      })
-    );
+    const firstDestination = getCurrentLocation();
+
+    expectCollectionDestination('Wedding films');
 
     selectCollection('Floral design');
 
-    expect(screen.getByRole('status'))
-      .toHaveTextContent('Floral design');
+    expectCollectionDestination('Floral design');
+
+    expect(getCurrentLocation())
+      .not.toBe(firstDestination);
   });
 
-  test('selects the complete catering service', () => {
-    render(<WeddingMarketplace />);
+  test('opens the complete catering service', () => {
+    renderMarketplace();
 
     fireEvent.click(
       screen.getByRole('button', {
@@ -314,20 +368,13 @@ describe('WeddingMarketplace collection interactions', () => {
       })
     );
 
-    expect(
-      within(screen.getByRole('status')).getByText(
-        'Catering'
-      )
-    ).toBeInTheDocument();
-
-    expect(screen.getByRole('status'))
-      .toHaveTextContent(marketplaceNotice);
+    expectMarketplaceDestination('catering');
   });
 });
 
 describe('WeddingMarketplace planning interactions', () => {
-  test('starts the wedding planning selection', () => {
-    render(<WeddingMarketplace />);
+  test('displays the wedding planning selection', () => {
+    renderMarketplace();
 
     startPlanning();
 
@@ -335,8 +382,8 @@ describe('WeddingMarketplace planning interactions', () => {
       .toHaveTextContent('Your wedding journey');
   });
 
-  test('discloses pending event builder integration', () => {
-    render(<WeddingMarketplace />);
+  test('displays pending event builder integration feedback', () => {
+    renderMarketplace();
 
     startPlanning();
 
@@ -344,36 +391,17 @@ describe('WeddingMarketplace planning interactions', () => {
       .toHaveTextContent(planningNotice);
   });
 
-  test('replaces collection feedback with planning feedback', () => {
-    render(<WeddingMarketplace />);
-
-    selectCollection('Live musicians');
+  test('remains on wedding discovery when starting planning', () => {
+    renderMarketplace();
 
     startPlanning();
 
-    expect(screen.getByRole('status'))
-      .toHaveTextContent('Your wedding journey');
-
-    expect(screen.getByRole('status'))
-      .not.toHaveTextContent('Live musicians');
-  });
-
-  test('replaces planning feedback with collection feedback', () => {
-    render(<WeddingMarketplace />);
-
-    startPlanning();
-
-    selectCollection('Wedding desserts');
-
-    expect(screen.getByRole('status'))
-      .toHaveTextContent('Wedding desserts');
-
-    expect(screen.getByRole('status'))
-      .not.toHaveTextContent(planningNotice);
+    expect(getCurrentLocation())
+      .toBe('/events/weddings');
   });
 
   test('dismisses the wedding planning selection', () => {
-    render(<WeddingMarketplace />);
+    renderMarketplace();
 
     startPlanning();
 
@@ -385,5 +413,21 @@ describe('WeddingMarketplace planning interactions', () => {
 
     expect(screen.getByRole('status'))
       .toBeEmptyDOMElement();
+  });
+
+  test('allows collection navigation after dismissing planning feedback', () => {
+    renderMarketplace();
+
+    startPlanning();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Dismiss marketplace selection'
+      })
+    );
+
+    selectCollection('Wedding desserts');
+
+    expectCollectionDestination('Wedding desserts');
   });
 });
