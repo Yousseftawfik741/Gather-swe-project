@@ -1,3 +1,4 @@
+import { venueAvailabilityController } from "../controllers/availability.controller";
 
 import { Router } from "express";
 import {
@@ -67,6 +68,47 @@ router.delete(
   authenticateToken,
   requireApprovedProvider,
   deleteVenueImage,
+);
+
+
+router.get(
+  "/:venueId/availability",
+  venueAvailabilityController.getPublicAvailability
+);
+
+router.get(
+  "/:venueId/availability/schedule",
+  authenticateToken,
+  requireApprovedProvider,
+  venueAvailabilityController.getProviderSchedule
+);
+
+router.put(
+  "/:venueId/availability/schedule",
+  authenticateToken,
+  requireApprovedProvider,
+  venueAvailabilityController.updateSchedule
+);
+
+router.post(
+  "/:venueId/availability/exceptions",
+  authenticateToken,
+  requireApprovedProvider,
+  venueAvailabilityController.createException
+);
+
+router.patch(
+  "/:venueId/availability/exceptions/:exceptionId",
+  authenticateToken,
+  requireApprovedProvider,
+  venueAvailabilityController.updateException
+);
+
+router.delete(
+  "/:venueId/availability/exceptions/:exceptionId",
+  authenticateToken,
+  requireApprovedProvider,
+  venueAvailabilityController.removeException
 );
 
 export default router;
