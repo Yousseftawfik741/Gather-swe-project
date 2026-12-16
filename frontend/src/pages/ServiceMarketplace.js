@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react';
 
 import {
@@ -34,6 +33,9 @@ import './ServiceMarketplace.css';
 const INITIAL_FILTERS = {
   search: '',
   collection: '',
+  location: '',
+  maxPrice: '',
+  date: '',
   sort: 'featured'
 };
 
@@ -92,34 +94,79 @@ function sortProviders(providers, sort) {
 }
 
 function getVisibleCollections(category, searchTerm, sort) {
-  const matchingCollections = category.collections.filter((item) => {
-    const searchableText =
-      `${item.title} ${item.description}`.toLowerCase();
+  const matchingCollections = category.collections.filter(
+    (item) => {
+      const searchableText =
+        `${item.title} ${item.description}`.toLowerCase();
 
-    return !searchTerm || searchableText.includes(searchTerm);
-  });
+      return (
+        !searchTerm ||
+        searchableText.includes(searchTerm)
+      );
+    }
+  );
 
   return sortCollections(matchingCollections, sort);
 }
 
+function matchesProviderCollection(provider, collection) {
+  return (
+    !collection ||
+    provider.collectionId === collection
+  );
+}
+
+function matchesProviderLocation(provider, location) {
+  if (!location.trim()) {
+    return true;
+  }
+
+  return provider.location
+    .toLowerCase()
+    .includes(location.trim().toLowerCase());
+}
+
+function matchesProviderBudget(provider, maxPrice) {
+  return (
+    maxPrice === '' ||
+    provider.startingPrice <= Number(maxPrice)
+  );
+}
+
+function matchesProviderSearch(provider, searchTerm) {
+  const searchableText = [
+    provider.name,
+    provider.description,
+    provider.location,
+    provider.collectionTitle
+  ].join(' ').toLowerCase();
+
+  return (
+    !searchTerm ||
+    searchableText.includes(searchTerm)
+  );
+}
+
 function getVisibleProviders(providers, filters, searchTerm) {
-  const matchingProviders = providers.filter((provider) => {
-    const matchesCollection =
-      !filters.collection ||
-      provider.collectionId === filters.collection;
-
-    const searchableText = [
-      provider.name,
-      provider.description,
-      provider.location,
-      provider.collectionTitle
-    ].join(' ').toLowerCase();
-
-    const matchesSearch =
-      !searchTerm || searchableText.includes(searchTerm);
-
-    return matchesCollection && matchesSearch;
-  });
+  const matchingProviders = providers.filter(
+    (provider) =>
+      matchesProviderCollection(
+        provider,
+        filters.collection
+      ) &&
+      matchesProviderLocation(
+        provider,
+        filters.location
+      ) &&
+      matchesProviderBudget(
+        provider,
+        filters.maxPrice
+      ) &&
+      matchesProviderSearch(
+        provider,
+        searchTerm
+      )
+  );
 
   return sortProviders(matchingProviders, filters.sort);
 }
@@ -149,14 +196,14 @@ function MarketplaceEmptyState({
 }
 
 function MarketplaceResults({
-  collectionSelected,
+  showProviders,
   visibleProviders,
   visibleCollections,
   category,
   onCollectionSelect,
   onReset
 }) {
-  if (collectionSelected && visibleProviders.length > 0) {
+  if (showProviders && visibleProviders.length > 0) {
     return (
       <>
         <div className="sm-demo-notice" role="note">
@@ -181,7 +228,7 @@ function MarketplaceResults({
     );
   }
 
-  if (collectionSelected) {
+  if (showProviders) {
     return (
       <MarketplaceEmptyState
         title="No matching providers"
@@ -216,63 +263,189 @@ function MarketplaceResults({
   );
 }
 
+function SelectedFilters({
+  collection,
+  filters,
+  onClearCollection,
+  onClearLocation,
+  onClearBudget,
+  onClearDate
+}) {
+  return (
+    <>
+      {collection && (
+        <button
+          type="button"
+          className="sm-clear-selection"
+          onClick={onClearCollection}
+          aria-label="Clear selected collection"
+        >
+          {collection.title}
+          <span aria-hidden="true">×</span>
+        </button>
+      )}
+
+      {filters.location && (
+        <button
+          type="button"
+          className="sm-clear-selection"
+          onClick={onClearLocation}
+          aria-label="Clear selected location"
+        >
+          {filters.location}
+          <span aria-hidden="true">×</span>
+        </button>
+      )}
+
+      {filters.maxPrice !== '' && (
+        <button
+          type="button"
+          className="sm-clear-selection"
+          onClick={onClearBudget}
+          aria-label="Clear selected budget"
+        >
+          Up to EGP{' '}
+          {Number(filters.maxPrice).toLocaleString('en-US')}
+          <span aria-hidden="true">×</span>
+        </button>
+      )}
+
+      {filters.date && (
+        <button
+          type="button"
+          className="sm-clear-selection"
+          onClick={onClearDate}
+          aria-label="Clear selected date"
+        >
+          {filters.date}
+          <span aria-hidden="true">×</span>
+        </button>
+      )}
+    </>
+  );
+}
+
 function MarketplaceContent({
   category,
   collection,
-  occasion
+  occasion,
+  urlFilters
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [localFilters, setLocalFilters] =
-    useState(INITIAL_FILTERS);
+  const [localFilters, setLocalFilters] = useState({
+    search: '',
+    sort: 'featured'
+  });
 
   const filters = {
+    ...INITIAL_FILTERS,
     ...localFilters,
+    ...urlFilters,
     collection: collection?.id || ''
   };
 
   const collectionSelected = Boolean(collection);
+
+  const searchMode =
+    new URLSearchParams(location.search)
+      .get('view') === 'providers';
+
+  const showProviders = Boolean(
+    searchMode ||
+    collectionSelected ||
+    filters.location ||
+    filters.maxPrice !== '' ||
+    filters.date ||
+    ['price-low', 'price-high', 'rating'].includes(
+      filters.sort
+    )
+  );
 
   const providers = useMemo(
     () => createDemoProviders(category),
     [category]
   );
 
-  function changeCollection(collectionId) {
+  function navigateWithFilters(nextFilters, providerView) {
     const destination = buildServiceMarketplaceDestination({
       categoryId: category.id,
-      collectionId,
-      occasion
+      collectionId: nextFilters.collection,
+      occasion,
+      location: nextFilters.location,
+      maxPrice: nextFilters.maxPrice,
+      date: nextFilters.date
     });
 
-    if (destination) {
-      void navigate(destination);
+    if (!destination) {
+      return;
     }
+
+    const nextDestination = providerView
+      ? `${destination}&view=providers`
+      : destination;
+
+    void navigate(nextDestination);
+  }
+
+  function changeCollection(collectionId) {
+    navigateWithFilters(
+      {
+        ...filters,
+        collection: collectionId
+      },
+      searchMode
+    );
+  }
+
+  function clearFilter(field) {
+    navigateWithFilters(
+      {
+        ...filters,
+        [field]: ''
+      },
+      searchMode
+    );
   }
 
   function handleFilterChange(nextFilters) {
     setLocalFilters({
       search: nextFilters.search,
-      collection: nextFilters.collection,
       sort: nextFilters.sort
     });
 
-    if (nextFilters.collection !== filters.collection) {
-      changeCollection(nextFilters.collection);
+    const urlChanged = [
+      'collection',
+      'location',
+      'maxPrice',
+      'date'
+    ].some(
+      (field) => nextFilters[field] !== filters[field]
+    );
+
+    if (urlChanged) {
+      navigateWithFilters(nextFilters, searchMode);
     }
   }
 
   function handleReset() {
-    setLocalFilters(INITIAL_FILTERS);
+    setLocalFilters({
+      search: '',
+      sort: 'featured'
+    });
 
-    if (filters.collection) {
-      changeCollection('');
-    }
+    navigateWithFilters(
+      INITIAL_FILTERS,
+      searchMode
+    );
   }
 
   function handleCollectionSelect(collectionId) {
     const nextCollectionId =
-      filters.collection === collectionId ? '' : collectionId;
+      filters.collection === collectionId
+        ? ''
+        : collectionId;
 
     changeCollection(nextCollectionId);
   }
@@ -299,7 +472,7 @@ function MarketplaceContent({
     ? `Discover demonstration providers in ${collection.title}.`
     : category.marketplace.listingDescription;
 
-  const resultCount = collectionSelected
+  const resultCount = showProviders
     ? `${visibleProviders.length} providers`
     : `${visibleCollections.length} collections`;
 
@@ -329,10 +502,13 @@ function MarketplaceContent({
                   : ''
               ].filter(Boolean).join(' ')}
               aria-current={
-                item.id === category.id ? 'page' : undefined
+                item.id === category.id
+                  ? 'page'
+                  : undefined
               }
             >
               <WeddingSearchIcon name={item.icon} />
+
               <span>{item.navigationLabel}</span>
             </Link>
           ))}
@@ -349,7 +525,7 @@ function MarketplaceContent({
           filters={filters}
           onChange={handleFilterChange}
           onReset={handleReset}
-          collectionSelected={collectionSelected}
+          collectionSelected={showProviders}
         />
 
         <div className="sm-section-heading">
@@ -373,6 +549,17 @@ function MarketplaceContent({
           </div>
         </div>
 
+        {filters.date && (
+          <div className="sm-demo-notice" role="note">
+            <strong>Requested wedding date</strong>
+
+            <p>
+              {filters.date}. Provider availability
+              for this date has not been verified.
+            </p>
+          </div>
+        )}
+
         <div
           className="sm-results-summary"
           role="status"
@@ -380,23 +567,26 @@ function MarketplaceContent({
         >
           <span>{resultCount}</span>
 
-          {collection && (
-            <button
-              type="button"
-              className="sm-clear-selection"
-              onClick={() => changeCollection('')}
-            >
-              {collection.title}
-              <span aria-hidden="true">×</span>
-              <span className="sm-visually-hidden">
-                Clear selected collection
-              </span>
-            </button>
-          )}
+          <SelectedFilters
+            collection={collection}
+            filters={filters}
+            onClearCollection={() =>
+              changeCollection('')
+            }
+            onClearLocation={() =>
+              clearFilter('location')
+            }
+            onClearBudget={() =>
+              clearFilter('maxPrice')
+            }
+            onClearDate={() =>
+              clearFilter('date')
+            }
+          />
         </div>
 
         <MarketplaceResults
-          collectionSelected={collectionSelected}
+          showProviders={showProviders}
           visibleProviders={visibleProviders}
           visibleCollections={visibleCollections}
           category={category}
@@ -464,6 +654,7 @@ function ServiceMarketplace() {
             category={selection.category}
             collection={selection.collection}
             occasion={selection.occasion}
+            urlFilters={selection.filters}
           />
         ) : (
           <section className="sm-invalid-state">

@@ -6,10 +6,71 @@ import {
 export const SUPPORTED_MARKETPLACE_OCCASIONS =
   Object.freeze(['wedding']);
 
+const FILTER_PARAMETERS = [
+  'occasion',
+  'collection',
+  'location',
+  'maxPrice',
+  'date'
+];
+
+function normalizeText(value) {
+  return typeof value === 'string'
+    ? value.trim()
+    : '';
+}
+
+function isValidMaximumPrice(value) {
+  if (!value) {
+    return true;
+  }
+
+  return (
+    /^\d+(\.\d{1,2})?$/.test(value) &&
+    Number.isFinite(Number(value)) &&
+    Number(value) >= 0
+  );
+}
+
+function isValidDate(value) {
+  if (!value) {
+    return true;
+  }
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const parsedDate = new Date(`${value}T00:00:00Z`);
+
+  return (
+    !Number.isNaN(parsedDate.getTime()) &&
+    parsedDate.toISOString().slice(0, 10) === value
+  );
+}
+
+function hasDuplicateParameters(parameters) {
+  return FILTER_PARAMETERS.some(
+    (parameter) =>
+      parameters.getAll(parameter).length > 1
+  );
+}
+
+function areValidFilters(filters) {
+  return (
+    filters.location.length <= 100 &&
+    isValidMaximumPrice(filters.maxPrice) &&
+    isValidDate(filters.date)
+  );
+}
+
 export function buildServiceMarketplaceDestination({
   categoryId,
   collectionId = '',
-  occasion = 'wedding'
+  occasion = 'wedding',
+  location = '',
+  maxPrice = '',
+  date = ''
 } = {}) {
   const category = getMarketplaceCategory(categoryId);
 
@@ -24,9 +85,19 @@ export function buildServiceMarketplaceDestination({
   }
 
   if (
-    collectionId !== '' &&
+    collectionId &&
     !getMarketplaceCollection(categoryId, collectionId)
   ) {
+    return null;
+  }
+
+  const filters = {
+    location: normalizeText(location),
+    maxPrice: normalizeText(String(maxPrice ?? '')),
+    date: normalizeText(date)
+  };
+
+  if (!areValidFilters(filters)) {
     return null;
   }
 
@@ -37,6 +108,12 @@ export function buildServiceMarketplaceDestination({
   if (collectionId) {
     parameters.set('collection', collectionId);
   }
+
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value) {
+      parameters.set(key, value);
+    }
+  });
 
   return `/services/${category.id}?${parameters.toString()}`;
 }
@@ -52,7 +129,12 @@ export function readServiceMarketplaceSelection(
       isValid: false,
       category: null,
       collection: null,
-      occasion: null
+      occasion: null,
+      filters: {
+        location: '',
+        maxPrice: '',
+        date: ''
+      }
     };
   }
 
@@ -68,16 +150,31 @@ export function readServiceMarketplaceSelection(
     ? getMarketplaceCollection(categoryId, collectionId)
     : null;
 
+  const filters = {
+    location: normalizeText(
+      parameters.get('location')
+    ),
+
+    maxPrice: normalizeText(
+      parameters.get('maxPrice')
+    ),
+
+    date: normalizeText(
+      parameters.get('date')
+    )
+  };
+
   const isValid =
     SUPPORTED_MARKETPLACE_OCCASIONS.includes(occasion) &&
     (!collectionId || Boolean(collection)) &&
-    parameters.getAll('occasion').length <= 1 &&
-    parameters.getAll('collection').length <= 1;
+    !hasDuplicateParameters(parameters) &&
+    areValidFilters(filters);
 
   return {
     isValid,
     category,
     collection: collection || null,
-    occasion
+    occasion,
+    filters
   };
 }

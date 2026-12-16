@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import WeddingSearchIcon from './WeddingSearchIcon';
+
 import {
   buildWeddingSearchDestination
 } from '../utils/weddingSearch';
+
+import { venues } from '../data/venues';
+
 import './PopularWeddingSettings.css';
 
 const weddingSettings = [
@@ -12,31 +16,37 @@ const weddingSettings = [
     description:
       'Celebrate your love surrounded by beautiful gardens and natural elegance.',
     venueType: 'Gardens',
-    icon: 'gardens',
-    image: '61146aaa40fdfdece482bfc69251fc84.jpg'
+    icon: 'gardens'
   },
   {
-    id: 'ballrooms',
-    title: 'Grand ballrooms',
+    id: 'hotels',
+    title: 'Luxury hotel weddings',
     description:
-      'Discover sophisticated spaces for timeless and unforgettable celebrations.',
-    venueType: 'Ballrooms',
-    icon: 'ballrooms',
-    image: 'd3942f8b92370b767e5723b7ea35705f.jpg'
+      'Discover elegant hotels for sophisticated and unforgettable celebrations.',
+    venueType: 'Hotels',
+    icon: 'ballrooms'
   },
   {
-    id: 'outdoor',
-    title: 'Outdoor terraces',
+    id: 'beach-resorts',
+    title: 'Beachfront weddings',
     description:
-      'Enjoy romantic open-air celebrations in extraordinary settings.',
-    venueType: 'Outdoor',
-    icon: 'outdoor',
-    image: 'f5d8c313e864903914ed3867654e1f2e (2).jpg'
+      'Celebrate your special day surrounded by beautiful coastal scenery.',
+    venueType: 'Beach Resorts',
+    icon: 'outdoor'
   }
 ];
 
+const availableSettings = weddingSettings
+  .map((setting) => ({
+    ...setting,
+    venue: venues.find(
+      (venue) => venue.type === setting.venueType
+    )
+  }))
+  .filter((setting) => Boolean(setting.venue));
+
 function PopularWeddingSettings() {
-  const [selectedSetting, setSelectedSetting] = useState(null);
+  const navigate = useNavigate();
 
   function handleExplore(setting) {
     const result = buildWeddingSearchDestination({
@@ -45,10 +55,8 @@ function PopularWeddingSettings() {
     });
 
     if (result.isValid) {
-      setSelectedSetting({
-        title: setting.title,
-        destination: result.destination
-      });
+      void navigate(result.destination);
+      window.scrollTo(0, 0);
     }
   }
 
@@ -63,24 +71,26 @@ function PopularWeddingSettings() {
         </span>
 
         <h2 id="popular-wedding-heading">
-          Popular wedding <span>settings.</span>
+          Popular wedding{' '}
+          <span>settings.</span>
         </h2>
 
         <p>
-          From romantic gardens to magnificent ballrooms,
-          discover a setting that feels uniquely yours.
+          From romantic gardens to elegant hotels and
+          beautiful beachfront resorts, discover a
+          setting that feels uniquely yours.
         </p>
       </div>
 
       <div className="popular-wedding-grid">
-        {weddingSettings.map((setting) => (
+        {availableSettings.map((setting) => (
           <article
             key={setting.id}
             className="popular-wedding-card"
           >
             <div className="popular-wedding-image">
               <img
-                src={`${process.env.PUBLIC_URL}/images/wedding-venues/${setting.image}`}
+                src={setting.venue.images[0]}
                 alt={setting.title}
                 loading="lazy"
                 decoding="async"
@@ -103,9 +113,6 @@ function PopularWeddingSettings() {
                 type="button"
                 className="popular-wedding-explore"
                 aria-label={`Explore ${setting.title.toLowerCase()}`}
-                aria-pressed={
-                  selectedSetting?.title === setting.title
-                }
                 onClick={() => handleExplore(setting)}
               >
                 <span>Explore collection</span>
@@ -119,20 +126,6 @@ function PopularWeddingSettings() {
           </article>
         ))}
       </div>
-
-      {selectedSetting && (
-        <div
-          className="popular-wedding-feedback"
-          role="status"
-        >
-          <strong>{selectedSetting.title} selected.</strong>
-
-          <p>
-            This collection will be connected to the shared
-            venue marketplace when integration is ready.
-          </p>
-        </div>
-      )}
     </section>
   );
 }
