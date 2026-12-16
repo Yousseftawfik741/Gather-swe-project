@@ -34,10 +34,15 @@ export function getPlanningChecklist(record) {
     hasText(event.city) &&
     hasValidDates(event.startDate, event.endDate);
 
-  const hasVenue =
+  const hasMarketplaceVenue = hasText(venue.venueId);
+
+  const hasExternalVenue =
     hasText(venue.externalVenueName) &&
     hasText(venue.externalVenueAddress) &&
     hasText(venue.externalVenueCity);
+
+  const hasVenue =
+    hasMarketplaceVenue || hasExternalVenue;
 
   const hasServices =
     Array.isArray(record?.selectedServices) &&

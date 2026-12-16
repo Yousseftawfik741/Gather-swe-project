@@ -1,7 +1,9 @@
 import {
   createEmptyEventDraft,
   loadEventDraft,
-  hasEventDraftContent
+  hasEventDraftContent,
+  normalizeEventFields,
+  normalizeVenueFields
 } from './eventDraftStorage';
 
 const STORAGE_KEY = 'gather.events.collection.v1';
@@ -33,22 +35,6 @@ function isValidDate(value) {
     typeof value === 'string' &&
     !Number.isNaN(new Date(value).getTime())
   );
-}
-
-function normalizeFields(defaults, values) {
-  const normalized = { ...defaults };
-
-  if (!isObject(values)) {
-    return normalized;
-  }
-
-  Object.keys(defaults).forEach((field) => {
-    if (typeof values[field] === 'string') {
-      normalized[field] = values[field];
-    }
-  });
-
-  return normalized;
 }
 
 function normalizeStep(value) {
@@ -125,8 +111,6 @@ function normalizeEventRecord(record) {
     return null;
   }
 
-  const defaults = createEmptyEventDraft();
-
   const currentStep = normalizeStep(
     record.currentStep
   );
@@ -151,13 +135,11 @@ function normalizeEventRecord(record) {
       ? record.status
       : EVENT_STATUSES.DRAFT,
 
-    event: normalizeFields(
-      defaults.event,
+    event: normalizeEventFields(
       record.event
     ),
 
-    venue: normalizeFields(
-      defaults.venue,
+    venue: normalizeVenueFields(
       record.venue
     ),
 
@@ -402,7 +384,14 @@ export function saveEventRecord(record) {
       };
     }
 
-    if (!hasEventDraftContent(normalizedRecord)) {
+    const isExistingDraft =
+      existingRecord?.status === EVENT_STATUSES.DRAFT &&
+      normalizedRecord.status === EVENT_STATUSES.DRAFT;
+
+    if (
+      !hasEventDraftContent(normalizedRecord) &&
+      !isExistingDraft
+    ) {
       return {
         success: false,
         error: 'Enter some event information before saving.'

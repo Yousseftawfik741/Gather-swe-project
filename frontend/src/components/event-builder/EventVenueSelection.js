@@ -1,4 +1,6 @@
+
 import { Link, useLocation } from 'react-router-dom';
+import { venues } from '../../data/venues';
 import {
   getVenuePlanningEventId,
   buildVenuePlanningDestination
@@ -11,18 +13,27 @@ function EventVenueSelection({ venue, onChange }) {
     location.search
   );
 
-  const updateVenue = (field, value) => {
+  const selectedMarketplaceVenue = venues.find(
+    (item) => item.id === venue.venueId
+  );
+
+  const hasSelectedVenue = Boolean(
+    selectedMarketplaceVenue
+  );
+
+  const hasExternalVenue = Boolean(
+    venue.externalVenueName ||
+    venue.externalVenueAddress ||
+    venue.externalVenueCity
+  );
+
+  const updateExternalVenue = (field, value) => {
     onChange({
       ...venue,
+      venueId: '',
       [field]: value
     });
   };
-
-  const hasSelectedVenue = Boolean(
-    venue.externalVenueName &&
-    venue.externalVenueAddress &&
-    venue.externalVenueCity
-  );
 
   return (
     <section className="event-builder-placeholder">
@@ -56,18 +67,49 @@ function EventVenueSelection({ venue, onChange }) {
       )}
 
       {hasSelectedVenue && (
+        <div className="event-builder-selected-venue">
+          <p>
+            <strong>Gather marketplace venue</strong>
+          </p>
+
+          <p>
+            ✓ {selectedMarketplaceVenue.name}
+          </p>
+
+          <p>
+            {selectedMarketplaceVenue.address}
+          </p>
+
+          <p>
+            {selectedMarketplaceVenue.city}
+          </p>
+
+          <p>
+            <small>
+              Venue ID: {selectedMarketplaceVenue.id}
+            </small>
+          </p>
+        </div>
+      )}
+
+      {venue.venueId && !selectedMarketplaceVenue && (
+        <p role="alert">
+          The previously selected marketplace venue is
+          unavailable in the current venue collection.
+          Please select another venue.
+        </p>
+      )}
+
+      {hasExternalVenue && (
         <p>
-          <strong>
-            ✓ {venue.externalVenueName}
-          </strong>
-          {' — Added to your event plan.'}
+          <strong>External venue information</strong>
         </p>
       )}
 
       <div className="event-builder-fields">
         <div className="event-builder-field">
           <label htmlFor="external-venue-name">
-            Venue name
+            External venue name
           </label>
 
           <input
@@ -75,18 +117,18 @@ function EventVenueSelection({ venue, onChange }) {
             type="text"
             value={venue.externalVenueName || ''}
             onChange={(e) =>
-              updateVenue(
+              updateExternalVenue(
                 'externalVenueName',
                 e.target.value
               )
             }
-            placeholder="Enter venue name"
+            placeholder="Enter external venue name"
           />
         </div>
 
         <div className="event-builder-field">
           <label htmlFor="external-venue-address">
-            Venue address
+            External venue address
           </label>
 
           <input
@@ -94,18 +136,18 @@ function EventVenueSelection({ venue, onChange }) {
             type="text"
             value={venue.externalVenueAddress || ''}
             onChange={(e) =>
-              updateVenue(
+              updateExternalVenue(
                 'externalVenueAddress',
                 e.target.value
               )
             }
-            placeholder="Enter venue address"
+            placeholder="Enter external venue address"
           />
         </div>
 
         <div className="event-builder-field">
           <label htmlFor="external-venue-city">
-            Venue city
+            External venue city
           </label>
 
           <input
@@ -113,12 +155,12 @@ function EventVenueSelection({ venue, onChange }) {
             type="text"
             value={venue.externalVenueCity || ''}
             onChange={(e) =>
-              updateVenue(
+              updateExternalVenue(
                 'externalVenueCity',
                 e.target.value
               )
             }
-            placeholder="Enter city"
+            placeholder="Enter external venue city"
           />
         </div>
       </div>

@@ -319,7 +319,10 @@ function EventBuilderWorkspace({ search, workspaceKey }) {
       return false;
     }
 
-    if (!hasEventDraftContent(draftData)) {
+    if (
+      !hasEventDraftContent(draftData) &&
+      !hasSavedDraft
+    ) {
       setSaveStatus('empty');
       setSaveError('');
       return false;
@@ -593,6 +596,23 @@ function EventBuilderWorkspace({ search, workspaceKey }) {
           </p>
         </header>
 
+        <div
+          className="event-builder-draft-notice"
+          role="note"
+          aria-label="Demo privacy notice"
+        >
+          <strong>Demonstration only.</strong>
+          <p>
+            Event plans and guest information are saved in
+            this browser's local storage and are not protected
+            by individual user accounts. Anyone using the same
+            browser profile may be able to access this information.
+            Please use fictional event details and guest information.
+            Do not enter real names, email addresses, private
+            addresses or other sensitive personal information.
+          </p>
+        </div>
+
         {restoreError ? (
           <section className="event-builder-content">
             <div
@@ -809,8 +829,20 @@ function EventBuilderWorkspace({ search, workspaceKey }) {
                               Birthday
                             </option>
 
-                            <option value="CORPORATE">
+                            <option value="ENGAGEMENT">
+                              Engagement
+                            </option>
+
+                            <option value="BUSINESS">
                               Corporate Event
+                            </option>
+
+                            <option value="CONFERENCE">
+                              Conference
+                            </option>
+
+                            <option value="GRADUATION">
+                              Graduation
                             </option>
 
                             <option value="OTHER">
@@ -932,6 +964,7 @@ function EventBuilderWorkspace({ search, workspaceKey }) {
                             id="event-guest-count"
                             type="number"
                             min="0"
+                            max="2147483647"
                             step="1"
                             value={event.guestCount}
                             onChange={(e) =>
@@ -956,6 +989,7 @@ function EventBuilderWorkspace({ search, workspaceKey }) {
                             id="event-budget"
                             type="number"
                             min="0"
+                            max="9999999999.99"
                             step="0.01"
                             value={event.plannedBudget}
                             onChange={(e) =>

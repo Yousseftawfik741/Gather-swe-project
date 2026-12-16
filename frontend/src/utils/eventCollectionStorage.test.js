@@ -1,3 +1,4 @@
+
 import {
   EVENT_STATUSES,
   createEventRecord,
@@ -266,10 +267,11 @@ describe('Event collection storage', () => {
     expect(result.event.highestStep).toBe(5);
   });
 
-  test('preserves venue information', () => {
+  test('preserves external venue information', () => {
     const record = {
       ...createSampleEvent(),
       venue: {
+        venueId: '',
         externalVenueName: 'Sample Venue',
         externalVenueAddress: 'Sample Address',
         externalVenueCity: 'Cairo'
@@ -281,6 +283,43 @@ describe('Event collection storage', () => {
     expect(getEventById(record.id).event.venue).toEqual(
       record.venue
     );
+  });
+
+  test('preserves marketplace venue identifiers', () => {
+    const record = {
+      ...createSampleEvent(),
+      venue: {
+        venueId: 'venue-123',
+        externalVenueName: '',
+        externalVenueAddress: '',
+        externalVenueCity: ''
+      }
+    };
+
+    saveEventRecord(record);
+
+    expect(getEventById(record.id).event.venue).toEqual(
+      record.venue
+    );
+  });
+
+  test('restores old venue records without a marketplace identifier', () => {
+    const record = createSampleEvent();
+
+    record.venue = {
+      externalVenueName: 'Old Venue',
+      externalVenueAddress: 'Old Address',
+      externalVenueCity: 'Cairo'
+    };
+
+    saveEventRecord(record);
+
+    expect(getEventById(record.id).event.venue).toEqual({
+      venueId: '',
+      externalVenueName: 'Old Venue',
+      externalVenueAddress: 'Old Address',
+      externalVenueCity: 'Cairo'
+    });
   });
 
   test('preserves selected services', () => {

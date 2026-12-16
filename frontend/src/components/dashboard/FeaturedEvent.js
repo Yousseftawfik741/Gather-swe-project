@@ -1,3 +1,4 @@
+
 import { EVENT_STATUSES } from '../../utils/eventCollectionStorage';
 import { getPlanningProgress } from '../../utils/eventPlanningProgress';
 import './FeaturedEvent.css';
@@ -5,12 +6,19 @@ import './FeaturedEvent.css';
 const eventTypes = Object.freeze({
   WEDDING: 'Wedding',
   BIRTHDAY: 'Birthday',
-  CORPORATE: 'Corporate Event',
+  ENGAGEMENT: 'Engagement',
+  BUSINESS: 'Corporate Event',
+  CONFERENCE: 'Conference',
+  GRADUATION: 'Graduation',
   OTHER: 'Special Occasion'
 });
 
 function formatDate(value) {
   const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return 'Date not selected';
+  }
 
   return date.toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -201,7 +209,8 @@ function FeaturedEvent({ events, onOpen, onCreate }) {
             <span>Expected guests</span>
 
             <strong>
-              {event.guestCount === ''
+              {event.guestCount === '' ||
+              event.guestCount == null
                 ? 'Not specified'
                 : event.guestCount}
             </strong>

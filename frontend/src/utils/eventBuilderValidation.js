@@ -1,7 +1,13 @@
+const MAX_GUEST_COUNT = 2147483647;
+const MAX_PLANNED_BUDGET = 9999999999.99;
+
 const validEventTypes = new Set([
   'WEDDING',
   'BIRTHDAY',
-  'CORPORATE',
+  'ENGAGEMENT',
+  'BUSINESS',
+  'CONFERENCE',
+  'GRADUATION',
   'OTHER'
 ]);
 
@@ -28,9 +34,13 @@ function isValidDate(value) {
 }
 
 function isNonNegativeNumber(value) {
-  return hasValue(value) &&
+  return (
+    (typeof value === 'number' ||
+      typeof value === 'string') &&
+    hasValue(value) &&
     Number.isFinite(Number(value)) &&
-    Number(value) >= 0;
+    Number(value) >= 0
+  );
 }
 
 function isNonNegativeInteger(value) {
@@ -42,6 +52,42 @@ function isPositiveNumber(value) {
   return hasValue(value) &&
     Number.isFinite(Number(value)) &&
     Number(value) > 0;
+}
+
+function validateGuestCount(value) {
+  if (!hasValue(value)) {
+    return '';
+  }
+
+  if (!isNonNegativeInteger(value)) {
+    return 'Please enter a valid whole number of guests.';
+  }
+
+  if (Number(value) > MAX_GUEST_COUNT) {
+    return 'Guest count cannot exceed 2,147,483,647.';
+  }
+
+  return '';
+}
+
+function validatePlannedBudget(value) {
+  if (!hasValue(value)) {
+    return '';
+  }
+
+  if (!isNonNegativeNumber(value)) {
+    return 'Please enter a valid non-negative budget.';
+  }
+
+  if (Number(value) > MAX_PLANNED_BUDGET) {
+    return 'Budget cannot exceed 9,999,999,999.99.';
+  }
+
+  if (!/^\d+(\.\d{1,2})?$/.test(String(Number(value)))) {
+    return 'Budget must have at most two decimal places.';
+  }
+
+  return '';
 }
 
 export function validateEventDetails(event) {
@@ -77,20 +123,20 @@ export function validateEventDetails(event) {
     errors.city = 'Please enter your event city.';
   }
 
-  if (
-    hasValue(event.guestCount) &&
-    !isNonNegativeInteger(event.guestCount)
-  ) {
-    errors.guestCount =
-      'Please enter a valid whole number of guests.';
+  const guestCountError = validateGuestCount(
+    event.guestCount
+  );
+
+  if (guestCountError) {
+    errors.guestCount = guestCountError;
   }
 
-  if (
-    hasValue(event.plannedBudget) &&
-    !isNonNegativeNumber(event.plannedBudget)
-  ) {
-    errors.plannedBudget =
-      'Please enter a valid non-negative budget.';
+  const budgetError = validatePlannedBudget(
+    event.plannedBudget
+  );
+
+  if (budgetError) {
+    errors.plannedBudget = budgetError;
   }
 
   return errors;
@@ -160,12 +206,12 @@ export function validateEventBudget(
 ) {
   const errors = {};
 
-  if (
-    hasValue(plannedBudget) &&
-    !isNonNegativeNumber(plannedBudget)
-  ) {
-    errors.plannedBudget =
-      'Please enter a valid non-negative budget.';
+  const budgetError = validatePlannedBudget(
+    plannedBudget
+  );
+
+  if (budgetError) {
+    errors.plannedBudget = budgetError;
   }
 
   if (!Array.isArray(expenses)) {
@@ -194,12 +240,12 @@ export function validateEventGuests(
 ) {
   const errors = {};
 
-  if (
-    hasValue(guestCount) &&
-    !isNonNegativeInteger(guestCount)
-  ) {
-    errors.guestCount =
-      'Please enter a valid whole number of guests.';
+  const guestCountError = validateGuestCount(
+    guestCount
+  );
+
+  if (guestCountError) {
+    errors.guestCount = guestCountError;
   }
 
   if (!Array.isArray(guests)) {

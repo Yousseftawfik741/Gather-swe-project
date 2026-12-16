@@ -1,3 +1,4 @@
+
 import {
   EVENT_STATUSES,
   getEventById,
@@ -66,10 +67,10 @@ export function selectVenueForEvent(eventId, venueId) {
   }
 
   const venue = {
-    ...result.event.venue,
-    externalVenueName: selectedVenue.name,
-    externalVenueAddress: selectedVenue.address,
-    externalVenueCity: selectedVenue.city
+    venueId: selectedVenue.id,
+    externalVenueName: '',
+    externalVenueAddress: '',
+    externalVenueCity: ''
   };
 
   return saveEventRecord({

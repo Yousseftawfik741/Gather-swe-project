@@ -1,3 +1,4 @@
+
 import { EVENT_STATUSES } from '../../utils/eventCollectionStorage';
 import { getPlanningProgress } from '../../utils/eventPlanningProgress';
 import './EventCard.css';
@@ -13,10 +14,25 @@ const eventTypes = Object.freeze({
     symbol: '✦',
     theme: 'birthday'
   },
-  CORPORATE: {
+  ENGAGEMENT: {
+    label: 'Engagement',
+    symbol: '◇',
+    theme: 'wedding'
+  },
+  BUSINESS: {
     label: 'Corporate Event',
     symbol: '◇',
     theme: 'corporate'
+  },
+  CONFERENCE: {
+    label: 'Conference',
+    symbol: '✧',
+    theme: 'corporate'
+  },
+  GRADUATION: {
+    label: 'Graduation',
+    symbol: '✦',
+    theme: 'other'
   },
   OTHER: {
     label: 'Special Occasion',

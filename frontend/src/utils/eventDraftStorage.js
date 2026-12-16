@@ -16,6 +16,7 @@ const initialEvent = {
 };
 
 const initialVenue = {
+  venueId: '',
   externalVenueName: '',
   externalVenueAddress: '',
   externalVenueCity: ''
@@ -51,6 +52,20 @@ function normalizeFields(defaults, values) {
   });
 
   return normalized;
+}
+
+export function normalizeEventFields(event) {
+  const normalized = normalizeFields(initialEvent, event);
+
+  if (normalized.type.trim().toUpperCase() === 'CORPORATE') {
+    normalized.type = 'BUSINESS';
+  }
+
+  return normalized;
+}
+
+export function normalizeVenueFields(venue) {
+  return normalizeFields(initialVenue, venue);
 }
 
 function normalizeServices(services) {
@@ -137,27 +152,15 @@ function normalizeDraft(draft) {
   );
 
   return {
-    event: normalizeFields(
-      initialEvent,
-      draft.event
-    ),
-
-    venue: normalizeFields(
-      initialVenue,
-      draft.venue
-    ),
+    event: normalizeEventFields(draft.event),
+    venue: normalizeVenueFields(draft.venue),
 
     selectedServices: normalizeServices(
       draft.selectedServices
     ),
 
-    expenses: normalizeExpenses(
-      draft.expenses
-    ),
-
-    guests: normalizeGuests(
-      draft.guests
-    ),
+    expenses: normalizeExpenses(draft.expenses),
+    guests: normalizeGuests(draft.guests),
 
     currentStep,
     highestStep,

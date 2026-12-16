@@ -17,8 +17,11 @@ export const EVENT_TYPE_OPTIONS = [
   { value: 'ALL', label: 'All event types' },
   { value: 'WEDDING', label: 'Wedding' },
   { value: 'BIRTHDAY', label: 'Birthday' },
-  { value: 'CORPORATE', label: 'Corporate' },
-  { value: 'OTHER', label: 'Other' }
+  { value: 'ENGAGEMENT', label: 'Engagement' },
+  { value: 'BUSINESS', label: 'Corporate Event' },
+  { value: 'CONFERENCE', label: 'Conference' },
+  { value: 'GRADUATION', label: 'Graduation' },
+  { value: 'OTHER', label: 'Other Celebration' }
 ];
 
 export const EVENT_SORT_OPTIONS = [

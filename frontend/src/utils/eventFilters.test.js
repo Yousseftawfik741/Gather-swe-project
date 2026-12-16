@@ -1,3 +1,4 @@
+
 import {
   DEFAULT_EVENT_FILTERS,
   EVENT_STATUS_OPTIONS,
@@ -47,7 +48,7 @@ function createEvents() {
       event: {
         title: 'Annual Conference',
         description: 'Business meeting',
-        type: 'CORPORATE',
+        type: 'BUSINESS',
         city: 'Cairo',
         startDate: '2026-11-10T10:00:00Z'
       },
@@ -99,7 +100,10 @@ describe('Event filter configuration', () => {
         'ALL',
         'WEDDING',
         'BIRTHDAY',
-        'CORPORATE',
+        'ENGAGEMENT',
+        'BUSINESS',
+        'CONFERENCE',
+        'GRADUATION',
         'OTHER'
       ]);
   });
@@ -122,7 +126,7 @@ describe('Event search', () => {
     ['Royal Garden', ['event-1']],
     ['Garden Road', ['event-1']],
     ['summer Giza', ['event-1']],
-    ['corporate', ['event-3']],
+    ['business', ['event-3']],
     ['completed', ['event-3']],
     ['wedding', ['event-4', 'event-1']],
     ['summer   cairo', ['event-1']],
@@ -168,7 +172,7 @@ describe('Status and type filtering', () => {
   test.each([
     ['WEDDING', ['event-4', 'event-1']],
     ['BIRTHDAY', ['event-2']],
-    ['CORPORATE', ['event-3']],
+    ['BUSINESS', ['event-3']],
     ['OTHER', []],
     ['ALL', ['event-4', 'event-2', 'event-1', 'event-3']]
   ])('filters events by %s type', (type, expected) => {
