@@ -62,7 +62,9 @@ describe('Gather homepage', () => {
     expect(within(navigation).getByRole('link', { name: 'Sign Up' }))
       .toHaveAttribute('href', '/register');
 
-    ['Services', 'Packages', 'My Events'].forEach((label) => {
+    expect(within(navigation).getByRole('link', { name: 'My Events' })).toHaveAttribute('href', '/my-events');
+
+    ['Services', 'Packages'].forEach((label) => {
       expect(
         within(navigation).queryByRole('link', { name: label })
       ).not.toBeInTheDocument();

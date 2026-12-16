@@ -39,7 +39,8 @@ function Navbar() {
   const links = [
     { label: 'Home', href: '/' },
     { label: 'Events', href: '/#events', onClick: handleEventsClick },
-    { label: 'Venues', href: '/venues' }
+    { label: 'Venues', href: '/venues' },
+    { label: 'My Events', href: '/my-events' }
   ];
 
   return (

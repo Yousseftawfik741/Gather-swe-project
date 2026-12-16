@@ -7,6 +7,8 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Venues from './pages/Venues';
 import VenueDetails from './pages/VenueDetails';
+import EventBuilder from './pages/EventBuilder';
+import MyEvents from './pages/MyEvents';
 
 function Home() {
   return (
@@ -49,6 +51,8 @@ function App() {
         <Route path="/venues" element={<VenuesPage />} />
         <Route path="/venues/:venueId" element={<VenueDetailsPage />} />
         <Route path="/venue-details" element={<Navigate to="/venues/venue-001" replace />} />
+        <Route path="/event-builder" element={<EventBuilder />} />
+        <Route path="/my-events" element={<MyEvents />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
