@@ -38,6 +38,30 @@ const steps = [
   'Review'
 ];
 
+const occasionTypes = Object.freeze({
+  wedding: 'WEDDING',
+  birthday: 'BIRTHDAY',
+  graduation: 'GRADUATION',
+  engagement: 'ENGAGEMENT',
+  anniversary: 'OTHER',
+  'private-party': 'OTHER',
+  corporate: 'BUSINESS',
+  conference: 'CONFERENCE',
+  other: 'OTHER'
+});
+
+const occasionPlaceholders = Object.freeze({
+  wedding: "e.g. Sarah & Ahmed's Wedding",
+  birthday: "e.g. Mariam's Birthday Party",
+  graduation: 'e.g. Class of 2027 Graduation',
+  engagement: "e.g. Sarah & Ahmed's Engagement",
+  anniversary: 'e.g. Our 10th Anniversary',
+  'private-party': 'e.g. Summer Garden Party',
+  corporate: 'e.g. Annual Company Gathering',
+  conference: 'e.g. Technology Conference 2027',
+  other: 'e.g. My Special Celebration'
+});
+
 function createRestoreError(error) {
   return {
     success: false,
@@ -69,7 +93,112 @@ function restoreRecord(record) {
   };
 }
 
-function restoreDraft(search) {
+function normalizeOccasion(value) {
+  return typeof value === 'string' &&
+    Object.hasOwn(occasionTypes, value)
+    ? value
+    : '';
+}
+
+function getOccasionFromEvent(event) {
+  const savedOccasion = normalizeOccasion(event.occasion);
+
+  if (savedOccasion) {
+    return savedOccasion;
+  }
+
+  const typeToOccasion = {
+    WEDDING: 'wedding',
+    BIRTHDAY: 'birthday',
+    GRADUATION: 'graduation',
+    ENGAGEMENT: 'engagement',
+    BUSINESS: 'corporate',
+    CORPORATE: 'corporate',
+    CONFERENCE: 'conference',
+    OTHER: 'other'
+  };
+
+  return typeToOccasion[event.type] || '';
+}
+
+function getEventNamePlaceholder(event) {
+  const occasion = getOccasionFromEvent(event);
+
+  return Object.hasOwn(occasionPlaceholders, occasion)
+    ? occasionPlaceholders[occasion]
+    : 'Enter your event name';
+}
+
+function getOccasionSelectValue(event) {
+  const occasion = getOccasionFromEvent(event);
+
+  if (occasion === 'private-party') {
+    return 'PRIVATE_PARTY';
+  }
+
+  if (occasion === 'corporate') {
+    return 'BUSINESS';
+  }
+
+  return occasion.toUpperCase() || event.type;
+}
+
+function getOccasionFromSelectValue(value) {
+  if (value === 'PRIVATE_PARTY') {
+    return 'private-party';
+  }
+
+  if (value === 'BUSINESS') {
+    return 'corporate';
+  }
+
+  return value.toLowerCase();
+}
+
+function getDraftSaveMessage(
+  saveStatus,
+  savedAt,
+  saveError,
+  allowAutomaticSave
+) {
+  if (saveStatus === 'saved') {
+    const formattedTime = formatDraftSavedTime(savedAt);
+
+    return formattedTime
+      ? `Draft saved on this device · ${formattedTime}`
+      : 'Draft saved on this device.';
+  }
+
+  if (saveStatus === 'error') {
+    return saveError || 'Unable to save your draft.';
+  }
+
+  if (saveStatus === 'empty') {
+    return 'Enter some event information before saving.';
+  }
+
+  if (!allowAutomaticSave) {
+    return 'Automatic saving is paused.';
+  }
+
+  return 'Your progress will be saved on this device.';
+}
+
+function updateEventOccasion(event, occasion) {
+  const normalizedOccasion = normalizeOccasion(occasion);
+
+  if (!normalizedOccasion) {
+    return event;
+  }
+
+  return {
+    ...event,
+    occasion: normalizedOccasion,
+    type: occasionTypes[normalizedOccasion]
+  };
+}
+
+function restoreDraft(search, locationState) {
   try {
     const parameters = new URLSearchParams(search);
     const eventId = parameters.get('eventId');
@@ -101,6 +230,26 @@ function restoreDraft(search) {
       }
 
       return restoreRecord(result.event);
+    }
+
+    const selectedOccasion = normalizeOccasion(
+      locationState?.occasion
+    );
+
+    if (selectedOccasion) {
+      const newRecord = createEventRecord();
+
+      return {
+        success: true,
+        found: false,
+        draft: {
+          ...newRecord,
+          event: updateEventOccasion(
+            newRecord.event,
+            selectedOccasion
+          )
+        }
+      };
     }
 
     const collection = loadEventCollection();
@@ -138,11 +287,15 @@ function restoreDraft(search) {
   }
 }
 
-function EventBuilderWorkspace({ search, workspaceKey }) {
+function EventBuilderWorkspace({
+  search,
+  locationState,
+  workspaceKey
+}) {
   const navigate = useNavigate();
 
   const [restoredDraft] = useState(
-    () => restoreDraft(search)
+    () => restoreDraft(search, locationState)
   );
 
   const [event, setEvent] = useState(
@@ -342,30 +495,6 @@ function EventBuilderWorkspace({ search, workspaceKey }) {
     setSaveError(result.error);
 
     return false;
-  };
-
-  const getSaveMessage = () => {
-    if (saveStatus === 'saved') {
-      const formattedTime = formatDraftSavedTime(savedAt);
-
-      return formattedTime
-        ? `Draft saved on this device · ${formattedTime}`
-        : 'Draft saved on this device.';
-    }
-
-    if (saveStatus === 'error') {
-      return saveError || 'Unable to save your draft.';
-    }
-
-    if (saveStatus === 'empty') {
-      return 'Enter some event information before saving.';
-    }
-
-    if (!allowAutomaticSave) {
-      return 'Automatic saving is paused.';
-    }
-
-    return 'Your progress will be saved on this device.';
   };
 
   const updateEvent = (field, value) => {
@@ -729,7 +858,14 @@ function EventBuilderWorkspace({ search, workspaceKey }) {
                         </span>
                       )}
 
-                      <span>{getSaveMessage()}</span>
+                      <span>
+                        {getDraftSaveMessage(
+                          saveStatus,
+                          savedAt,
+                          saveError,
+                          allowAutomaticSave
+                        )}
+                      </span>
                     </output>
 
                     <button
@@ -795,7 +931,7 @@ function EventBuilderWorkspace({ search, workspaceKey }) {
                             onChange={(e) =>
                               updateEvent('title', e.target.value)
                             }
-                            placeholder="e.g. Sarah & Ahmed's Wedding"
+                            placeholder={getEventNamePlaceholder(event)}
                             required
                             {...getFieldAccessibility('title')}
                           />
@@ -810,10 +946,26 @@ function EventBuilderWorkspace({ search, workspaceKey }) {
 
                           <select
                             id="event-type"
-                            value={event.type}
-                            onChange={(e) =>
-                              updateEvent('type', e.target.value)
-                            }
+                            value={getOccasionSelectValue(event)}
+                            onChange={(e) => {
+                              const selectedOccasion =
+                                getOccasionFromSelectValue(e.target.value);
+
+                              if (occasionTypes[selectedOccasion]) {
+                                setEvent((previous) =>
+                                  updateEventOccasion(
+                                    previous,
+                                    selectedOccasion
+                                  )
+                                );
+
+                                setValidationErrors((previous) => {
+                                  const updated = { ...previous };
+                                  delete updated.type;
+                                  return updated;
+                                });
+                              }
+                            }}
                             required
                             {...getFieldAccessibility('type')}
                           >
@@ -829,8 +981,20 @@ function EventBuilderWorkspace({ search, workspaceKey }) {
                               Birthday
                             </option>
 
+                            <option value="GRADUATION">
+                              Graduation
+                            </option>
+
                             <option value="ENGAGEMENT">
                               Engagement
+                            </option>
+
+                            <option value="ANNIVERSARY">
+                              Anniversary
+                            </option>
+
+                            <option value="PRIVATE_PARTY">
+                              Private Party
                             </option>
 
                             <option value="BUSINESS">
@@ -839,10 +1003,6 @@ function EventBuilderWorkspace({ search, workspaceKey }) {
 
                             <option value="CONFERENCE">
                               Conference
-                            </option>
-
-                            <option value="GRADUATION">
-                              Graduation
                             </option>
 
                             <option value="OTHER">
@@ -1123,6 +1283,7 @@ function EventBuilder() {
       key={workspaceKey}
       workspaceKey={workspaceKey}
       search={location.search}
+      locationState={location.state}
     />
   );
 }

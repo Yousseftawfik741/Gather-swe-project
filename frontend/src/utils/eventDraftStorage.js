@@ -1,3 +1,4 @@
+
 const STORAGE_KEY = 'gather.event-builder.draft.v1';
 
 const STORAGE_VERSION = 1;
@@ -6,6 +7,7 @@ const initialEvent = {
   title: '',
   description: '',
   type: '',
+  occasion: '',
   startDate: '',
   endDate: '',
   timeZone: 'Africa/Cairo',

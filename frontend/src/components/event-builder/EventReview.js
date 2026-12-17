@@ -1,12 +1,5 @@
-
+import { getEventOccasionLabel } from '../../utils/eventOccasions';
 import './EventReview.css';
-
-const occasionNames = {
-  WEDDING: 'Wedding',
-  BIRTHDAY: 'Birthday',
-  CORPORATE: 'Corporate event',
-  OTHER: 'Other celebration'
-};
 
 function formatCurrency(amount) {
   return `EGP ${Number(amount || 0).toLocaleString('en-US', {
@@ -103,6 +96,12 @@ function EventReview({
     (guest) => guest.status === 'Declined'
   ).length;
 
+  const occasionLabel = getEventOccasionLabel(event, {
+    fallback: 'Not specified',
+    otherLabel: 'Other celebration',
+    corporateLabel: 'Corporate event'
+  });
+
   return (
     <section className="event-review">
       <span className="event-builder-eyebrow">
@@ -132,11 +131,7 @@ function EventReview({
 
             <ReviewField
               label="Occasion"
-              value={
-                occasionNames[event.type] ||
-                event.type ||
-                'Not specified'
-              }
+              value={occasionLabel}
             />
 
             <ReviewField

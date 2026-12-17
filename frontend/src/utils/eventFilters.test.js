@@ -1,4 +1,3 @@
-
 import {
   DEFAULT_EVENT_FILTERS,
   EVENT_STATUS_OPTIONS,
@@ -104,6 +103,8 @@ describe('Event filter configuration', () => {
         'BUSINESS',
         'CONFERENCE',
         'GRADUATION',
+        'ANNIVERSARY',
+        'PRIVATE_PARTY',
         'OTHER'
       ]);
   });

@@ -1,41 +1,46 @@
-
 import { EVENT_STATUSES } from '../../utils/eventCollectionStorage';
 import { getPlanningProgress } from '../../utils/eventPlanningProgress';
+import {
+  getEventOccasionKey,
+  getEventOccasionLabel
+} from '../../utils/eventOccasions';
+import { venues } from '../../data/venues';
 import './EventCard.css';
 
 const eventTypes = Object.freeze({
   WEDDING: {
-    label: 'Wedding',
     symbol: '♡',
     theme: 'wedding'
   },
   BIRTHDAY: {
-    label: 'Birthday',
     symbol: '✦',
     theme: 'birthday'
   },
   ENGAGEMENT: {
-    label: 'Engagement',
     symbol: '◇',
     theme: 'wedding'
   },
   BUSINESS: {
-    label: 'Corporate Event',
     symbol: '◇',
     theme: 'corporate'
   },
   CONFERENCE: {
-    label: 'Conference',
     symbol: '✧',
     theme: 'corporate'
   },
   GRADUATION: {
-    label: 'Graduation',
     symbol: '✦',
     theme: 'other'
   },
+  ANNIVERSARY: {
+    symbol: '♡',
+    theme: 'wedding'
+  },
+  PRIVATE_PARTY: {
+    symbol: '✧',
+    theme: 'other'
+  },
   OTHER: {
-    label: 'Special Occasion',
     symbol: '✧',
     theme: 'other'
   }
@@ -91,12 +96,13 @@ function EventCard({ record, onOpen }) {
 
   const { event, status, venue } = record;
 
-  const eventType = Object.hasOwn(
-    eventTypes,
-    event.type
-  )
-    ? eventTypes[event.type]
+  const occasionKey = getEventOccasionKey(event);
+
+  const eventType = Object.hasOwn(eventTypes, occasionKey)
+    ? eventTypes[occasionKey]
     : eventTypes.OTHER;
+
+  const occasionLabel = getEventOccasionLabel(event);
 
   const statusLabel = Object.hasOwn(
     statusLabels,
@@ -110,10 +116,26 @@ function EventCard({ record, onOpen }) {
   const title =
     event.title?.trim() || 'Untitled Event';
 
-  const location =
+  const selectedMarketplaceVenue = venues.find(
+    (item) => item.id === venue?.venueId
+  );
+
+  const venueName =
+    selectedMarketplaceVenue?.name ||
     venue?.externalVenueName?.trim() ||
-    event.city?.trim() ||
-    'Location not selected';
+    '';
+
+  const venueAddress =
+    selectedMarketplaceVenue?.address ||
+    venue?.externalVenueAddress?.trim() ||
+    '';
+
+  const venueCity =
+    selectedMarketplaceVenue?.city ||
+    venue?.externalVenueCity?.trim() ||
+    '';
+
+  const eventCity = event.city?.trim() || '';
 
   const isDraft =
     status === EVENT_STATUSES.DRAFT;
@@ -146,7 +168,7 @@ function EventCard({ record, onOpen }) {
         </span>
 
         <span className="gather-event-card-type">
-          {eventType.label}
+          {occasionLabel}
         </span>
       </div>
 
@@ -192,7 +214,25 @@ function EventCard({ record, onOpen }) {
               <circle cx="12" cy="10" r="2.5" />
             </svg>
 
-            <span>{location}</span>
+            <div className="gather-event-card-location">
+              {venueName ? (
+                <>
+                  <span>{venueName}</span>
+
+                  {venueCity && (
+                    <span>{venueCity}</span>
+                  )}
+
+                  {!venueCity && venueAddress && (
+                    <span>{venueAddress}</span>
+                  )}
+                </>
+              ) : (
+                <span>
+                  {eventCity || 'Location not selected'}
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="gather-event-card-detail">

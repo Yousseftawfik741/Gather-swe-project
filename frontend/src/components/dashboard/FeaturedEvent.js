@@ -1,19 +1,14 @@
-
 import { EVENT_STATUSES } from '../../utils/eventCollectionStorage';
 import { getPlanningProgress } from '../../utils/eventPlanningProgress';
+import { getEventOccasionLabel } from '../../utils/eventOccasions';
+import { venues } from '../../data/venues';
 import './FeaturedEvent.css';
 
-const eventTypes = Object.freeze({
-  WEDDING: 'Wedding',
-  BIRTHDAY: 'Birthday',
-  ENGAGEMENT: 'Engagement',
-  BUSINESS: 'Corporate Event',
-  CONFERENCE: 'Conference',
-  GRADUATION: 'Graduation',
-  OTHER: 'Special Occasion'
-});
-
 function formatDate(value) {
+  if (!value) {
+    return 'Date not selected';
+  }
+
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
@@ -38,6 +33,22 @@ function formatBudget(value) {
   }
 
   return `${Number(value).toLocaleString('en-GB')} EGP`;
+}
+
+function formatGuestCount(value) {
+  if (value === '' || value == null) {
+    return 'Not specified';
+  }
+
+  const count = Number(value);
+
+  if (!Number.isInteger(count) || count < 0) {
+    return 'Not specified';
+  }
+
+  return `${count.toLocaleString('en-GB')} ${
+    count === 1 ? 'guest' : 'guests'
+  }`;
 }
 
 function getDaysRemaining(value) {
@@ -154,17 +165,29 @@ function FeaturedEvent({ events, onOpen, onCreate }) {
   const title =
     event.title?.trim() || 'Untitled Event';
 
-  const eventType = Object.hasOwn(
-    eventTypes,
-    event.type
-  )
-    ? eventTypes[event.type]
-    : eventTypes.OTHER;
+  const eventType = getEventOccasionLabel(event);
 
-  const location =
+  const selectedMarketplaceVenue = venues.find(
+    (item) => item.id === venue?.venueId
+  );
+
+  const venueName =
+    selectedMarketplaceVenue?.name ||
     venue?.externalVenueName?.trim() ||
-    event.city?.trim() ||
-    'Location not selected';
+    '';
+
+  const venueCity =
+    selectedMarketplaceVenue?.city ||
+    venue?.externalVenueCity?.trim() ||
+    '';
+
+  let location = event.city?.trim() || 'Location not selected';
+
+  if (venueName && venueCity) {
+    location = `${venueName}, ${venueCity}`;
+  } else if (venueName) {
+    location = venueName;
+  }
 
   const daysRemaining = getDaysRemaining(
     event.startDate
@@ -209,10 +232,7 @@ function FeaturedEvent({ events, onOpen, onCreate }) {
             <span>Expected guests</span>
 
             <strong>
-              {event.guestCount === '' ||
-              event.guestCount == null
-                ? 'Not specified'
-                : event.guestCount}
+              {formatGuestCount(event.guestCount)}
             </strong>
           </div>
 

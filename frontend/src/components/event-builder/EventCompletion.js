@@ -1,13 +1,7 @@
-
 import { Link } from 'react-router-dom';
+import { venues } from '../../data/venues';
+import { getEventOccasionLabel } from '../../utils/eventOccasions';
 import './EventCompletion.css';
-
-const eventTypes = {
-  WEDDING: 'Wedding',
-  BIRTHDAY: 'Birthday',
-  CORPORATE: 'Corporate event',
-  OTHER: 'Other celebration'
-};
 
 function formatDate(value) {
   if (!value) {
@@ -40,8 +34,25 @@ function formatCurrency(value) {
   return new Intl.NumberFormat('en-EG', {
     style: 'currency',
     currency: 'EGP',
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2
   }).format(Number(value));
+}
+
+function formatGuestCount(value) {
+  if (value === '' || value == null) {
+    return 'Not specified';
+  }
+
+  const count = Number(value);
+
+  if (!Number.isInteger(count) || count < 0) {
+    return 'Not specified';
+  }
+
+  return `${count.toLocaleString('en-GB')} ${
+    count === 1 ? 'guest' : 'guests'
+  }`;
 }
 
 function CompletionDetail({ label, value }) {
@@ -63,15 +74,40 @@ function EventCompletion({
   isDraftSaved,
   isPastEvent = false
 }) {
+  const selectedMarketplaceVenue = venues.find(
+    (item) => item.id === venue.venueId
+  );
+
+  const venueName =
+    selectedMarketplaceVenue?.name ||
+    venue.externalVenueName ||
+    'Not selected';
+
+  const venueAddress =
+    selectedMarketplaceVenue?.address ||
+    venue.externalVenueAddress ||
+    '';
+
+  const venueCity =
+    selectedMarketplaceVenue?.city ||
+    venue.externalVenueCity ||
+    '';
+
   const totalExpenses = expenses.reduce(
     (total, expense) =>
-      total + Number(expense.amount),
+      total + Number(expense.amount || 0),
     0
   );
 
   const confirmedGuests = guests.filter(
     (guest) => guest.status === 'Confirmed'
   ).length;
+
+  const occasionLabel = getEventOccasionLabel(event, {
+    fallback: 'Celebration',
+    otherLabel: 'Other celebration',
+    corporateLabel: 'Corporate event'
+  });
 
   return (
     <section className="event-completion">
@@ -102,7 +138,7 @@ function EventCompletion({
 
       <div className="event-completion-summary">
         <span className="event-completion-type">
-          {eventTypes[event.type] || 'Celebration'}
+          {occasionLabel}
         </span>
 
         <h3>{event.title}</h3>
@@ -125,26 +161,27 @@ function EventCompletion({
 
           <CompletionDetail
             label="Venue"
-            value={
-              venue.externalVenueName ||
-              'Not selected'
-            }
+            value={venueName}
+          />
+
+          <CompletionDetail
+            label="Venue address"
+            value={venueAddress || 'Not specified'}
+          />
+
+          <CompletionDetail
+            label="Venue city"
+            value={venueCity || 'Not specified'}
           />
 
           <CompletionDetail
             label="Expected guests"
-            value={
-              event.guestCount === ''
-                ? 'Not specified'
-                : `${event.guestCount} guests`
-            }
+            value={formatGuestCount(event.guestCount)}
           />
 
           <CompletionDetail
             label="Planned budget"
-            value={formatCurrency(
-              event.plannedBudget
-            )}
+            value={formatCurrency(event.plannedBudget)}
           />
 
           <CompletionDetail
@@ -154,12 +191,16 @@ function EventCompletion({
 
           <CompletionDetail
             label="Selected services"
-            value={`${selectedServices.length} services`}
+            value={`${selectedServices.length} ${
+              selectedServices.length === 1 ? 'service' : 'services'
+            }`}
           />
 
           <CompletionDetail
             label="Confirmed guests"
-            value={`${confirmedGuests} guests`}
+            value={`${confirmedGuests} ${
+              confirmedGuests === 1 ? 'guest' : 'guests'
+            }`}
           />
         </dl>
       </div>

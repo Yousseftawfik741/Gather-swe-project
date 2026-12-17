@@ -1,3 +1,7 @@
+import {
+  getEventOccasionKey,
+  getEventOccasionLabel
+} from './eventOccasions';
 
 export const DEFAULT_EVENT_FILTERS = Object.freeze({
   search: '',
@@ -21,6 +25,8 @@ export const EVENT_TYPE_OPTIONS = [
   { value: 'BUSINESS', label: 'Corporate Event' },
   { value: 'CONFERENCE', label: 'Conference' },
   { value: 'GRADUATION', label: 'Graduation' },
+  { value: 'ANNIVERSARY', label: 'Anniversary' },
+  { value: 'PRIVATE_PARTY', label: 'Private Party' },
   { value: 'OTHER', label: 'Other Celebration' }
 ];
 
@@ -60,6 +66,11 @@ function matchesSearch(record, search) {
     record.event?.title,
     record.event?.description,
     record.event?.type,
+    record.event?.occasion,
+    getEventOccasionLabel(record.event, {
+      fallback: '',
+      otherLabel: 'Other Celebration'
+    }),
     record.event?.city,
     record.event?.address,
     record.venue?.externalVenueName,
@@ -162,7 +173,8 @@ export function filterAndSortEvents(
 
       const matchesType =
         activeFilters.type === 'ALL' ||
-        record.event.type === activeFilters.type;
+        getEventOccasionKey(record.event) ===
+          activeFilters.type;
 
       return (
         matchesStatus &&
