@@ -1,3 +1,4 @@
+import { venues } from '../../data/venues';
 import { getEventOccasionLabel } from '../../utils/eventOccasions';
 import './EventReview.css';
 
@@ -25,6 +26,42 @@ function formatDate(value) {
     hour: 'numeric',
     minute: '2-digit'
   });
+}
+
+function getReviewVenue(venue) {
+  if (!venue) {
+    return null;
+  }
+
+  if (venue.venueId) {
+    const marketplaceVenue = venues.find(
+      (item) => item.id === venue.venueId
+    );
+
+    if (!marketplaceVenue) {
+      return null;
+    }
+
+    return {
+      name: marketplaceVenue.name || 'Not specified',
+      address: marketplaceVenue.address || 'Not specified',
+      city: marketplaceVenue.city || 'Not specified'
+    };
+  }
+
+  if (venue.externalVenueName?.trim()) {
+    return {
+      name: venue.externalVenueName.trim(),
+      address:
+        venue.externalVenueAddress?.trim() ||
+        'Not specified',
+      city:
+        venue.externalVenueCity?.trim() ||
+        'Not specified'
+    };
+  }
+
+  return null;
 }
 
 function ReviewField({ label, value }) {
@@ -68,6 +105,46 @@ function ReviewSection({
   );
 }
 
+function ReviewVenueDetails({ venue }) {
+  const selectedVenue = getReviewVenue(venue);
+
+  if (selectedVenue) {
+    return (
+      <dl className="event-review-fields">
+        <ReviewField
+          label="Venue name"
+          value={selectedVenue.name}
+        />
+
+        <ReviewField
+          label="Venue address"
+          value={selectedVenue.address}
+        />
+
+        <ReviewField
+          label="Venue city"
+          value={selectedVenue.city}
+        />
+      </dl>
+    );
+  }
+
+  if (venue?.venueId) {
+    return (
+      <p className="event-review-warning" role="alert">
+        The selected marketplace venue could not be found.
+        Please review your venue selection.
+      </p>
+    );
+  }
+
+  return (
+    <p className="event-review-empty">
+      No venue selected yet.
+    </p>
+  );
+}
+
 function EventReview({
   event,
   venue,
@@ -77,7 +154,8 @@ function EventReview({
   onEdit
 }) {
   const totalExpenses = expenses.reduce(
-    (total, expense) => total + Number(expense.amount || 0),
+    (total, expense) =>
+      total + Number(expense.amount || 0),
     0
   );
 
@@ -172,34 +250,7 @@ function EventReview({
           step={1}
           onEdit={onEdit}
         >
-          {venue.externalVenueName ? (
-            <dl className="event-review-fields">
-              <ReviewField
-                label="Venue name"
-                value={venue.externalVenueName}
-              />
-
-              <ReviewField
-                label="Venue address"
-                value={
-                  venue.externalVenueAddress ||
-                  'Not specified'
-                }
-              />
-
-              <ReviewField
-                label="Venue city"
-                value={
-                  venue.externalVenueCity ||
-                  'Not specified'
-                }
-              />
-            </dl>
-          ) : (
-            <p className="event-review-empty">
-              No external venue specified yet.
-            </p>
-          )}
+          <ReviewVenueDetails venue={venue} />
         </ReviewSection>
 
         <ReviewSection
@@ -297,7 +348,10 @@ function EventReview({
 
           {event.plannedBudget !== '' &&
             remainingBudget < 0 && (
-              <p className="event-review-warning" role="alert">
+              <p
+                className="event-review-warning"
+                role="alert"
+              >
                 Your expenses exceed your planned budget.
               </p>
             )}
@@ -375,7 +429,10 @@ function EventReview({
 
           {event.guestCount !== '' &&
             guests.length > Number(event.guestCount) && (
-              <p className="event-review-warning" role="alert">
+              <p
+                className="event-review-warning"
+                role="alert"
+              >
                 Your guest list exceeds your expected attendance.
               </p>
             )}
