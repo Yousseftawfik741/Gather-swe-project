@@ -9,7 +9,8 @@ import {
   getEvents,
   getEventById,
   updateEvent,
-  deleteEvent
+  deleteEvent,
+  EventLifecycleError
 } from "../services/event.service";
 
 export function createEventsRouter(
@@ -171,6 +172,14 @@ export function createEventsRouter(
         res.status(404).json({
           success: false,
           message: "Event not found"
+        });
+        return;
+      }
+
+      if (error instanceof EventLifecycleError) {
+        res.status(error.statusCode).json({
+          success: false,
+          message: error.message
         });
         return;
       }

@@ -33,6 +33,33 @@ export class AvailabilityServiceError extends Error {
   }
 }
 
+export async function getIncludedServiceBookingIntervals(
+  tx: Prisma.TransactionClient,
+  serviceId: string,
+  requested?: TimeInterval
+): Promise<TimeInterval[]> {
+  return tx.bookingIncludedService.findMany({
+    where: {
+      servicePackage: { serviceId },
+      booking: {
+        status: {
+          in: [...ACTIVE_BOOKING_STATUSES]
+        }
+      },
+      ...(requested
+        ? {
+            startAt: { lt: requested.endAt },
+            endAt: { gt: requested.startAt }
+          }
+        : {})
+    },
+    select: {
+      startAt: true,
+      endAt: true
+    }
+  });
+}
+
 export async function getAvailabilityCalendar(
   resource: AvailabilityResource,
   resourceId: string,
@@ -200,7 +227,7 @@ async function getBookedIntervals(
     }
   });
 
-  return bookings
+  const intervals = bookings
     .map((booking) => {
       if (resource === "venue") {
         return {
@@ -230,6 +257,15 @@ async function getBookedIntervals(
         interval.startAt < requested.endAt &&
         interval.endAt > requested.startAt
     );
+
+  if (resource === "service") {
+    intervals.push(
+      ...await getIncludedServiceBookingIntervals(tx, resourceId, requested)
+    );
+  }
+
+  return intervals;
+
 }
 
 export async function getResourceAvailableIntervals(

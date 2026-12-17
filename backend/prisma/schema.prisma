@@ -152,6 +152,12 @@ model User {
 
   bookingCancellations BookingCancellation[] @relation("CancellationRequester")
   notifications        Notification[]
+
+  createdExpenses Expense[] @relation("ExpenseCreator")
+  voidedExpenses Expense[] @relation("ExpenseVoider")
+  recordedExpensePayments ExpensePayment[] @relation("ExpensePaymentRecorder")
+  recordedExpenseRefunds ExpenseRefund[] @relation("ExpenseRefundRecorder")
+  recordedExpenseAdjustments ExpensePaymentAdjustment[] @relation("ExpenseAdjustmentRecorder")
 }
 
 model Provider {
@@ -192,6 +198,10 @@ model Venue {
   provider Provider     @relation(fields: [providerId], references: [id], onDelete: Restrict)
   images   VenueImage[]
   bookings Booking[]
+
+  venuePackages VenuePackage[]
+  selections EventSelection[]
+
 
   @@index([providerId])
   @@index([city, type])
@@ -249,6 +259,11 @@ model ServicePackage {
   service  Service   @relation(fields: [serviceId], references: [id], onDelete: Restrict)
   bookings Booking[]
 
+  venuePackageServices VenuePackageService[]
+  selections EventSelection[]
+  includedBookings BookingIncludedService[]
+
+
   @@index([serviceId])
 }
 
@@ -277,9 +292,16 @@ model Event {
   changeRequests EventChangeRequest[]
   bookings       Booking[]
 
+  plannedBudget Decimal? @db.Decimal(12, 2)
+  currency String @default("EGP") @db.VarChar(3)
+  selections EventSelection[]
+  expenses Expense[]
+
+
   @@index([ownerId])
   @@index([status, startDate])
   @@index([city])
+  @@unique([id, currency])
 }
 
 model EventMember {
@@ -374,6 +396,12 @@ model Booking {
   changeRequests EventChangeRequest[]
   notifications  Notification[]
   payments       Payment[]
+
+  venuePackageId String? @db.Uuid
+  venuePackage VenuePackage? @relation(fields: [venuePackageId, venueId], references: [id, venueId], onDelete: Restrict)
+  selection EventSelection?
+  includedServices BookingIncludedService[]
+
 
   @@unique([id, eventId])
   @@index([eventId, status])
@@ -482,7 +510,12 @@ model EventDraft {
 
   completedEvent Event? @relation("DraftCompletedEvent", fields: [completedEventId], references: [id], onDelete: SetNull)
 
+  selections EventSelection[] @relation("SelectionDraftParent")
+  historicalSelections EventSelection[] @relation("SelectionOriginDraft")
+
+
   @@index([ownerId, updatedAt])
+  @@unique([id, currency])
 }
 
 model VenueAvailability {
@@ -539,4 +572,188 @@ model ServiceAvailabilityException {
   service Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
 
   @@unique([serviceId, startAt, endAt])
+}
+
+
+enum EventSelectionStatus {
+  SELECTED
+  SUBMITTED
+  REMOVED
+}
+
+enum ExpenseStatus {
+  ACTIVE
+  VOIDED
+}
+
+enum ExpenseRefundStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+model VenuePackage {
+  id          String   @id @default(uuid()) @db.Uuid
+  venueId     String   @db.Uuid
+  name        String
+  description String?
+  price       Decimal  @db.Decimal(12, 2)
+  currency    String   @default("EGP") @db.VarChar(3)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  venue     Venue                  @relation(fields: [venueId], references: [id], onDelete: Restrict)
+  services  VenuePackageService[]
+  selections EventSelection[]
+  bookings  Booking[]
+
+  @@unique([id, venueId])
+  @@index([venueId, isActive])
+}
+
+model VenuePackageService {
+  venuePackageId   String   @db.Uuid
+  servicePackageId String   @db.Uuid
+  createdAt        DateTime @default(now())
+
+  venuePackage   VenuePackage   @relation(fields: [venuePackageId], references: [id], onDelete: Restrict)
+  servicePackage ServicePackage @relation(fields: [servicePackageId], references: [id], onDelete: Restrict)
+
+  @@id([venuePackageId, servicePackageId])
+  @@index([servicePackageId])
+}
+
+model EventSelection {
+  id               String               @id @default(uuid()) @db.Uuid
+  eventId          String?              @db.Uuid
+  eventDraftId     String?              @db.Uuid
+  venueId          String?              @db.Uuid
+  venuePackageId   String?              @db.Uuid
+  servicePackageId String?              @db.Uuid
+  estimatedPrice   Decimal              @db.Decimal(12, 2)
+  currency         String               @db.VarChar(3)
+  scheduledAt      DateTime?
+  originDraftId    String?              @db.Uuid
+  rebookedFromSelectionId String?       @db.Uuid
+  supersededAt     DateTime?
+  bookingId        String?              @unique @db.Uuid
+  status           EventSelectionStatus @default(SELECTED)
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  event          Event?          @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  eventDraft     EventDraft?     @relation("SelectionDraftParent", fields: [eventDraftId], references: [id], onDelete: Restrict)
+  originDraft    EventDraft?     @relation("SelectionOriginDraft", fields: [originDraftId], references: [id], onDelete: Restrict)
+  rebookedFrom   EventSelection? @relation("SelectionRebooking", fields: [rebookedFromSelectionId], references: [id], onDelete: Restrict)
+  rebookings     EventSelection[] @relation("SelectionRebooking")
+  venue          Venue?          @relation(fields: [venueId], references: [id], onDelete: Restrict)
+  venuePackage   VenuePackage?   @relation(fields: [venuePackageId], references: [id], onDelete: Restrict)
+  servicePackage ServicePackage? @relation(fields: [servicePackageId], references: [id], onDelete: Restrict)
+  booking        Booking?        @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([eventId, status])
+  @@index([eventDraftId, status])
+  @@index([originDraftId])
+  @@index([rebookedFromSelectionId])
+  @@unique([id, eventId])
+  @@index([venueId])
+  @@index([venuePackageId])
+  @@index([servicePackageId])
+}
+
+model BookingIncludedService {
+  id                 String   @id @default(uuid()) @db.Uuid
+  bookingId          String   @db.Uuid
+  servicePackageId   String   @db.Uuid
+  serviceName        String
+  servicePackageName String
+  startAt            DateTime
+  endAt              DateTime
+  createdAt          DateTime @default(now())
+
+  booking        Booking        @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  servicePackage ServicePackage @relation(fields: [servicePackageId], references: [id], onDelete: Restrict)
+
+  @@unique([bookingId, servicePackageId])
+  @@index([servicePackageId, startAt, endAt])
+}
+
+model Expense {
+  id          String        @id @default(uuid()) @db.Uuid
+  eventId     String        @db.Uuid
+  createdById String        @db.Uuid
+  category    String
+  description String
+  amount      Decimal       @db.Decimal(12, 2)
+  currency    String        @db.VarChar(3)
+  incurredAt  DateTime?
+  status      ExpenseStatus @default(ACTIVE)
+  voidedAt    DateTime?
+  voidedById  String?       @db.Uuid
+  voidReason  String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  event     Event            @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  createdBy User             @relation("ExpenseCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  voidedBy  User?            @relation("ExpenseVoider", fields: [voidedById], references: [id], onDelete: Restrict)
+  payments  ExpensePayment[]
+
+  @@index([eventId, status])
+  @@index([createdById])
+}
+
+model ExpensePayment {
+  id             String   @id @default(uuid()) @db.Uuid
+  expenseId      String   @db.Uuid
+  recordedById   String   @db.Uuid
+  amount         Decimal  @db.Decimal(12, 2)
+  paidAt         DateTime
+  idempotencyKey String
+  createdAt      DateTime @default(now())
+
+  expense     Expense                    @relation(fields: [expenseId], references: [id], onDelete: Restrict)
+  recordedBy  User                       @relation("ExpensePaymentRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+  refunds     ExpenseRefund[]
+  adjustments ExpensePaymentAdjustment[]
+
+  @@unique([expenseId, idempotencyKey])
+  @@index([expenseId, paidAt])
+}
+
+model ExpenseRefund {
+  id             String              @id @default(uuid()) @db.Uuid
+  expensePaymentId String           @db.Uuid
+  recordedById   String              @db.Uuid
+  amount         Decimal             @db.Decimal(12, 2)
+  reason         String
+  status         ExpenseRefundStatus @default(PENDING)
+  refundedAt     DateTime?
+  idempotencyKey String
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  payment    ExpensePayment @relation(fields: [expensePaymentId], references: [id], onDelete: Restrict)
+  recordedBy User           @relation("ExpenseRefundRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@unique([expensePaymentId, idempotencyKey])
+  @@index([expensePaymentId, status])
+}
+
+model ExpensePaymentAdjustment {
+  id               String   @id @default(uuid()) @db.Uuid
+  expensePaymentId String   @db.Uuid
+  recordedById     String   @db.Uuid
+  amountDelta      Decimal  @db.Decimal(12, 2)
+  reason           String
+  idempotencyKey   String
+  createdAt        DateTime @default(now())
+
+  payment    ExpensePayment @relation(fields: [expensePaymentId], references: [id], onDelete: Restrict)
+  recordedBy User           @relation("ExpenseAdjustmentRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@unique([expensePaymentId, idempotencyKey])
+  @@index([expensePaymentId, createdAt])
 }

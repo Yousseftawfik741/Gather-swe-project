@@ -225,6 +225,14 @@ export function createEventDraftsRouter(
 
       res.status(204).send();
     } catch (error) {
+      if (error instanceof EventDraftServiceError) {
+        res.status(error.statusCode).json({
+          success: false,
+          message: error.message
+        });
+        return;
+      }
+
       console.error("Failed to delete event draft:", error);
 
       res.status(500).json({

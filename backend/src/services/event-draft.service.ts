@@ -174,15 +174,52 @@ export async function deleteEventDraft(
   draftId: string,
   ownerId: string
 ) {
-  const result = await prisma.eventDraft.deleteMany({
-    where: {
-      id: draftId,
-      ownerId,
-      completedAt: null
-    }
-  });
+  try {
+    return await withSerializableRetry(async (tx) => {
+      const draft = await tx.eventDraft.findFirst({
+        where: { id: draftId, ownerId }
+      });
 
-  return result.count > 0;
+      if (!draft) return false;
+
+      const history = await tx.eventSelection.findFirst({
+        where: {
+          OR: [{ eventDraftId: draftId }, { originDraftId: draftId }]
+        },
+        select: { id: true }
+      });
+
+      if (history) {
+        throw new EventDraftServiceError(
+          "Event draft has selection history and cannot be deleted",
+          409
+        );
+      }
+
+      if (draft.completedAt) return false;
+
+      const result = await tx.eventDraft.deleteMany({
+        where: {
+          id: draftId,
+          ownerId,
+          completedAt: null,
+          selections: { none: {} },
+          historicalSelections: { none: {} }
+        }
+      });
+
+      return result.count > 0;
+    });
+  } catch (error) {
+    if (typeof error === "object" && error !== null &&
+      "code" in error && error.code === "P2003") {
+      throw new EventDraftServiceError(
+        "Event draft has related records and cannot be deleted",
+        409
+      );
+    }
+    throw error;
+  }
 }
 
 export async function completeEventDraft(
@@ -245,11 +282,27 @@ export async function completeEventDraft(
       );
     }
 
-    const event = await createEvent(
+    const createdEvent = await createEvent(
       ownerId,
       validation.data,
       tx
     );
+
+    const event = await tx.event.update({
+      where: { id: createdEvent.id },
+      data: {
+        plannedBudget: draft.plannedBudget,
+        currency: draft.currency
+      }
+    });
+
+    await tx.eventSelection.updateMany({
+      where: { eventDraftId: draftId },
+      data: {
+        eventDraftId: null,
+        eventId: event.id
+      }
+    });
 
     await tx.eventDraft.update({
       where: {

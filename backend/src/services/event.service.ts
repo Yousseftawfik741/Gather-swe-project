@@ -2,6 +2,13 @@ import { prisma } from "../config/database";
 import type { Prisma } from "../generated/prisma/client";
 import type { EventInput } from "../validators/event.validator";
 
+export class EventLifecycleError extends Error {
+  constructor(message: string, public statusCode: number) {
+    super(message);
+    this.name = "EventLifecycleError";
+  }
+}
+
 export async function createEvent(
   ownerId: string,
   input: EventInput,
@@ -53,31 +60,82 @@ export async function updateEvent(
   ownerId: string,
   input: EventInput
 ) {
-  return prisma.event.update({
-    where: {
-      id: eventId,
-      ownerId
-    },
-    data: {
-      title: input.title,
-      description: input.description ?? null,
-      type: input.type,
-      startDate: new Date(input.startDate),
-      endDate: input.endDate ? new Date(input.endDate) : null,
-      timeZone: input.timeZone,
-      city: input.city ?? null,
-      address: input.address ?? null,
-      ...(input.externalVenueName !== undefined
-        ? { externalVenueName: input.externalVenueName }
-        : {}),
-      ...(input.externalVenueAddress !== undefined
-        ? { externalVenueAddress: input.externalVenueAddress }
-        : {}),
-      ...(input.externalVenueCity !== undefined
-        ? { externalVenueCity: input.externalVenueCity }
-        : {})
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      return await prisma.$transaction(async (tx) => {
+        const current = await tx.event.findFirst({
+          where: { id: eventId, ownerId }
+        });
+
+        if (current) {
+          const nextStart = new Date(input.startDate);
+          const nextEnd = input.endDate ? new Date(input.endDate) : null;
+          const scheduleChanged =
+            current.startDate.getTime() !== nextStart.getTime() ||
+            (current.endDate?.getTime() ?? null) !== (nextEnd?.getTime() ?? null) ||
+            current.timeZone !== input.timeZone ||
+            current.type !== input.type;
+
+          if (scheduleChanged) {
+            const activeBooking = await tx.booking.findFirst({
+              where: {
+                eventId,
+                status: { in: ["PENDING", "CONFIRMED", "CANCELLATION_REQUESTED"] }
+              },
+              select: { id: true }
+            });
+
+            if (activeBooking) {
+              throw new EventLifecycleError(
+                "Event schedule or type cannot change while active bookings exist",
+                409
+              );
+            }
+          }
+        }
+
+          return tx.event.update({
+            where: {
+              id: eventId,
+              ownerId
+            },
+            data: {
+              title: input.title,
+              description: input.description ?? null,
+              type: input.type,
+              startDate: new Date(input.startDate),
+              endDate: input.endDate ? new Date(input.endDate) : null,
+              timeZone: input.timeZone,
+              city: input.city ?? null,
+              address: input.address ?? null,
+              ...(input.externalVenueName !== undefined
+                ? { externalVenueName: input.externalVenueName }
+                : {}),
+              ...(input.externalVenueAddress !== undefined
+                ? { externalVenueAddress: input.externalVenueAddress }
+                : {}),
+              ...(input.externalVenueCity !== undefined
+                ? { externalVenueCity: input.externalVenueCity }
+                : {})
+            }
+          });
+      }, { isolationLevel: "Serializable" });
+    } catch (error) {
+      const conflict =
+        (typeof error === "object" && error !== null &&
+          "code" in error && error.code === "P2034") ||
+        (error instanceof Error && error.name === "DriverAdapterError" &&
+          error.message === "TransactionWriteConflict");
+
+      if (!conflict) throw error;
+      if (attempt === 5) {
+        throw new EventLifecycleError("Event update conflicts with another request", 409);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50 * attempt));
     }
-  });
+  }
+
+  throw new EventLifecycleError("Transaction retry limit exceeded", 409);
 }
 
 export async function deleteEvent(
@@ -97,7 +155,9 @@ export async function deleteEvent(
       },
       changeRequests: {
         none: {}
-      }
+      },
+      selections: { none: {} },
+      expenses: { none: {} }
     }
   });
 }
