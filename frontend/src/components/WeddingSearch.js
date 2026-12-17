@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import WeddingSearchIcon from './WeddingSearchIcon';
 import {
   WEDDING_CATEGORIES,
@@ -13,6 +14,8 @@ import { scrollToWeddingService } from '../utils/weddingNavigation';
 import './WeddingSearch.css';
 
 function WeddingSearch() {
+  const navigate = useNavigate();
+
   const [search, setSearch] = useState({
     ...INITIAL_WEDDING_SEARCH
   });
@@ -63,11 +66,15 @@ function WeddingSearch() {
       return;
     }
 
-    setSubmitted(result);
-
-    if (result.values.category !== 'venues') {
-      scrollToWeddingService(result.values.category);
+    if (result.values.category === 'venues') {
+      setSubmitted(null);
+      void navigate(result.destination);
+      window.scrollTo(0, 0);
+      return;
     }
+
+    setSubmitted(result);
+    scrollToWeddingService(result.values.category);
   }
 
   return (
@@ -331,11 +338,13 @@ function WeddingSearch() {
         )}
 
         {submitted && (
-          <div
+          <output
             className="gather-wedding-search-feedback"
-            role="status"
+            style={{ display: 'block' }}
           >
-            <strong>Search preferences saved for this view.</strong>
+            <strong>
+              Explore {selectedCategory.label.toLowerCase()} collections.
+            </strong>
 
             <p>
               {selectedCategory.label}
@@ -362,10 +371,10 @@ function WeddingSearch() {
             </p>
 
             <small>
-              Live marketplace filtering and availability
+              Service filtering and date availability
               are not connected yet.
             </small>
-          </div>
+          </output>
         )}
       </form>
     </section>

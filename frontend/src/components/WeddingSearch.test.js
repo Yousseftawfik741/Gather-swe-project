@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import {
   render,
   screen,
@@ -32,9 +33,16 @@ function getPastDate() {
   return getLocalDateString(date);
 }
 
+function renderWeddingSearch() {
+  return render(
+    <MemoryRouter initialEntries={['/events/weddings']}>
+      <WeddingSearch />
+    </MemoryRouter>
+  );
+}
 describe('WeddingSearch rendering', () => {
   test('renders the discovery heading', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     expect(
       screen.getByRole('heading', {
@@ -44,7 +52,7 @@ describe('WeddingSearch rendering', () => {
   });
 
   test('renders the selected discovery banner image', () => {
-    const { container } = render(<WeddingSearch />);
+    const { container } = renderWeddingSearch();
 
     const image = container.querySelector(
       '.gather-wedding-search-banner img'
@@ -61,7 +69,7 @@ describe('WeddingSearch rendering', () => {
   });
 
   test('renders all six service categories', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     const categories = within(
       screen.getByRole('group', {
@@ -80,7 +88,7 @@ describe('WeddingSearch rendering', () => {
     'Planners',
     'Entertainment'
   ])('renders the %s category', (category) => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     expect(
       getCategory(category)
@@ -88,7 +96,7 @@ describe('WeddingSearch rendering', () => {
   });
 
   test('selects venues by default', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     expect(
       getCategory('Venues')
@@ -96,7 +104,7 @@ describe('WeddingSearch rendering', () => {
   });
 
   test('renders the default explore button', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     expect(
       screen.getByRole('button', {
@@ -106,7 +114,7 @@ describe('WeddingSearch rendering', () => {
   });
 
   test('renders accessible location and date fields', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     expect(
       screen.getByLabelText('Location')
@@ -118,7 +126,7 @@ describe('WeddingSearch rendering', () => {
   });
 
   test('sets the maximum location length', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     expect(
       screen.getByLabelText('Location')
@@ -129,7 +137,7 @@ describe('WeddingSearch rendering', () => {
   });
 
   test('sets the minimum wedding date to today', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     expect(
       screen.getByLabelText('Wedding date')
@@ -150,7 +158,7 @@ describe('WeddingSearch category selection', () => {
   ])(
     'selects %s and updates the explore button',
     (category, buttonLabel) => {
-      render(<WeddingSearch />);
+      renderWeddingSearch();
 
       fireEvent.click(getCategory(category));
 
@@ -171,7 +179,7 @@ describe('WeddingSearch category selection', () => {
   );
 
   test('allows returning to the venues category', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     fireEvent.click(getCategory('Photography'));
     fireEvent.click(getCategory('Venues'));
@@ -186,7 +194,7 @@ describe('WeddingSearch category selection', () => {
   });
 
   test('keeps only one category selected', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     fireEvent.click(getCategory('Catering'));
     fireEvent.click(getCategory('Decoration'));
@@ -209,7 +217,7 @@ describe('WeddingSearch category selection', () => {
 
 describe('WeddingSearch input fields', () => {
   test('updates the location field', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     const location = screen.getByLabelText('Location');
 
@@ -221,7 +229,7 @@ describe('WeddingSearch input fields', () => {
   });
 
   test('updates the wedding date', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     const date = screen.getByLabelText('Wedding date');
     const futureDate = getFutureDate();
@@ -234,7 +242,7 @@ describe('WeddingSearch input fields', () => {
   });
 
   test('hides advanced filters initially', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     expect(
       screen.getByRole('button', {
@@ -252,7 +260,7 @@ describe('WeddingSearch input fields', () => {
   });
 
   test('opens advanced filters', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     fireEvent.click(
       screen.getByRole('button', {
@@ -276,7 +284,7 @@ describe('WeddingSearch input fields', () => {
   });
 
   test('closes advanced filters', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     fireEvent.click(
       screen.getByRole('button', {
@@ -300,7 +308,7 @@ describe('WeddingSearch input fields', () => {
   });
 
   test('updates guest count and budget', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     fireEvent.click(
       screen.getByRole('button', {
@@ -324,7 +332,7 @@ describe('WeddingSearch input fields', () => {
   });
 
   test('preserves advanced values when filters close', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     fireEvent.click(
       screen.getByRole('button', {
@@ -366,7 +374,7 @@ describe('WeddingSearch input fields', () => {
 
 describe('WeddingSearch validation and submission', () => {
   test('accepts an empty optional search', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     fireEvent.click(
       screen.getByRole('button', {
@@ -387,7 +395,7 @@ describe('WeddingSearch validation and submission', () => {
   });
 
   test('submits complete valid search preferences', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     const futureDate = getFutureDate();
 
@@ -428,15 +436,15 @@ describe('WeddingSearch validation and submission', () => {
     expect(feedback).toHaveTextContent('Venues');
     expect(feedback).toHaveTextContent('New Cairo');
     expect(feedback).toHaveTextContent(futureDate);
-    expect(feedback).toHaveTextContent('101–200 guests');
+    expect(feedback).toHaveTextContent('101â€“200 guests');
 
     expect(feedback).toHaveTextContent(
-      'EGP 50,000–100,000'
+      'EGP 50,000â€“100,000'
     );
   });
 
   test('rejects past wedding dates', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     const date = screen.getByLabelText('Wedding date');
 
@@ -467,7 +475,7 @@ describe('WeddingSearch validation and submission', () => {
   });
 
   test('accepts the current wedding date', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     fireEvent.change(
       screen.getByLabelText('Wedding date'),
@@ -490,7 +498,7 @@ describe('WeddingSearch validation and submission', () => {
   });
 
   test('clears validation errors when the date changes', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     const date = screen.getByLabelText('Wedding date');
 
@@ -520,7 +528,7 @@ describe('WeddingSearch validation and submission', () => {
   });
 
   test('clears previous feedback when location changes', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     fireEvent.click(
       screen.getByRole('button', {
@@ -543,7 +551,7 @@ describe('WeddingSearch validation and submission', () => {
   });
 
   test('clears previous feedback when category changes', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     fireEvent.click(
       screen.getByRole('button', {
@@ -563,7 +571,7 @@ describe('WeddingSearch validation and submission', () => {
   });
 
   test('submits a non-venue service category', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     fireEvent.click(getCategory('Photography'));
 
@@ -579,7 +587,7 @@ describe('WeddingSearch validation and submission', () => {
   });
 
   test('normalizes whitespace in submitted locations', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     fireEvent.change(
       screen.getByLabelText('Location'),
@@ -598,7 +606,7 @@ describe('WeddingSearch validation and submission', () => {
   });
 
   test('discloses that live filtering is not connected', () => {
-    render(<WeddingSearch />);
+    renderWeddingSearch();
 
     fireEvent.click(
       screen.getByRole('button', {

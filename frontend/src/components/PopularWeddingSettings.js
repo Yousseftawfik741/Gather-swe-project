@@ -1,16 +1,13 @@
-import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import WeddingSearchIcon from './WeddingSearchIcon';
-import {
-  buildWeddingSearchDestination
-} from '../utils/weddingSearch';
+import { buildWeddingSearchDestination } from '../utils/weddingSearch';
 import './PopularWeddingSettings.css';
 
 const weddingSettings = [
   {
     id: 'gardens',
     title: 'Garden weddings',
-    description:
-      'Celebrate your love surrounded by beautiful gardens and natural elegance.',
+    description: 'Celebrate your love surrounded by beautiful gardens and natural elegance.',
     venueType: 'Gardens',
     icon: 'gardens',
     image: '61146aaa40fdfdece482bfc69251fc84.jpg'
@@ -18,8 +15,7 @@ const weddingSettings = [
   {
     id: 'ballrooms',
     title: 'Grand ballrooms',
-    description:
-      'Discover sophisticated spaces for timeless and unforgettable celebrations.',
+    description: 'Discover sophisticated spaces for timeless and unforgettable celebrations.',
     venueType: 'Ballrooms',
     icon: 'ballrooms',
     image: 'd3942f8b92370b767e5723b7ea35705f.jpg'
@@ -27,8 +23,7 @@ const weddingSettings = [
   {
     id: 'outdoor',
     title: 'Outdoor terraces',
-    description:
-      'Enjoy romantic open-air celebrations in extraordinary settings.',
+    description: 'Enjoy romantic open-air celebrations in extraordinary settings.',
     venueType: 'Outdoor',
     icon: 'outdoor',
     image: 'f5d8c313e864903914ed3867654e1f2e (2).jpg'
@@ -36,21 +31,19 @@ const weddingSettings = [
 ];
 
 function PopularWeddingSettings() {
-  const [selectedSetting, setSelectedSetting] = useState(null);
+  const navigate = useNavigate();
 
-  function handleExplore(setting) {
+  const handleExplore = (setting) => {
     const result = buildWeddingSearchDestination({
       category: 'venues',
       venueType: setting.venueType
     });
 
-    if (result.isValid) {
-      setSelectedSetting({
-        title: setting.title,
-        destination: result.destination
-      });
+    if (result.destination) {
+      navigate(result.destination);
+      window.scrollTo(0, 0);
     }
-  }
+  };
 
   return (
     <section
@@ -75,12 +68,12 @@ function PopularWeddingSettings() {
       <div className="popular-wedding-grid">
         {weddingSettings.map((setting) => (
           <article
-            key={setting.id}
             className="popular-wedding-card"
+            key={setting.id}
           >
-            <div className="popular-wedding-image">
+            <div className="popular-wedding-card-image">
               <img
-                src={`${process.env.PUBLIC_URL}/images/wedding-venues/${setting.image}`}
+                src={`/images/wedding-venues/${setting.image}`}
                 alt={setting.title}
                 loading="lazy"
                 decoding="async"
@@ -103,9 +96,6 @@ function PopularWeddingSettings() {
                 type="button"
                 className="popular-wedding-explore"
                 aria-label={`Explore ${setting.title.toLowerCase()}`}
-                aria-pressed={
-                  selectedSetting?.title === setting.title
-                }
                 onClick={() => handleExplore(setting)}
               >
                 <span>Explore collection</span>
@@ -119,20 +109,6 @@ function PopularWeddingSettings() {
           </article>
         ))}
       </div>
-
-      {selectedSetting && (
-        <div
-          className="popular-wedding-feedback"
-          role="status"
-        >
-          <strong>{selectedSetting.title} selected.</strong>
-
-          <p>
-            This collection will be connected to the shared
-            venue marketplace when integration is ready.
-          </p>
-        </div>
-      )}
     </section>
   );
 }

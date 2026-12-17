@@ -1,79 +1,19 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { venues } from '../data/venues';
 import './WeddingVenues.css';
 
-const featuredVenues = [
-  {
-    id: 1,
-    name: 'The Royal Garden',
-    location: 'New Cairo, Egypt',
-    image: '/images/wedding-venues/f6b603fbf90667c86f520a1ca05a3315.jpg',
-    description: 'An enchanting setting for an unforgettable celebration.',
-    capacity: 'Up to 500 guests',
-    price: 'EGP 85,000'
-  },
-  {
-    id: 2,
-    name: 'The Grand Ballroom',
-    location: 'Cairo, Egypt',
-    image: '/images/wedding-venues/d3942f8b92370b767e5723b7ea35705f.jpg',
-    description: 'A luxurious ballroom designed for extraordinary weddings.',
-    capacity: 'Up to 350 guests',
-    price: 'EGP 70,000'
-  },
-  {
-    id: 3,
-    name: 'Garden of Dreams',
-    location: 'Sheikh Zayed, Egypt',
-    image: '/images/wedding-venues/f5d8c313e864903914ed3867654e1f2e (1).jpg',
-    description: 'A beautiful outdoor escape surrounded by natural elegance.',
-    capacity: 'Up to 250 guests',
-    price: 'EGP 55,000'
-  }
-];
+const featuredVenues = venues.slice(0, 3);
 
-const venues = [
-  {
-    id: 4,
-    name: 'The White Palace',
-    location: 'New Cairo, Egypt',
-    type: 'Ballroom',
-    capacity: '300 guests',
-    price: 'EGP 65,000',
-    rating: '4.9',
-    image: '/images/wedding-venues/cbea3909126d9b359e7157fd48622854.jpg'
-  },
-  {
-    id: 5,
-    name: 'Rosewood Gardens',
-    location: 'Sheikh Zayed, Egypt',
-    type: 'Garden',
-    capacity: '200 guests',
-    price: 'EGP 48,000',
-    rating: '4.8',
-    image: '/images/wedding-venues/61146aaa40fdfdece482bfc69251fc84.jpg'
-  },
-  {
-    id: 6,
-    name: 'The Royal Terrace',
-    location: 'Maadi, Egypt',
-    type: 'Outdoor',
-    capacity: '180 guests',
-    price: 'EGP 42,000',
-    rating: '4.9',
-    image: '/images/wedding-venues/f5d8c313e864903914ed3867654e1f2e (2).jpg'
-  },
-  {
-    id: 7,
-    name: 'Grand Celebration Hall',
-    location: 'Heliopolis, Egypt',
-    type: 'Ballroom',
-    capacity: '400 guests',
-    price: 'EGP 90,000',
-    rating: '4.7',
-    image: '/images/wedding-venues/8f2b2dfb689eaa59f02a5d212c05f116.jpg'
-  }
-];
+function formatLocation(venue) {
+  return [venue.address, venue.city]
+    .filter(Boolean)
+    .join(', ');
+}
+
+function formatPrice(venue) {
+  return `${venue.currency} ${venue.price.toLocaleString('en-US')}`;
+}
 
 function WeddingVenues() {
   const [activeFeatured, setActiveFeatured] = useState(0);
@@ -123,72 +63,79 @@ function WeddingVenues() {
         </Link>
       </div>
 
-      <div className="featured-venue">
-        <img
-          key={currentVenue.id}
-          className="featured-venue-image"
-          src={currentVenue.image}
-          alt={currentVenue.name}
-        />
+      {currentVenue && (
+        <div className="featured-venue">
+          <img
+            key={currentVenue.id}
+            className="featured-venue-image"
+            src={currentVenue.images[0]}
+            alt={currentVenue.name}
+            decoding="async"
+          />
 
-        <div className="featured-venue-overlay"></div>
+          <div className="featured-venue-overlay"></div>
 
-        <div className="featured-venue-content">
-          <span className="featured-venue-label">
-            FEATURED VENUE
-          </span>
+          <div className="featured-venue-content">
+            <span className="featured-venue-label">
+              FEATURED VENUE
+            </span>
 
-          <h3>{currentVenue.name}</h3>
+            <h3>{currentVenue.name}</h3>
 
-          <p>{currentVenue.description}</p>
+            <p>{currentVenue.description}</p>
 
-          <div className="featured-venue-details">
-            <span>⌖ {currentVenue.location}</span>
-            <span>♧ {currentVenue.capacity}</span>
-          </div>
-
-          <div className="featured-venue-bottom">
-            <div>
-              <span className="featured-price-label">
-                Starting from
+            <div className="featured-venue-details">
+              <span>⌖ {formatLocation(currentVenue)}</span>
+              <span>
+                ♧ Up to {currentVenue.capacity.toLocaleString('en-US')} guests
               </span>
-
-              <strong>{currentVenue.price}</strong>
             </div>
 
-            <Link
-              to={`/venues/${currentVenue.id}`}
-              className="featured-venue-button"
-            >
-              View Venue <span>↗</span>
-            </Link>
+            <div className="featured-venue-bottom">
+              <div>
+                <span className="featured-price-label">
+                  Starting from
+                </span>
+
+                <strong>{formatPrice(currentVenue)}</strong>
+              </div>
+
+              <Link
+                to={`/venues/${currentVenue.id}`}
+                className="featured-venue-button"
+              >
+                View Venue <span>↗</span>
+              </Link>
+            </div>
           </div>
+
+          {featuredVenues.length > 1 && (
+            <div className="featured-venue-controls">
+              <span>
+                {String(activeFeatured + 1).padStart(2, '0')}
+                {' / '}
+                {String(featuredVenues.length).padStart(2, '0')}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => changeFeatured(-1)}
+                aria-label="Previous featured venue"
+              >
+                ←
+              </button>
+
+              <button
+                type="button"
+                onClick={() => changeFeatured(1)}
+                aria-label="Next featured venue"
+              >
+                →
+              </button>
+            </div>
+          )}
         </div>
-
-        <div className="featured-venue-controls">
-          <span>
-            {String(activeFeatured + 1).padStart(2, '0')}
-            {' / '}
-            {String(featuredVenues.length).padStart(2, '0')}
-          </span>
-
-          <button
-            type="button"
-            onClick={() => changeFeatured(-1)}
-            aria-label="Previous featured venue"
-          >
-            ←
-          </button>
-
-          <button
-            type="button"
-            onClick={() => changeFeatured(1)}
-            aria-label="Next featured venue"
-          >
-            →
-          </button>
-        </div>
-      </div>
+      )}
 
       <div className="venue-listing-heading">
         <div>
@@ -204,14 +151,21 @@ function WeddingVenues() {
         </Link>
       </div>
 
+      {venues.length === 0 && (
+        <p role="status">
+          No venues are currently available to explore.
+        </p>
+      )}
+
       <div className="venues-horizontal-list">
         {venues.map((venue) => (
           <article className="venue-card" key={venue.id}>
             <div className="venue-card-image">
               <img
-                src={venue.image}
+                src={venue.images[0]}
                 alt={venue.name}
                 loading="lazy"
+                decoding="async"
               />
 
               <span className="venue-type">
@@ -238,21 +192,24 @@ function WeddingVenues() {
             <div className="venue-card-content">
               <div className="venue-card-title">
                 <h4>{venue.name}</h4>
-                <span>★ {venue.rating}</span>
+
+                {venue.rating != null && (
+                  <span>★ {venue.rating}</span>
+                )}
               </div>
 
               <p className="venue-location">
-                ⌖ {venue.location}
+                ⌖ {formatLocation(venue)}
               </p>
 
               <p className="venue-capacity">
-                {venue.capacity}
+                {venue.capacity.toLocaleString('en-US')} guests
               </p>
 
               <div className="venue-card-footer">
                 <div>
                   <span>Starting from</span>
-                  <strong>{venue.price}</strong>
+                  <strong>{formatPrice(venue)}</strong>
                 </div>
 
                 <Link
