@@ -40,6 +40,17 @@ const categories = [
   }
 ];
 
+const categoryRoutes = {
+  1: {
+    path: '/events/weddings',
+    label: 'Explore weddings'
+  },
+  2: {
+    path: '/events/birthdays',
+    label: 'Explore birthdays'
+  }
+};
+
 function EventCategories() {
   return (
     <section className="event-categories" id="events">
@@ -73,7 +84,18 @@ function EventCategories() {
                 <p>{category.description}</p>
               </div>
 
-              {category.id === 1 ? (<Link to="/events/weddings" className="category-arrow" aria-label="Explore weddings" style={{ textDecoration: 'none' }}>&#8599;</Link>) : (<span className="category-arrow">&#8599;</span>)}
+              {categoryRoutes[category.id] ? (
+                <Link
+                  to={categoryRoutes[category.id].path}
+                  className="category-arrow"
+                  aria-label={categoryRoutes[category.id].label}
+                  style={{ textDecoration: 'none' }}
+                >
+                  &#8599;
+                </Link>
+              ) : (
+                <span className="category-arrow">&#8599;</span>
+              )}
             </div>
           </article>
         ))}
