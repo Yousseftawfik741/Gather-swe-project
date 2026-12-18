@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { venues } from '../data/venues';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { venues as demoVenues } from '../data/venues';
+import { getVenues } from '../services/venueService';
+import { combineVenueSources } from '../services/venueAdapter';
 import './Venues.css';
 
 const venueTypes = [
@@ -10,10 +12,95 @@ const venueTypes = [
   'Gardens',
   'Beach Resorts',
   'Conference Halls',
-  'Outdoor Venues'
+  'Outdoor Venues',
+  'Restaurants',
+  'Other'
 ];
 
+const PAGE_LIMIT = 50;
+
+async function fetchAllBackendVenues() {
+  const firstPage = await getVenues({
+    page: 1,
+    limit: PAGE_LIMIT
+  });
+
+  if (!Array.isArray(firstPage?.venues)) {
+    throw new Error('Invalid venue API response.');
+  }
+
+  const allRecords = [...firstPage.venues];
+
+  const totalPages = Math.max(
+    1,
+    Number(firstPage.pagination?.totalPages) || 1
+  );
+
+  for (let page = 2; page <= totalPages; page += 1) {
+    const response = await getVenues({
+      page,
+      limit: PAGE_LIMIT
+    });
+
+    if (!Array.isArray(response?.venues)) {
+      throw new Error('Invalid venue API response.');
+    }
+
+    allRecords.push(...response.venues);
+  }
+
+  return allRecords;
+}
+
 function Venues() {
+  const [backendVenues, setBackendVenues] = useState([]);
+  const [isLoadingBackend, setIsLoadingBackend] = useState(true);
+  const [backendError, setBackendError] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadBackendVenues() {
+      try {
+        const records = await fetchAllBackendVenues();
+        const combined = combineVenueSources(demoVenues, records);
+
+        if (isMounted) {
+          setBackendVenues(
+            combined.filter((venue) => venue.source === 'backend')
+          );
+          setBackendError(false);
+        }
+      } catch {
+        if (isMounted) {
+          setBackendVenues([]);
+          setBackendError(true);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingBackend(false);
+        }
+      }
+    }
+
+    loadBackendVenues();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const allVenues = useMemo(
+    () => [
+      ...demoVenues.map((venue) => ({
+        ...venue,
+        source: 'demo'
+      })),
+      ...backendVenues
+    ],
+    [backendVenues]
+  );
+
   const [searchTerm, setSearchTerm] = useState('');
   const [location, setLocation] = useState('All Locations');
   const [venueType, setVenueType] = useState('All Types');
@@ -22,23 +109,32 @@ function Venues() {
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [viewMode, setViewMode] = useState('list');
   const [sortBy, setSortBy] = useState('recommended');
+  const [searchParams] = useSearchParams();
+  const occasion = (searchParams.get('occasion') || '').trim().toLowerCase();
+
+  const getVenueLocation = (venue) =>
+    venue.location || [venue.address, venue.city].filter(Boolean).join(', ');
+
+  const getVenueLocationFilter = (venue) => venue.city || venue.location || '';
 
   const locations = useMemo(
     () => [
       'All Locations',
-      ...new Set(venues.map((venue) => venue.city))
+      ...new Set(allVenues.map(getVenueLocationFilter).filter(Boolean))
     ],
-    []
+    [allVenues]
   );
 
   const filteredVenues = useMemo(() => {
-    const results = venues.filter((venue) => {
+    const results = allVenues.filter((venue) => {
       const searchableText = [
         venue.name,
         venue.description,
         venue.address,
         venue.city,
-        venue.type
+        venue.type,
+        venue.sourceType,
+        venue.location
       ].join(' ').toLowerCase();
 
       const matchesSearch = searchableText.includes(
@@ -46,15 +142,20 @@ function Venues() {
       );
 
       const matchesLocation =
-        location === 'All Locations' || venue.city === location;
+        location === 'All Locations' || getVenueLocationFilter(venue) === location;
+
+      const matchesOccasion =
+        !occasion || (venue.occasions || []).some(
+          (item) => String(item).toLowerCase() === occasion
+        );
 
       const matchesType =
         venueType === 'All Types' ||
         venue.type === venueType ||
         (venueType === 'Outdoor Venues' &&
-          ['Gardens', 'Beach Resorts'].includes(venue.type)) ||
+          ['Gardens', 'Beach Resorts', 'Outdoor'].includes(venue.sourceType || venue.type)) ||
         (venueType === 'Wedding Halls' &&
-          venue.type === 'Hotels');
+          ['Hotels', 'Ballrooms'].includes(venue.sourceType || venue.type));
 
       const matchesCapacity =
         capacity === 'Any Capacity' ||
@@ -72,6 +173,7 @@ function Venues() {
       return (
         matchesSearch &&
         matchesLocation &&
+        matchesOccasion &&
         matchesType &&
         matchesCapacity &&
         matchesPrice
@@ -91,7 +193,7 @@ function Venues() {
     }
 
     return results;
-  }, [searchTerm, location, venueType, capacity, maxPrice, sortBy]);
+  }, [allVenues, searchTerm, location, venueType, capacity, maxPrice, sortBy, occasion]);
 
   const resetFilters = () => {
     setSearchTerm('');
@@ -235,6 +337,19 @@ function Venues() {
               </span>
               <h2>Discover beautiful venues</h2>
               <p>{filteredVenues.length} venues found</p>
+
+              {isLoadingBackend && (
+                <p role="status">
+                  Checking for available marketplace venues...
+                </p>
+              )}
+
+              {backendError && (
+                <p role="status">
+                  Live marketplace data is currently unavailable.
+                  Showing the available demo venues instead.
+                </p>
+              )}
             </div>
 
             <div className="venues-results-controls">
@@ -296,13 +411,26 @@ function Venues() {
                 >
                   <article className="venue-card">
                     <div className="venue-image-placeholder">
-                      <img src={venue.images[0]} alt={`${venue.name} venue`} loading="lazy" />
+                      {venue.images?.[0] ? (
+                        <img
+                          src={venue.images[0]}
+                          alt={`${venue.name} venue`}
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div
+                          role="img"
+                          aria-label={`${venue.name} image unavailable`}
+                        >
+                          Image unavailable
+                        </div>
+                      )}
                     </div>
                     <div className="venue-card-info">
                       <span className="venue-card-type">{venue.type}</span>
                       <h3>{venue.name}</h3>
                       <p className="venue-card-location">
-                        {venue.address}, {venue.city}
+                        {getVenueLocation(venue)}
                       </p>
                       <p className="venue-card-description">{venue.description}</p>
                       <div className="venue-card-details">
