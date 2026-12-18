@@ -12,7 +12,30 @@ import {
   buildWeddingSearchDestination
 } from './weddingSearch';
 
+import {
+  getWeddingSearchOptions
+} from './weddingSearchOptions';
+
+import { venues } from '../data/venues';
+
 const TODAY = '2026-12-10';
+
+const SERVICE_CATEGORIES = [
+  'photography',
+  'decoration',
+  'catering',
+  'planning',
+  'entertainment'
+];
+
+const VALID_VENUE_SEARCH = {
+  category: 'venues',
+  location: 'New Cairo',
+  date: '2027-06-15',
+  guestRange: '300',
+  budget: '45000',
+  venueType: 'Gardens'
+};
 
 describe('Wedding search configuration', () => {
   test('provides six supported categories', () => {
@@ -31,13 +54,52 @@ describe('Wedding search configuration', () => {
     expect(WEDDING_BUDGET_OPTIONS[0].value).toBe('');
   });
 
-  test('provides three popular venue types', () => {
-    expect(WEDDING_VENUE_TYPES).toEqual([
-      'Gardens',
-      'Ballrooms',
-      'Outdoor'
-    ]);
+  test('provides venue types from the shared dataset', () => {
+    const expectedTypes = [
+      ...new Set(venues.map((venue) => venue.type))
+    ].sort();
+
+    expect([...WEDDING_VENUE_TYPES].sort())
+      .toEqual(expectedTypes);
   });
+
+  test('provides guest counts from the shared dataset', () => {
+    const expectedCapacities = [
+      ...new Set(venues.map((venue) => venue.capacity))
+    ].sort((a, b) => a - b).map(String);
+
+    expect(
+      WEDDING_GUEST_OPTIONS.slice(1).map(
+        (option) => option.value
+      )
+    ).toEqual(expectedCapacities);
+  });
+
+  test('provides budgets from the shared dataset', () => {
+    const expectedPrices = [
+      ...new Set(venues.map((venue) => venue.price))
+    ].sort((a, b) => a - b).map(String);
+
+    expect(
+      WEDDING_BUDGET_OPTIONS.slice(1).map(
+        (option) => option.value
+      )
+    ).toEqual(expectedPrices);
+  });
+
+  test.each(SERVICE_CATEGORIES)(
+    'provides category-specific options for %s',
+    (category) => {
+      const options = getWeddingSearchOptions(category);
+
+      expect(options.locations.length).toBeGreaterThan(0);
+      expect(options.types.length).toBeGreaterThan(0);
+      expect(options.budgets.length).toBeGreaterThan(0);
+      expect(options.guestCounts).toEqual([]);
+      expect(options.supportsGuestCount).toBe(false);
+      expect(options.supportsDateAvailability).toBe(false);
+    }
+  );
 });
 
 describe('Wedding search normalization', () => {
@@ -46,25 +108,21 @@ describe('Wedding search normalization', () => {
       category: ' venues ',
       location: '  New Cairo  ',
       date: ' 2027-06-15 ',
-      guestRange: ' 101-200 ',
-      budget: ' 50000-100000 ',
-      venueType: ' Gardens '
+      guestRange: ' 300 ',
+      budget: ' 45000 ',
+      venueType: ' Gardens ',
+      serviceType: ' '
     });
 
     expect(result).toEqual({
-      category: 'venues',
-      location: 'New Cairo',
-      date: '2027-06-15',
-      guestRange: '101-200',
-      budget: '50000-100000',
-      venueType: 'Gardens'
+      ...VALID_VENUE_SEARCH,
+      serviceType: ''
     });
   });
 
   test('provides default values for missing fields', () => {
-    expect(normalizeWeddingSearch()).toEqual(
-      INITIAL_WEDDING_SEARCH
-    );
+    expect(normalizeWeddingSearch())
+      .toEqual(INITIAL_WEDDING_SEARCH);
   });
 
   test('handles non-string optional values safely', () => {
@@ -72,13 +130,27 @@ describe('Wedding search normalization', () => {
       location: 123,
       date: null,
       guestRange: false,
-      budget: {}
+      budget: {},
+      venueType: [],
+      serviceType: 123
     });
 
     expect(result.location).toBe('');
     expect(result.date).toBe('');
     expect(result.guestRange).toBe('');
     expect(result.budget).toBe('');
+    expect(result.venueType).toBe('');
+    expect(result.serviceType).toBe('');
+  });
+
+  test('normalizes service types', () => {
+    const result = normalizeWeddingSearch({
+      category: ' photography ',
+      serviceType: ' editorial-portraits '
+    });
+
+    expect(result.category).toBe('photography');
+    expect(result.serviceType).toBe('editorial-portraits');
   });
 });
 
@@ -124,15 +196,11 @@ describe('Wedding search validation', () => {
     expect(result.errors).toEqual({});
   });
 
-  test('accepts a complete valid search', () => {
-    const result = validateWeddingSearch({
-      category: 'venues',
-      location: 'New Cairo',
-      date: '2027-06-15',
-      guestRange: '101-200',
-      budget: '50000-100000',
-      venueType: 'Gardens'
-    }, TODAY);
+  test('accepts a complete valid venue search', () => {
+    const result = validateWeddingSearch(
+      VALID_VENUE_SEARCH,
+      TODAY
+    );
 
     expect(result.isValid).toBe(true);
   });
@@ -189,7 +257,7 @@ describe('Wedding search validation', () => {
     expect(result.errors.date).toBeDefined();
   });
 
-  test('rejects unsupported guest ranges', () => {
+  test('rejects unsupported guest counts', () => {
     const result = validateWeddingSearch({
       guestRange: '999999'
     }, TODAY);
@@ -216,7 +284,7 @@ describe('Wedding search validation', () => {
     expect(result.errors.venueType).toBeDefined();
   });
 
-  test('rejects venue types for non-venue categories', () => {
+  test('rejects venue types for service categories', () => {
     const result = validateWeddingSearch({
       category: 'photography',
       venueType: 'Gardens'
@@ -225,6 +293,67 @@ describe('Wedding search validation', () => {
     expect(result.isValid).toBe(false);
     expect(result.errors.venueType).toBeDefined();
   });
+
+  test('rejects service types for venue searches', () => {
+    const result = validateWeddingSearch({
+      category: 'venues',
+      serviceType: 'editorial-portraits'
+    }, TODAY);
+
+    expect(result.isValid).toBe(false);
+    expect(result.errors.serviceType).toBeDefined();
+  });
+
+  test('rejects unsupported service types', () => {
+    const result = validateWeddingSearch({
+      category: 'photography',
+      serviceType: 'unknown'
+    }, TODAY);
+
+    expect(result.isValid).toBe(false);
+    expect(result.errors.serviceType).toBeDefined();
+  });
+
+  test('rejects service types from another category', () => {
+    const result = validateWeddingSearch({
+      category: 'photography',
+      serviceType: 'floral-design'
+    }, TODAY);
+
+    expect(result.isValid).toBe(false);
+    expect(result.errors.serviceType).toBeDefined();
+  });
+
+  test.each(SERVICE_CATEGORIES)(
+    'rejects guest counts for %s',
+    (category) => {
+      const result = validateWeddingSearch({
+        category,
+        guestRange: '300'
+      }, TODAY);
+
+      expect(result.isValid).toBe(false);
+      expect(result.errors.guestRange).toBeDefined();
+    }
+  );
+
+  test.each(SERVICE_CATEGORIES)(
+    'accepts valid service filters for %s',
+    (category) => {
+      const options = getWeddingSearchOptions(category);
+
+      const result = validateWeddingSearch({
+        category,
+        location: options.locations[0],
+        serviceType: options.types[0].value,
+        budget: options.budgets[0].value,
+        date: '2027-06-15'
+      }, TODAY);
+
+      expect(result.isValid).toBe(true);
+      expect(result.errors).toEqual({});
+    }
+  );
 
   test('returns multiple validation errors together', () => {
     const result = validateWeddingSearch({
@@ -251,15 +380,11 @@ describe('Wedding search destinations', () => {
     );
   });
 
-  test('preserves all selected search criteria', () => {
-    const result = buildWeddingSearchDestination({
-      category: 'venues',
-      location: 'New Cairo',
-      date: '2027-06-15',
-      guestRange: '101-200',
-      budget: '50000-100000',
-      venueType: 'Gardens'
-    }, TODAY);
+  test('preserves all selected venue search criteria', () => {
+    const result = buildWeddingSearchDestination(
+      VALID_VENUE_SEARCH,
+      TODAY
+    );
 
     expect(result.isValid).toBe(true);
 
@@ -272,9 +397,12 @@ describe('Wedding search destinations', () => {
     expect(url.searchParams.get('occasion')).toBe('wedding');
     expect(url.searchParams.get('location')).toBe('New Cairo');
     expect(url.searchParams.get('date')).toBe('2027-06-15');
-    expect(url.searchParams.get('guestRange')).toBe('101-200');
-    expect(url.searchParams.get('budget')).toBe('50000-100000');
+    expect(url.searchParams.get('guestCount')).toBe('300');
+    expect(url.searchParams.get('maxPrice')).toBe('45000');
     expect(url.searchParams.get('venueType')).toBe('Gardens');
+    expect(url.searchParams.has('guestRange')).toBe(false);
+    expect(url.searchParams.has('budget')).toBe(false);
+    expect(url.searchParams.has('view')).toBe(false);
   });
 
   test('safely encodes special characters in locations', () => {
@@ -294,7 +422,7 @@ describe('Wedding search destinations', () => {
   });
 
   test('preserves Arabic location names', () => {
-    const location = 'القاهرة الجديدة';
+    const location = '\u0627\u0644\u0642\u0627\u0647\u0631\u0629';
 
     const result = buildWeddingSearchDestination({
       location
@@ -308,36 +436,80 @@ describe('Wedding search destinations', () => {
     expect(url.searchParams.get('location')).toBe(location);
   });
 
-  test('preserves plus signs in open-ended ranges', () => {
+  test('rejects obsolete open-ended range values', () => {
     const result = buildWeddingSearchDestination({
       guestRange: '300+',
       budget: '500000+'
     }, TODAY);
 
-    const url = new URL(
-      result.destination,
-      'https://gather.example'
-    );
-
-    expect(url.searchParams.get('guestRange')).toBe('300+');
-    expect(url.searchParams.get('budget')).toBe('500000+');
+    expect(result.isValid).toBe(false);
+    expect(result.destination).toBeNull();
+    expect(result.errors.guestRange).toBeDefined();
+    expect(result.errors.budget).toBeDefined();
   });
 
-  test.each([
-    'photography',
-    'decoration',
-    'catering',
-    'planning',
-    'entertainment'
-  ])('routes %s to the wedding marketplace', (category) => {
-    const result = buildWeddingSearchDestination({
-      category
-    }, TODAY);
+  test.each(SERVICE_CATEGORIES)(
+    'routes empty %s searches to all providers',
+    (category) => {
+      const result = buildWeddingSearchDestination({
+        category
+      }, TODAY);
 
-    expect(result.destination).toBe(
-      `/events/weddings?occasion=wedding&category=${category}#wedding-marketplace`
-    );
-  });
+      expect(result.isValid).toBe(true);
+
+      expect(result.destination).toBe(
+        `/services/${category}?occasion=wedding&view=providers`
+      );
+    }
+  );
+
+  test.each(SERVICE_CATEGORIES)(
+    'preserves selected filters for %s',
+    (category) => {
+      const options = getWeddingSearchOptions(category);
+
+      const result = buildWeddingSearchDestination({
+        category,
+        location: options.locations[0],
+        date: '2027-06-15',
+        serviceType: options.types[0].value,
+        budget: options.budgets[0].value
+      }, TODAY);
+
+      expect(result.isValid).toBe(true);
+
+      const url = new URL(
+        result.destination,
+        'https://gather.example'
+      );
+
+      expect(url.pathname).toBe(`/services/${category}`);
+
+      expect(url.searchParams.get('occasion'))
+        .toBe('wedding');
+
+      expect(url.searchParams.get('location'))
+        .toBe(options.locations[0]);
+
+      expect(url.searchParams.get('date'))
+        .toBe('2027-06-15');
+
+      expect(url.searchParams.get('collection'))
+        .toBe(options.types[0].value);
+
+      expect(url.searchParams.get('maxPrice'))
+        .toBe(options.budgets[0].value);
+
+      expect(url.searchParams.get('view'))
+        .toBe('providers');
+
+      expect(url.searchParams.has('guestCount'))
+        .toBe(false);
+
+      expect(url.searchParams.has('venueType'))
+        .toBe(false);
+    }
+  );
 
   test('does not build a destination for invalid searches', () => {
     const result = buildWeddingSearchDestination({
@@ -353,7 +525,9 @@ describe('Wedding search destinations', () => {
       location: '   ',
       date: '',
       guestRange: '',
-      budget: ''
+      budget: '',
+      venueType: '',
+      serviceType: ''
     }, TODAY);
 
     expect(result.destination).toBe(

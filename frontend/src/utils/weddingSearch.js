@@ -1,3 +1,5 @@
+import { getWeddingSearchOptions } from './weddingSearchOptions';
+
 export const WEDDING_CATEGORIES = Object.freeze([
   { value: 'venues', label: 'Venues' },
   { value: 'photography', label: 'Photography' },
@@ -9,27 +11,19 @@ export const WEDDING_CATEGORIES = Object.freeze([
 
 export const WEDDING_GUEST_OPTIONS = Object.freeze([
   { value: '', label: 'Any guest count' },
-  { value: '1-50', label: '1–50 guests' },
-  { value: '51-100', label: '51–100 guests' },
-  { value: '101-200', label: '101–200 guests' },
-  { value: '201-300', label: '201–300 guests' },
-  { value: '300+', label: '300+ guests' }
+  ...getWeddingSearchOptions('venues').guestCounts
 ]);
 
 export const WEDDING_BUDGET_OPTIONS = Object.freeze([
   { value: '', label: 'Any budget' },
-  { value: 'under-50000', label: 'Under EGP 50,000' },
-  { value: '50000-100000', label: 'EGP 50,000–100,000' },
-  { value: '100000-200000', label: 'EGP 100,000–200,000' },
-  { value: '200000-500000', label: 'EGP 200,000–500,000' },
-  { value: '500000+', label: 'EGP 500,000+' }
+  ...getWeddingSearchOptions('venues').budgets
 ]);
 
-export const WEDDING_VENUE_TYPES = Object.freeze([
-  'Gardens',
-  'Ballrooms',
-  'Outdoor'
-]);
+export const WEDDING_VENUE_TYPES = Object.freeze(
+  getWeddingSearchOptions('venues').types.map(
+    (type) => type.value
+  )
+);
 
 export const MAX_LOCATION_LENGTH = 100;
 
@@ -39,7 +33,8 @@ export const INITIAL_WEDDING_SEARCH = Object.freeze({
   date: '',
   guestRange: '',
   budget: '',
-  venueType: ''
+  venueType: '',
+  serviceType: ''
 });
 
 export function getLocalDateString(date = new Date()) {
@@ -67,7 +62,8 @@ export function normalizeWeddingSearch(values = {}) {
     date: normalizeText(values.date),
     guestRange: normalizeText(values.guestRange),
     budget: normalizeText(values.budget),
-    venueType: normalizeText(values.venueType)
+    venueType: normalizeText(values.venueType),
+    serviceType: normalizeText(values.serviceType)
   };
 }
 
@@ -88,68 +84,147 @@ export function isValidWeddingDate(value) {
   return parsedDate.toISOString().slice(0, 10) === value;
 }
 
+function validateCategory(search, errors) {
+  if (!isSupportedOption(WEDDING_CATEGORIES, search.category)) {
+    errors.category = 'Please select a valid category.';
+  }
+}
+
+function validateLocation(search, errors) {
+  if (search.location.length > MAX_LOCATION_LENGTH) {
+    errors.location =
+      `Location must not exceed ${MAX_LOCATION_LENGTH} characters.`;
+  }
+}
+
+function validateDate(search, today, errors) {
+  if (!search.date) {
+    return;
+  }
+
+  if (!isValidWeddingDate(search.date)) {
+    errors.date = 'Please enter a valid wedding date.';
+    return;
+  }
+
+  if (search.date < today) {
+    errors.date = 'Your wedding date cannot be in the past.';
+  }
+}
+
+function validateGuestCount(search, options, errors) {
+  if (!search.guestRange) {
+    return;
+  }
+
+  if (!options.supportsGuestCount) {
+    errors.guestRange =
+      'Guest capacity is not available for this category.';
+    return;
+  }
+
+  if (
+    !isSupportedOption(
+      options.guestCounts,
+      search.guestRange
+    )
+  ) {
+    errors.guestRange =
+      'Please select a valid guest count.';
+  }
+}
+
+function validateBudget(search, options, errors) {
+  if (
+    search.budget &&
+    !isSupportedOption(options.budgets, search.budget)
+  ) {
+    errors.budget = 'Please select a valid budget.';
+  }
+}
+
+function validateVenueType(search, options, errors) {
+  if (!search.venueType) {
+    return;
+  }
+
+  if (search.category !== 'venues') {
+    errors.venueType =
+      'Venue type is only supported for venue searches.';
+    return;
+  }
+
+  if (!isSupportedOption(options.types, search.venueType)) {
+    errors.venueType =
+      'Please select a valid venue type.';
+  }
+}
+
+function validateServiceType(search, options, errors) {
+  if (!search.serviceType) {
+    return;
+  }
+
+  if (search.category === 'venues') {
+    errors.serviceType =
+      'Service type is not supported for venue searches.';
+    return;
+  }
+
+  if (!isSupportedOption(options.types, search.serviceType)) {
+    errors.serviceType =
+      'Please select a valid service type.';
+  }
+}
+
 export function validateWeddingSearch(
   values = {},
   today = getLocalDateString()
 ) {
   const search = normalizeWeddingSearch(values);
   const errors = {};
+  const options = getWeddingSearchOptions(search.category);
 
-  if (!isSupportedOption(WEDDING_CATEGORIES, search.category)) {
-    errors.category = 'Please select a valid category.';
-  }
-
-  if (search.location.length > MAX_LOCATION_LENGTH) {
-    errors.location =
-      `Location must not exceed ${MAX_LOCATION_LENGTH} characters.`;
-  }
-
-  if (search.date) {
-    if (!isValidWeddingDate(search.date)) {
-      errors.date = 'Please enter a valid wedding date.';
-    } else if (search.date < today) {
-      errors.date = 'Your wedding date cannot be in the past.';
-    }
-  }
-
-  if (
-    !isSupportedOption(
-      WEDDING_GUEST_OPTIONS,
-      search.guestRange
-    )
-  ) {
-    errors.guestRange = 'Please select a valid guest count.';
-  }
-
-  if (
-    !isSupportedOption(
-      WEDDING_BUDGET_OPTIONS,
-      search.budget
-    )
-  ) {
-    errors.budget = 'Please select a valid budget.';
-  }
-
-  if (
-    search.venueType &&
-    !WEDDING_VENUE_TYPES.includes(search.venueType)
-  ) {
-    errors.venueType = 'Please select a valid venue type.';
-  }
-
-  if (
-    search.venueType &&
-    search.category !== 'venues'
-  ) {
-    errors.venueType =
-      'Venue type is only supported for venue searches.';
-  }
+  validateCategory(search, errors);
+  validateLocation(search, errors);
+  validateDate(search, today, errors);
+  validateGuestCount(search, options, errors);
+  validateBudget(search, options, errors);
+  validateVenueType(search, options, errors);
+  validateServiceType(search, options, errors);
 
   return {
     isValid: Object.keys(errors).length === 0,
     errors,
     values: search
   };
+}
+
+function buildSearchParameters(search) {
+  const params = new URLSearchParams();
+
+  params.set('occasion', 'wedding');
+
+  const filters = {
+    location: search.location,
+    date: search.date,
+    guestCount: search.guestRange,
+    maxPrice: search.budget,
+    venueType: search.venueType,
+    collection: search.serviceType
+  };
+
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value) {
+      params.set(key, value);
+    }
+  });
+
+  if (search.category !== 'venues') {
+    params.set('view', 'providers');
+  }
+
+  return params.toString();
 }
 
 export function buildWeddingSearchDestination(
@@ -166,40 +241,12 @@ export function buildWeddingSearchDestination(
   }
 
   const search = validation.values;
-  const params = new URLSearchParams();
-
-  params.set('occasion', 'wedding');
-
-  if (search.category !== 'venues') {
-    params.set('category', search.category);
-  }
-
-  if (search.location) {
-    params.set('location', search.location);
-  }
-
-  if (search.date) {
-    params.set('date', search.date);
-  }
-
-  if (search.guestRange) {
-    params.set('guestRange', search.guestRange);
-  }
-
-  if (search.budget) {
-    params.set('budget', search.budget);
-  }
-
-  if (search.venueType) {
-    params.set('venueType', search.venueType);
-  }
-
-  const query = params.toString();
+  const query = buildSearchParameters(search);
 
   const destination =
     search.category === 'venues'
       ? `/venues?${query}`
-      : `/events/weddings?${query}#wedding-marketplace`;
+      : `/services/${search.category}?${query}`;
 
   return {
     ...validation,

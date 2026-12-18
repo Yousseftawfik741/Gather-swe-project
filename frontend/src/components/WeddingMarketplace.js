@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import WeddingSearchIcon from './WeddingSearchIcon';
 import WeddingServiceSection from './WeddingServiceSection';
@@ -11,10 +12,15 @@ import {
   getWeddingCollectionById
 } from '../data/weddingServices';
 
+import {
+  buildServiceMarketplaceDestination
+} from '../utils/serviceMarketplace';
+
 import './WeddingMarketplace.css';
 
 function WeddingMarketplace() {
-  const [selection, setSelection] = useState(null);
+  const navigate = useNavigate();
+  const [planningSelected, setPlanningSelected] = useState(false);
 
   const introduction = weddingMarketplaceIntroduction;
   const closing = weddingMarketplaceClosing;
@@ -34,18 +40,22 @@ function WeddingMarketplace() {
       return;
     }
 
-    setSelection({
-      serviceId: service.id,
-      serviceName: service.name,
-      collectionId: collection?.id ?? null,
-      collectionName: collection?.title ?? null
+    const destination = buildServiceMarketplaceDestination({
+      categoryId: service.id,
+      collectionId: collection?.id ?? '',
+      occasion: 'wedding'
     });
+
+    if (!destination) {
+      return;
+    }
+
+    void navigate(destination);
+    window.scrollTo(0, 0);
   }
 
   function handleStartPlanning() {
-    setSelection({
-      planning: true
-    });
+    setPlanningSelected(true);
   }
 
   return (
@@ -150,20 +160,13 @@ function WeddingMarketplace() {
         role="status"
         aria-live="polite"
       >
-        {selection && (
+        {planningSelected && (
           <div className="wm-selection-panel">
             <div className="wm-selection-copy">
-              <strong>
-                {selection.planning
-                  ? 'Your wedding journey'
-                  : selection.collectionName ||
-                    selection.serviceName}
-              </strong>
+              <strong>Your wedding journey</strong>
 
               <p>
-                {selection.planning
-                  ? 'The event planning experience will be connected when the event builder integration is ready.'
-                  : 'Collection selected. Provider listings and booking will be connected when marketplace integration is ready.'}
+                The event planning experience will be connected when the event builder integration is ready.
               </p>
             </div>
 
@@ -171,7 +174,7 @@ function WeddingMarketplace() {
               type="button"
               className="wm-selection-dismiss"
               aria-label="Dismiss marketplace selection"
-              onClick={() => setSelection(null)}
+              onClick={() => setPlanningSelected(false)}
             >
               <span aria-hidden="true">×</span>
             </button>

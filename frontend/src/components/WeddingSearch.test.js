@@ -1,4 +1,3 @@
-import { MemoryRouter } from 'react-router-dom';
 import {
   render,
   screen,
@@ -6,12 +5,49 @@ import {
   within
 } from '@testing-library/react';
 
+import {
+  MemoryRouter,
+  useLocation
+} from 'react-router-dom';
+
 import WeddingSearch from './WeddingSearch';
+
+import {
+  getWeddingSearchOptions
+} from '../utils/weddingSearchOptions';
 
 import {
   getLocalDateString,
   MAX_LOCATION_LENGTH
 } from '../utils/weddingSearch';
+
+const CATEGORIES = [
+  ['Venues', 'venues'],
+  ['Photography', 'photography'],
+  ['Decoration', 'decoration'],
+  ['Catering', 'catering'],
+  ['Planners', 'planning'],
+  ['Entertainment', 'entertainment']
+];
+
+function LocationDisplay() {
+  const location = useLocation();
+
+  return (
+    <div data-testid="current-location">
+      {location.pathname}{location.search}
+    </div>
+  );
+}
+
+function renderSearch() {
+  return render(
+    <MemoryRouter initialEntries={['/events/weddings']}>
+      <WeddingSearch />
+      <LocationDisplay />
+    </MemoryRouter>
+  );
+}
 
 function getCategory(name) {
   return within(
@@ -21,28 +57,44 @@ function getCategory(name) {
   ).getByRole('button', { name });
 }
 
-function getFutureDate() {
-  const date = new Date();
-  date.setDate(date.getDate() + 30);
-  return getLocalDateString(date);
+function selectCategory(name) {
+  fireEvent.click(getCategory(name));
 }
 
-function getPastDate() {
-  const date = new Date();
-  date.setDate(date.getDate() - 1);
-  return getLocalDateString(date);
-}
-
-function renderWeddingSearch() {
-  return render(
-    <MemoryRouter initialEntries={['/events/weddings']}>
-      <WeddingSearch />
-    </MemoryRouter>
+function changeField(label, value) {
+  fireEvent.change(
+    screen.getByLabelText(label),
+    { target: { value } }
   );
 }
+
+function submitSearch(category = 'venues') {
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: `Explore ${category}`
+    })
+  );
+}
+
+function getCurrentUrl() {
+  return new URL(
+    screen.getByTestId('current-location').textContent,
+    'https://gather.example'
+  );
+}
+
+beforeEach(() => {
+  jest.spyOn(window, 'scrollTo')
+    .mockImplementation(() => {});
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
 describe('WeddingSearch rendering', () => {
-  test('renders the discovery heading', () => {
-    renderWeddingSearch();
+  test('renders the wedding discovery heading', () => {
+    renderSearch();
 
     expect(
       screen.getByRole('heading', {
@@ -51,60 +103,30 @@ describe('WeddingSearch rendering', () => {
     ).toBeInTheDocument();
   });
 
-  test('renders the selected discovery banner image', () => {
-    const { container } = renderWeddingSearch();
+  test('renders all six search categories', () => {
+    renderSearch();
 
-    const image = container.querySelector(
-      '.gather-wedding-search-banner img'
-    );
-
-    expect(image).toHaveAttribute(
-      'src',
-      expect.stringContaining(
-        '/images/wedding-discovery/romantic-couple.jpg'
-      )
-    );
-
-    expect(image).toHaveAttribute('alt', '');
-  });
-
-  test('renders all six service categories', () => {
-    renderWeddingSearch();
-
-    const categories = within(
-      screen.getByRole('group', {
-        name: /wedding service categories/i
-      })
-    ).getAllByRole('button');
-
-    expect(categories).toHaveLength(6);
-  });
-
-  test.each([
-    'Venues',
-    'Photography',
-    'Decoration',
-    'Catering',
-    'Planners',
-    'Entertainment'
-  ])('renders the %s category', (category) => {
-    renderWeddingSearch();
+    const group = screen.getByRole('group', {
+      name: /wedding service categories/i
+    });
 
     expect(
-      getCategory(category)
-    ).toBeInTheDocument();
+      within(group).getAllByRole('button')
+    ).toHaveLength(6);
   });
 
-  test('selects venues by default', () => {
-    renderWeddingSearch();
+  test.each(CATEGORIES)(
+    'renders the %s category',
+    (label) => {
+      renderSearch();
 
-    expect(
-      getCategory('Venues')
-    ).toHaveAttribute('aria-pressed', 'true');
-  });
+      expect(getCategory(label))
+        .toBeInTheDocument();
+    }
+  );
 
-  test('renders the default explore button', () => {
-    renderWeddingSearch();
+  test('uses venues as the default category', () => {
+    renderSearch();
 
     expect(
       screen.getByRole('button', {
@@ -113,31 +135,24 @@ describe('WeddingSearch rendering', () => {
     ).toBeInTheDocument();
   });
 
-  test('renders accessible location and date fields', () => {
-    renderWeddingSearch();
+  test('renders the location field', () => {
+    renderSearch();
 
     expect(
       screen.getByLabelText('Location')
     ).toBeInTheDocument();
+  });
+
+  test('renders the wedding date field', () => {
+    renderSearch();
 
     expect(
       screen.getByLabelText('Wedding date')
-    ).toBeInTheDocument();
+    ).toHaveAttribute('type', 'date');
   });
 
-  test('sets the maximum location length', () => {
-    renderWeddingSearch();
-
-    expect(
-      screen.getByLabelText('Location')
-    ).toHaveAttribute(
-      'maxlength',
-      String(MAX_LOCATION_LENGTH)
-    );
-  });
-
-  test('sets the minimum wedding date to today', () => {
-    renderWeddingSearch();
+  test('prevents selecting dates before today', () => {
+    renderSearch();
 
     expect(
       screen.getByLabelText('Wedding date')
@@ -146,478 +161,425 @@ describe('WeddingSearch rendering', () => {
       getLocalDateString()
     );
   });
+
+  test('renders the venue type filter', () => {
+    renderSearch();
+
+    expect(
+      screen.getByLabelText('Venue type')
+    ).toBeVisible();
+  });
+
+  test('renders the guest count filter for venues', () => {
+    renderSearch();
+
+    expect(
+      screen.getByLabelText('Guest count')
+    ).toBeVisible();
+  });
+
+  test('renders the budget filter', () => {
+    renderSearch();
+
+    expect(
+      screen.getByLabelText('Budget')
+    ).toBeVisible();
+  });
+
+  test('discloses unverified date availability', () => {
+    renderSearch();
+
+    expect(
+      screen.getByText(
+        /date availability is not yet verified/i
+      )
+    ).toBeInTheDocument();
+  });
+
+  test('limits the location input length', () => {
+    renderSearch();
+
+    expect(
+      screen.getByLabelText('Location')
+    ).toHaveAttribute(
+      'maxlength',
+      String(MAX_LOCATION_LENGTH)
+    );
+  });
 });
 
-describe('WeddingSearch category selection', () => {
-  test.each([
-    ['Photography', 'photography'],
-    ['Decoration', 'decoration'],
-    ['Catering', 'catering'],
-    ['Planners', 'planners'],
-    ['Entertainment', 'entertainment']
-  ])(
-    'selects %s and updates the explore button',
-    (category, buttonLabel) => {
-      renderWeddingSearch();
+describe('WeddingSearch dynamic options', () => {
+  test('provides location suggestions from venue data', () => {
+    renderSearch();
 
-      fireEvent.click(getCategory(category));
+    const input = screen.getByLabelText('Location');
 
-      expect(
-        getCategory(category)
-      ).toHaveAttribute('aria-pressed', 'true');
+    const datalist = document.getElementById(
+      input.getAttribute('list')
+    );
 
-      expect(
-        getCategory('Venues')
-      ).toHaveAttribute('aria-pressed', 'false');
+    const values = Array.from(
+      datalist.options,
+      (option) => option.value
+    );
 
-      expect(
-        screen.getByRole('button', {
-          name: `Explore ${buttonLabel}`
-        })
-      ).toBeInTheDocument();
+    expect(values).toEqual(
+      getWeddingSearchOptions('venues').locations
+    );
+  });
+
+  test('provides venue types from shared data', () => {
+    renderSearch();
+
+    const select = screen.getByLabelText('Venue type');
+
+    const values = Array.from(
+      select.options,
+      (option) => option.value
+    ).filter(Boolean);
+
+    expect(values).toEqual(
+      getWeddingSearchOptions('venues').types.map(
+        (option) => option.value
+      )
+    );
+  });
+
+  test('provides guest counts from shared data', () => {
+    renderSearch();
+
+    const select = screen.getByLabelText('Guest count');
+
+    const values = Array.from(
+      select.options,
+      (option) => option.value
+    ).filter(Boolean);
+
+    expect(values).toEqual(
+      getWeddingSearchOptions('venues').guestCounts.map(
+        (option) => option.value
+      )
+    );
+  });
+
+  test.each(CATEGORIES)(
+    'provides category-specific budgets for %s',
+    (label, category) => {
+      renderSearch();
+
+      selectCategory(label);
+
+      const select = screen.getByLabelText('Budget');
+
+      const values = Array.from(
+        select.options,
+        (option) => option.value
+      ).filter(Boolean);
+
+      expect(values).toEqual(
+        getWeddingSearchOptions(category).budgets.map(
+          (option) => option.value
+        )
+      );
     }
   );
 
-  test('allows returning to the venues category', () => {
-    renderWeddingSearch();
+  test.each(CATEGORIES)(
+    'provides category-specific locations for %s',
+    (label, category) => {
+      renderSearch();
 
-    fireEvent.click(getCategory('Photography'));
-    fireEvent.click(getCategory('Venues'));
+      selectCategory(label);
 
-    expect(
-      getCategory('Venues')
-    ).toHaveAttribute('aria-pressed', 'true');
+      const input = screen.getByLabelText('Location');
 
-    expect(
-      getCategory('Photography')
-    ).toHaveAttribute('aria-pressed', 'false');
-  });
+      const datalist = document.getElementById(
+        input.getAttribute('list')
+      );
 
-  test('keeps only one category selected', () => {
-    renderWeddingSearch();
+      const values = Array.from(
+        datalist.options,
+        (option) => option.value
+      );
 
-    fireEvent.click(getCategory('Catering'));
-    fireEvent.click(getCategory('Decoration'));
+      expect(values).toEqual(
+        getWeddingSearchOptions(category).locations
+      );
+    }
+  );
 
-    const categories = within(
-      screen.getByRole('group', {
-        name: /wedding service categories/i
-      })
-    ).getAllByRole('button');
+  test.each(CATEGORIES.slice(1))(
+    'hides unsupported guest counts for %s',
+    (label) => {
+      renderSearch();
 
-    const selected = categories.filter(
-      (button) =>
-        button.getAttribute('aria-pressed') === 'true'
-    );
+      selectCategory(label);
 
-    expect(selected).toHaveLength(1);
-    expect(selected[0]).toHaveTextContent('Decoration');
-  });
+      expect(
+        screen.queryByLabelText('Guest count')
+      ).not.toBeInTheDocument();
+    }
+  );
+
+  test.each(CATEGORIES.slice(1))(
+    'provides service types for %s',
+    (label, category) => {
+      renderSearch();
+
+      selectCategory(label);
+
+      const select = screen.getByLabelText(
+        /service type/i
+      );
+
+      const values = Array.from(
+        select.options,
+        (option) => option.value
+      ).filter(Boolean);
+
+      expect(values).toEqual(
+        getWeddingSearchOptions(category).types.map(
+          (option) => option.value
+        )
+      );
+    }
+  );
 });
 
-describe('WeddingSearch input fields', () => {
-  test('updates the location field', () => {
-    renderWeddingSearch();
+describe('WeddingSearch interactions', () => {
+  test('allows customers to type a custom location', () => {
+    renderSearch();
 
-    const location = screen.getByLabelText('Location');
-
-    fireEvent.change(location, {
-      target: { value: 'New Cairo' }
-    });
-
-    expect(location).toHaveValue('New Cairo');
-  });
-
-  test('updates the wedding date', () => {
-    renderWeddingSearch();
-
-    const date = screen.getByLabelText('Wedding date');
-    const futureDate = getFutureDate();
-
-    fireEvent.change(date, {
-      target: { value: futureDate }
-    });
-
-    expect(date).toHaveValue(futureDate);
-  });
-
-  test('hides advanced filters initially', () => {
-    renderWeddingSearch();
+    changeField('Location', 'Sheikh Zayed');
 
     expect(
-      screen.getByRole('button', {
-        name: /more filters/i
-      })
-    ).toHaveAttribute('aria-expanded', 'false');
+      screen.getByLabelText('Location')
+    ).toHaveValue('Sheikh Zayed');
+  });
+
+  test('allows customers to select a venue type', () => {
+    renderSearch();
+
+    const value =
+      getWeddingSearchOptions('venues').types[0].value;
+
+    changeField('Venue type', value);
+
+    expect(
+      screen.getByLabelText('Venue type')
+    ).toHaveValue(value);
+  });
+
+  test('allows customers to select a guest count', () => {
+    renderSearch();
+
+    const value =
+      getWeddingSearchOptions('venues').guestCounts[0].value;
+
+    changeField('Guest count', value);
 
     expect(
       screen.getByLabelText('Guest count')
-    ).not.toBeVisible();
+    ).toHaveValue(value);
+  });
+
+  test('allows customers to select a budget', () => {
+    renderSearch();
+
+    const value =
+      getWeddingSearchOptions('venues').budgets[0].value;
+
+    changeField('Budget', value);
 
     expect(
       screen.getByLabelText('Budget')
-    ).not.toBeVisible();
+    ).toHaveValue(value);
   });
 
-  test('opens advanced filters', () => {
-    renderWeddingSearch();
+  test('clears incompatible filters when changing category', () => {
+    renderSearch();
 
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /more filters/i
-      })
+    changeField(
+      'Venue type',
+      getWeddingSearchOptions('venues').types[0].value
     );
 
+    changeField(
+      'Guest count',
+      getWeddingSearchOptions('venues').guestCounts[0].value
+    );
+
+    changeField(
+      'Budget',
+      getWeddingSearchOptions('venues').budgets[0].value
+    );
+
+    selectCategory('Photography');
+
     expect(
-      screen.getByRole('button', {
-        name: /fewer filters/i
-      })
-    ).toHaveAttribute('aria-expanded', 'true');
+      screen.getByLabelText('Budget')
+    ).toHaveValue('');
+
+    expect(
+      screen.queryByLabelText('Guest count')
+    ).not.toBeInTheDocument();
+
+    expect(
+      screen.queryByLabelText('Venue type')
+    ).not.toBeInTheDocument();
+  });
+
+  test('preserves the selected date when changing category', () => {
+    renderSearch();
+
+    const future = new Date();
+
+    future.setDate(future.getDate() + 30);
+
+    const date = getLocalDateString(future);
+
+    changeField('Wedding date', date);
+
+    selectCategory('Catering');
+
+    expect(
+      screen.getByLabelText('Wedding date')
+    ).toHaveValue(date);
+  });
+
+  test('does not navigate when only changing category', () => {
+    renderSearch();
+
+    selectCategory('Photography');
+
+    expect(getCurrentUrl().pathname)
+      .toBe('/events/weddings');
+  });
+
+  test('restores venue filters when returning to venues', () => {
+    renderSearch();
+
+    selectCategory('Photography');
+    selectCategory('Venues');
 
     expect(
       screen.getByLabelText('Guest count')
     ).toBeVisible();
 
     expect(
-      screen.getByLabelText('Budget')
+      screen.getByLabelText('Venue type')
     ).toBeVisible();
   });
 
-  test('closes advanced filters', () => {
-    renderWeddingSearch();
+  test('preserves values when selecting the active category', () => {
+    renderSearch();
 
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /more filters/i
-      })
-    );
+    changeField('Location', 'Cairo');
 
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /fewer filters/i
-      })
-    );
+    selectCategory('Venues');
 
     expect(
-      screen.getByLabelText('Guest count')
-    ).not.toBeVisible();
-
-    expect(
-      screen.getByLabelText('Budget')
-    ).not.toBeVisible();
-  });
-
-  test('updates guest count and budget', () => {
-    renderWeddingSearch();
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /more filters/i
-      })
-    );
-
-    const guests = screen.getByLabelText('Guest count');
-    const budget = screen.getByLabelText('Budget');
-
-    fireEvent.change(guests, {
-      target: { value: '101-200' }
-    });
-
-    fireEvent.change(budget, {
-      target: { value: '50000-100000' }
-    });
-
-    expect(guests).toHaveValue('101-200');
-    expect(budget).toHaveValue('50000-100000');
-  });
-
-  test('preserves advanced values when filters close', () => {
-    renderWeddingSearch();
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /more filters/i
-      })
-    );
-
-    fireEvent.change(
-      screen.getByLabelText('Guest count'),
-      { target: { value: '201-300' } }
-    );
-
-    fireEvent.change(
-      screen.getByLabelText('Budget'),
-      { target: { value: '100000-200000' } }
-    );
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /fewer filters/i
-      })
-    );
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /more filters/i
-      })
-    );
-
-    expect(
-      screen.getByLabelText('Guest count')
-    ).toHaveValue('201-300');
-
-    expect(
-      screen.getByLabelText('Budget')
-    ).toHaveValue('100000-200000');
+      screen.getByLabelText('Location')
+    ).toHaveValue('Cairo');
   });
 });
 
-describe('WeddingSearch validation and submission', () => {
-  test('accepts an empty optional search', () => {
-    renderWeddingSearch();
+describe('WeddingSearch submission', () => {
+  test('submits an empty venue search', () => {
+    renderSearch();
 
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /explore venues/i
-      })
-    );
+    submitSearch();
 
-    const feedback = screen.getByRole('status');
+    expect(getCurrentUrl().pathname)
+      .toBe('/venues');
 
-    expect(feedback).toHaveTextContent(
-      'Search preferences saved for this view.'
-    );
-
-    expect(feedback).toHaveTextContent('All locations');
-    expect(feedback).toHaveTextContent('Any date');
-    expect(feedback).toHaveTextContent('Any guest count');
-    expect(feedback).toHaveTextContent('Any budget');
+    expect(getCurrentUrl().search)
+      .toBe('?occasion=wedding');
   });
 
-  test('submits complete valid search preferences', () => {
-    renderWeddingSearch();
+  test('normalizes whitespace in submitted locations', () => {
+    renderSearch();
 
-    const futureDate = getFutureDate();
+    changeField('Location', '  New Cairo  ');
 
-    fireEvent.change(
-      screen.getByLabelText('Location'),
-      { target: { value: 'New Cairo' } }
-    );
-
-    fireEvent.change(
-      screen.getByLabelText('Wedding date'),
-      { target: { value: futureDate } }
-    );
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /more filters/i
-      })
-    );
-
-    fireEvent.change(
-      screen.getByLabelText('Guest count'),
-      { target: { value: '101-200' } }
-    );
-
-    fireEvent.change(
-      screen.getByLabelText('Budget'),
-      { target: { value: '50000-100000' } }
-    );
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /explore venues/i
-      })
-    );
-
-    const feedback = screen.getByRole('status');
-
-    expect(feedback).toHaveTextContent('Venues');
-    expect(feedback).toHaveTextContent('New Cairo');
-    expect(feedback).toHaveTextContent(futureDate);
-    expect(feedback).toHaveTextContent('101â€“200 guests');
-
-    expect(feedback).toHaveTextContent(
-      'EGP 50,000â€“100,000'
-    );
-  });
-
-  test('rejects past wedding dates', () => {
-    renderWeddingSearch();
-
-    const date = screen.getByLabelText('Wedding date');
-
-    fireEvent.change(date, {
-      target: { value: getPastDate() }
-    });
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /explore venues/i
-      })
-    );
-
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Your wedding date cannot be in the past.'
-    );
-
-    expect(date).toHaveAttribute('aria-invalid', 'true');
-
-    expect(date).toHaveAttribute(
-      'aria-describedby',
-      'wedding-date-error'
-    );
+    submitSearch();
 
     expect(
-      screen.queryByRole('status')
-    ).not.toBeInTheDocument();
+      getCurrentUrl().searchParams.get('location')
+    ).toBe('New Cairo');
   });
 
-  test('accepts the current wedding date', () => {
-    renderWeddingSearch();
+  test('submits a non-venue service category', () => {
+    renderSearch();
 
-    fireEvent.change(
-      screen.getByLabelText('Wedding date'),
-      { target: { value: getLocalDateString() } }
-    );
+    selectCategory('Photography');
 
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /explore venues/i
-      })
-    );
+    submitSearch('photography');
+
+    expect(getCurrentUrl().pathname)
+      .toBe('/services/photography');
 
     expect(
-      screen.getByRole('status')
-    ).toBeInTheDocument();
-
-    expect(
-      screen.queryByRole('alert')
-    ).not.toBeInTheDocument();
+      getCurrentUrl().searchParams.get('view')
+    ).toBe('providers');
   });
 
-  test('clears validation errors when the date changes', () => {
-    renderWeddingSearch();
+  test('rejects a past wedding date', () => {
+    renderSearch();
 
-    const date = screen.getByLabelText('Wedding date');
+    const past = new Date();
 
-    fireEvent.change(date, {
-      target: { value: getPastDate() }
-    });
+    past.setDate(past.getDate() - 1);
 
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /explore venues/i
-      })
+    changeField(
+      'Wedding date',
+      getLocalDateString(past)
     );
+
+    submitSearch();
+
+    expect(
+      screen.getByRole('alert')
+    ).toHaveTextContent(/past/i);
+
+    expect(getCurrentUrl().pathname)
+      .toBe('/events/weddings');
+  });
+
+  test('clears the date error after correction', () => {
+    renderSearch();
+
+    const past = new Date();
+
+    past.setDate(past.getDate() - 1);
+
+    changeField(
+      'Wedding date',
+      getLocalDateString(past)
+    );
+
+    submitSearch();
 
     expect(
       screen.getByRole('alert')
     ).toBeInTheDocument();
 
-    fireEvent.change(date, {
-      target: { value: getFutureDate() }
-    });
+    changeField(
+      'Wedding date',
+      getLocalDateString()
+    );
 
     expect(
       screen.queryByRole('alert')
     ).not.toBeInTheDocument();
-
-    expect(date).toHaveAttribute('aria-invalid', 'false');
   });
 
-  test('clears previous feedback when location changes', () => {
-    renderWeddingSearch();
+  test('scrolls to the top after valid submission', () => {
+    renderSearch();
 
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /explore venues/i
-      })
-    );
+    submitSearch();
 
-    expect(
-      screen.getByRole('status')
-    ).toBeInTheDocument();
-
-    fireEvent.change(
-      screen.getByLabelText('Location'),
-      { target: { value: 'Sheikh Zayed' } }
-    );
-
-    expect(
-      screen.queryByRole('status')
-    ).not.toBeInTheDocument();
-  });
-
-  test('clears previous feedback when category changes', () => {
-    renderWeddingSearch();
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /explore venues/i
-      })
-    );
-
-    expect(
-      screen.getByRole('status')
-    ).toBeInTheDocument();
-
-    fireEvent.click(getCategory('Photography'));
-
-    expect(
-      screen.queryByRole('status')
-    ).not.toBeInTheDocument();
-  });
-
-  test('submits a non-venue service category', () => {
-    renderWeddingSearch();
-
-    fireEvent.click(getCategory('Photography'));
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /explore photography/i
-      })
-    );
-
-    expect(
-      screen.getByRole('status')
-    ).toHaveTextContent('Photography');
-  });
-
-  test('normalizes whitespace in submitted locations', () => {
-    renderWeddingSearch();
-
-    fireEvent.change(
-      screen.getByLabelText('Location'),
-      { target: { value: '  New Cairo  ' } }
-    );
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /explore venues/i
-      })
-    );
-
-    expect(
-      screen.getByRole('status')
-    ).toHaveTextContent('New Cairo');
-  });
-
-  test('discloses that live filtering is not connected', () => {
-    renderWeddingSearch();
-
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /explore venues/i
-      })
-    );
-
-    expect(
-      screen.getByRole('status')
-    ).toHaveTextContent(
-      'Live marketplace filtering and availability are not connected yet.'
-    );
+    expect(window.scrollTo)
+      .toHaveBeenCalledWith(0, 0);
   });
 });

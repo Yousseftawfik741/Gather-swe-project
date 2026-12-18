@@ -6,9 +6,15 @@ import './WeddingVenues.css';
 const featuredVenues = venues.slice(0, 3);
 
 function formatLocation(venue) {
-  return [venue.address, venue.city]
-    .filter(Boolean)
-    .join(', ');
+  if (!venue.address) {
+    return venue.city || '';
+  }
+
+  if (!venue.city || venue.address.includes(venue.city)) {
+    return venue.address;
+  }
+
+  return `${venue.address}, ${venue.city}`;
 }
 
 function formatPrice(venue) {
@@ -86,6 +92,7 @@ function WeddingVenues() {
 
             <div className="featured-venue-details">
               <span>⌖ {formatLocation(currentVenue)}</span>
+
               <span>
                 ♧ Up to {currentVenue.capacity.toLocaleString('en-US')} guests
               </span>
@@ -152,9 +159,9 @@ function WeddingVenues() {
       </div>
 
       {venues.length === 0 && (
-        <p role="status">
+        <output style={{ display: 'block' }}>
           No venues are currently available to explore.
-        </p>
+        </output>
       )}
 
       <div className="venues-horizontal-list">

@@ -1,17 +1,83 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import WeddingSearchIcon from './WeddingSearchIcon';
+import WeddingLocationInput from './WeddingLocationInput';
+
 import {
   WEDDING_CATEGORIES,
-  WEDDING_GUEST_OPTIONS,
-  WEDDING_BUDGET_OPTIONS,
   INITIAL_WEDDING_SEARCH,
   MAX_LOCATION_LENGTH,
   getLocalDateString,
   buildWeddingSearchDestination
 } from '../utils/weddingSearch';
-import { scrollToWeddingService } from '../utils/weddingNavigation';
+
+import {
+  getWeddingSearchOptions
+} from '../utils/weddingSearchOptions';
+
 import './WeddingSearch.css';
+
+function SearchFieldError({ id, error }) {
+  if (!error) {
+    return null;
+  }
+
+  return (
+    <p
+      id={id}
+      className="gather-wedding-error"
+      role="alert"
+    >
+      {error}
+    </p>
+  );
+}
+
+function WeddingSelectField({
+  id,
+  label,
+  icon,
+  value,
+  options,
+  placeholder,
+  error,
+  onChange
+}) {
+  const errorId = `${id}-error`;
+
+  return (
+    <div className="gather-wedding-field">
+      <label htmlFor={id}>
+        <WeddingSearchIcon name={icon} size={18} />
+        {label}
+      </label>
+
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
+      >
+        <option value="">{placeholder}</option>
+
+        {options.map((option) => (
+          <option
+            key={option.value}
+            value={option.value}
+          >
+            {option.label}
+          </option>
+        ))}
+      </select>
+
+      <SearchFieldError
+        id={errorId}
+        error={error}
+      />
+    </div>
+  );
+}
 
 function WeddingSearch() {
   const navigate = useNavigate();
@@ -20,13 +86,22 @@ function WeddingSearch() {
     ...INITIAL_WEDDING_SEARCH
   });
 
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const [errors, setErrors] = useState({});
-  const [submitted, setSubmitted] = useState(null);
 
   const selectedCategory = WEDDING_CATEGORIES.find(
     (category) => category.value === search.category
   );
+
+  const options = getWeddingSearchOptions(
+    search.category
+  );
+
+  const isVenueSearch = search.category === 'venues';
+
+  const typeField = isVenueSearch
+    ? 'venueType'
+    : 'serviceType';
 
   function updateField(field, value) {
     setSearch((current) => ({
@@ -34,47 +109,42 @@ function WeddingSearch() {
       [field]: value
     }));
 
-    setErrors({});
-    setSubmitted(null);
+    setErrors((current) => ({
+      ...current,
+      [field]: undefined
+    }));
   }
 
   function selectCategory(category) {
+    if (category === search.category) {
+      return;
+    }
+
     setSearch((current) => ({
-      ...current,
+      ...INITIAL_WEDDING_SEARCH,
       category,
-      venueType: ''
+      date: current.date
     }));
 
     setErrors({});
-    setSubmitted(null);
   }
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    const result = buildWeddingSearchDestination(search);
+    const result = buildWeddingSearchDestination(
+      search
+    );
 
     setErrors(result.errors);
 
     if (!result.isValid) {
-      setSubmitted(null);
-
-      if (result.errors.guestRange || result.errors.budget) {
-        setExpanded(true);
-      }
-
+      setExpanded(true);
       return;
     }
 
-    if (result.values.category === 'venues') {
-      setSubmitted(null);
-      void navigate(result.destination);
-      window.scrollTo(0, 0);
-      return;
-    }
-
-    setSubmitted(result);
-    scrollToWeddingService(result.values.category);
+    void navigate(result.destination);
+    window.scrollTo(0, 0);
   }
 
   return (
@@ -96,7 +166,7 @@ function WeddingSearch() {
           </span>
 
           <h2 id="wedding-search-heading">
-            Discover your
+            Discover your{' '}
             <span>dream wedding.</span>
           </h2>
 
@@ -107,10 +177,14 @@ function WeddingSearch() {
         </div>
       </div>
 
-      <div
+      <fieldset
         className="gather-wedding-categories"
-        role="group"
         aria-label="Wedding service categories"
+        style={{
+          border: 0,
+          padding: 0,
+          minWidth: 0
+        }}
       >
         {WEDDING_CATEGORIES.map((category) => (
           <button
@@ -121,8 +195,12 @@ function WeddingSearch() {
                 ? 'is-selected'
                 : ''
             }`}
-            aria-pressed={search.category === category.value}
-            onClick={() => selectCategory(category.value)}
+            aria-pressed={
+              search.category === category.value
+            }
+            onClick={() =>
+              selectCategory(category.value)
+            }
           >
             <WeddingSearchIcon
               name={category.value}
@@ -132,7 +210,7 @@ function WeddingSearch() {
             <span>{category.label}</span>
           </button>
         ))}
-      </div>
+      </fieldset>
 
       <form
         className="gather-wedding-search-panel"
@@ -142,41 +220,37 @@ function WeddingSearch() {
         <div className="gather-wedding-primary-fields">
           <div className="gather-wedding-field">
             <label htmlFor="wedding-search-location">
-              <WeddingSearchIcon name="location" size={18} />
+              <WeddingSearchIcon
+                name="location"
+                size={18}
+              />
+
               Location
             </label>
 
-            <input
-              id="wedding-search-location"
-              type="text"
+            <WeddingLocationInput
               value={search.location}
+              locations={options.locations}
               maxLength={MAX_LOCATION_LENGTH}
-              placeholder="Where is your wedding?"
-              onChange={(event) =>
-                updateField('location', event.target.value)
-              }
-              aria-invalid={Boolean(errors.location)}
-              aria-describedby={
-                errors.location
-                  ? 'wedding-location-error'
-                  : undefined
+              error={errors.location}
+              onChange={(value) =>
+                updateField('location', value)
               }
             />
 
-            {errors.location && (
-              <p
-                id="wedding-location-error"
-                className="gather-wedding-error"
-                role="alert"
-              >
-                {errors.location}
-              </p>
-            )}
+            <SearchFieldError
+              id="wedding-location-error"
+              error={errors.location}
+            />
           </div>
 
           <div className="gather-wedding-field">
             <label htmlFor="wedding-search-date">
-              <WeddingSearchIcon name="calendar" size={18} />
+              <WeddingSearchIcon
+                name="calendar"
+                size={18}
+              />
+
               Wedding date
             </label>
 
@@ -186,25 +260,27 @@ function WeddingSearch() {
               min={getLocalDateString()}
               value={search.date}
               onChange={(event) =>
-                updateField('date', event.target.value)
+                updateField(
+                  'date',
+                  event.target.value
+                )
               }
               aria-invalid={Boolean(errors.date)}
               aria-describedby={
                 errors.date
                   ? 'wedding-date-error'
-                  : undefined
+                  : 'wedding-date-information'
               }
             />
 
-            {errors.date && (
-              <p
-                id="wedding-date-error"
-                className="gather-wedding-error"
-                role="alert"
-              >
-                {errors.date}
-              </p>
-            )}
+            <SearchFieldError
+              id="wedding-date-error"
+              error={errors.date}
+            />
+
+            <small id="wedding-date-information">
+              Date availability is not yet verified.
+            </small>
           </div>
         </div>
 
@@ -213,85 +289,54 @@ function WeddingSearch() {
           className="gather-wedding-advanced-fields"
           hidden={!expanded}
         >
-          <div className="gather-wedding-field">
-            <label htmlFor="wedding-search-guests">
-              <WeddingSearchIcon name="guests" size={18} />
-              Guest count
-            </label>
+          <WeddingSelectField
+            id="wedding-search-type"
+            label={
+              isVenueSearch
+                ? 'Venue type'
+                : 'Service type'
+            }
+            icon={search.category}
+            value={search[typeField]}
+            options={options.types}
+            placeholder={
+              isVenueSearch
+                ? 'Any venue type'
+                : 'Any service type'
+            }
+            error={errors[typeField]}
+            onChange={(value) =>
+              updateField(typeField, value)
+            }
+          />
 
-            <select
+          {options.supportsGuestCount && (
+            <WeddingSelectField
               id="wedding-search-guests"
+              label="Guest count"
+              icon="guests"
               value={search.guestRange}
-              onChange={(event) =>
-                updateField('guestRange', event.target.value)
+              options={options.guestCounts}
+              placeholder="Any guest count"
+              error={errors.guestRange}
+              onChange={(value) =>
+                updateField('guestRange', value)
               }
-              aria-invalid={Boolean(errors.guestRange)}
-              aria-describedby={
-                errors.guestRange
-                  ? 'wedding-guests-error'
-                  : undefined
-              }
-            >
-              {WEDDING_GUEST_OPTIONS.map((option) => (
-                <option
-                  key={option.value}
-                  value={option.value}
-                >
-                  {option.label}
-                </option>
-              ))}
-            </select>
+            />
+          )}
 
-            {errors.guestRange && (
-              <p
-                id="wedding-guests-error"
-                className="gather-wedding-error"
-                role="alert"
-              >
-                {errors.guestRange}
-              </p>
-            )}
-          </div>
-
-          <div className="gather-wedding-field">
-            <label htmlFor="wedding-search-budget">
-              <WeddingSearchIcon name="budget" size={18} />
-              Budget
-            </label>
-
-            <select
-              id="wedding-search-budget"
-              value={search.budget}
-              onChange={(event) =>
-                updateField('budget', event.target.value)
-              }
-              aria-invalid={Boolean(errors.budget)}
-              aria-describedby={
-                errors.budget
-                  ? 'wedding-budget-error'
-                  : undefined
-              }
-            >
-              {WEDDING_BUDGET_OPTIONS.map((option) => (
-                <option
-                  key={option.value}
-                  value={option.value}
-                >
-                  {option.label}
-                </option>
-              ))}
-            </select>
-
-            {errors.budget && (
-              <p
-                id="wedding-budget-error"
-                className="gather-wedding-error"
-                role="alert"
-              >
-                {errors.budget}
-              </p>
-            )}
-          </div>
+          <WeddingSelectField
+            id="wedding-search-budget"
+            label="Budget"
+            icon="budget"
+            value={search.budget}
+            options={options.budgets}
+            placeholder="Any budget"
+            error={errors.budget}
+            onChange={(value) =>
+              updateField('budget', value)
+            }
+          />
         </div>
 
         <div className="gather-wedding-search-actions">
@@ -300,12 +345,19 @@ function WeddingSearch() {
             className="gather-wedding-filter-toggle"
             aria-expanded={expanded}
             aria-controls="wedding-advanced-filters"
-            onClick={() => setExpanded((current) => !current)}
+            onClick={() =>
+              setExpanded((current) => !current)
+            }
           >
-            <WeddingSearchIcon name="filters" size={20} />
+            <WeddingSearchIcon
+              name="filters"
+              size={20}
+            />
 
             <span>
-              {expanded ? 'Fewer filters' : 'More filters'}
+              {expanded
+                ? 'Fewer filters'
+                : 'More filters'}
             </span>
 
             <span
@@ -313,7 +365,10 @@ function WeddingSearch() {
                 expanded ? 'is-expanded' : ''
               }`}
             >
-              <WeddingSearchIcon name="chevron" size={16} />
+              <WeddingSearchIcon
+                name="chevron"
+                size={16}
+              />
             </span>
           </button>
 
@@ -321,60 +376,30 @@ function WeddingSearch() {
             type="submit"
             className="gather-wedding-explore"
           >
-            <WeddingSearchIcon name="search" size={20} />
+            <WeddingSearchIcon
+              name="search"
+              size={20}
+            />
 
             <span>
-              Explore {selectedCategory.label.toLowerCase()}
+              Explore{' '}
+              {selectedCategory.label.toLowerCase()}
             </span>
 
-            <WeddingSearchIcon name="arrow" size={19} />
+            <WeddingSearchIcon
+              name="arrow"
+              size={19}
+            />
           </button>
         </div>
 
         {errors.category && (
-          <p className="gather-wedding-error" role="alert">
+          <p
+            className="gather-wedding-error"
+            role="alert"
+          >
             {errors.category}
           </p>
-        )}
-
-        {submitted && (
-          <output
-            className="gather-wedding-search-feedback"
-            style={{ display: 'block' }}
-          >
-            <strong>
-              Explore {selectedCategory.label.toLowerCase()} collections.
-            </strong>
-
-            <p>
-              {selectedCategory.label}
-              {' · '}
-              {submitted.values.location || 'All locations'}
-              {' · '}
-              {submitted.values.date || 'Any date'}
-            </p>
-
-            <p>
-              {
-                WEDDING_GUEST_OPTIONS.find(
-                  (option) =>
-                    option.value === submitted.values.guestRange
-                )?.label
-              }
-              {' · '}
-              {
-                WEDDING_BUDGET_OPTIONS.find(
-                  (option) =>
-                    option.value === submitted.values.budget
-                )?.label
-              }
-            </p>
-
-            <small>
-              Service filtering and date availability
-              are not connected yet.
-            </small>
-          </output>
         )}
       </form>
     </section>

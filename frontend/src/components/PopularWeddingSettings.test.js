@@ -5,32 +5,68 @@ import {
   within
 } from '@testing-library/react';
 
+import {
+  MemoryRouter,
+  useLocation
+} from 'react-router-dom';
+
 import PopularWeddingSettings from './PopularWeddingSettings';
 
-const collections = [
+import { venues } from '../data/venues';
+
+const SETTINGS = [
   {
     title: 'Garden weddings',
-    image: '61146aaa40fdfdece482bfc69251fc84.jpg'
+    venueType: 'Gardens'
   },
   {
-    title: 'Grand ballrooms',
-    image: 'd3942f8b92370b767e5723b7ea35705f.jpg'
+    title: 'Luxury hotel weddings',
+    venueType: 'Hotels'
   },
   {
-    title: 'Outdoor terraces',
-    image: 'f5d8c313e864903914ed3867654e1f2e (2).jpg'
+    title: 'Beachfront weddings',
+    venueType: 'Beach Resorts'
   }
 ];
 
-function getCollectionButton(title) {
-  return screen.getByRole('button', {
-    name: `Explore ${title.toLowerCase()}`
-  });
+function LocationDisplay() {
+  const location = useLocation();
+
+  return (
+    <div data-testid="current-location">
+      {location.pathname}{location.search}
+    </div>
+  );
+}
+
+function renderSettings() {
+  return render(
+    <MemoryRouter initialEntries={['/events/weddings']}>
+      <PopularWeddingSettings />
+      <LocationDisplay />
+    </MemoryRouter>
+  );
+}
+
+function getCurrentUrl() {
+  return new URL(
+    screen.getByTestId('current-location').textContent,
+    'https://gather.example'
+  );
 }
 
 describe('PopularWeddingSettings rendering', () => {
+  beforeEach(() => {
+    jest.spyOn(window, 'scrollTo')
+      .mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   test('renders the section heading', () => {
-    render(<PopularWeddingSettings />);
+    renderSettings();
 
     expect(
       screen.getByRole('heading', {
@@ -39,61 +75,71 @@ describe('PopularWeddingSettings rendering', () => {
     ).toBeInTheDocument();
   });
 
-  test('renders exactly three collection cards', () => {
-    render(<PopularWeddingSettings />);
+  test('renders the section introduction', () => {
+    renderSettings();
+
+    expect(
+      screen.getByText('FIND YOUR PERFECT SETTING')
+    ).toBeInTheDocument();
+  });
+
+  test('renders three wedding setting cards', () => {
+    renderSettings();
 
     expect(
       screen.getAllByRole('article')
     ).toHaveLength(3);
   });
 
-  test.each(collections)(
+  test.each(SETTINGS)(
     'renders the $title collection',
     ({ title }) => {
-      render(<PopularWeddingSettings />);
+      renderSettings();
 
       expect(
         screen.getByRole('heading', {
           name: title
         })
       ).toBeInTheDocument();
-
-      expect(
-        getCollectionButton(title)
-      ).toBeInTheDocument();
     }
   );
 
-  test.each(collections)(
-    'uses the correct image for $title',
-    ({ title, image }) => {
-      render(<PopularWeddingSettings />);
+  test.each(SETTINGS)(
+    'uses the shared venue image for $title',
+    ({ title, venueType }) => {
+      renderSettings();
 
-      const photograph = screen.getByRole('img', {
+      const venue = venues.find(
+        (item) => item.type === venueType
+      );
+
+      expect(venue).toBeDefined();
+
+      expect(
+        screen.getByRole('img', {
+          name: title
+        })
+      ).toHaveAttribute('src', venue.images[0]);
+    }
+  );
+
+  test.each(SETTINGS)(
+    'uses accessible image attributes for $title',
+    ({ title }) => {
+      renderSettings();
+
+      const image = screen.getByRole('img', {
         name: title
       });
 
-      expect(photograph).toHaveAttribute(
-        'src',
-        expect.stringContaining(
-          `/images/wedding-venues/${image}`
-        )
-      );
-
-      expect(photograph).toHaveAttribute(
-        'loading',
-        'lazy'
-      );
-
-      expect(photograph).toHaveAttribute(
-        'decoding',
-        'async'
-      );
+      expect(image).toHaveAttribute('alt', title);
+      expect(image).toHaveAttribute('loading', 'lazy');
+      expect(image).toHaveAttribute('decoding', 'async');
     }
   );
 
   test('renders one collection button per card', () => {
-    render(<PopularWeddingSettings />);
+    renderSettings();
 
     const cards = screen.getAllByRole('article');
 
@@ -104,120 +150,146 @@ describe('PopularWeddingSettings rendering', () => {
     });
   });
 
-  test('does not select any collection initially', () => {
-    render(<PopularWeddingSettings />);
+  test('does not navigate automatically', () => {
+    renderSettings();
 
-    collections.forEach(({ title }) => {
-      expect(
-        getCollectionButton(title)
-      ).toHaveAttribute('aria-pressed', 'false');
-    });
+    expect(getCurrentUrl().pathname)
+      .toBe('/events/weddings');
+
+    expect(getCurrentUrl().search).toBe('');
+  });
+
+  test('does not render unsupported wedding settings', () => {
+    renderSettings();
 
     expect(
-      screen.queryByRole('status')
+      screen.queryByRole('heading', {
+        name: 'Grand ballrooms'
+      })
+    ).not.toBeInTheDocument();
+
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Outdoor terraces'
+      })
     ).not.toBeInTheDocument();
   });
 });
 
-describe('PopularWeddingSettings interactions', () => {
-  test.each(collections)(
-    'selects the $title collection',
-    ({ title }) => {
-      render(<PopularWeddingSettings />);
+describe('PopularWeddingSettings navigation', () => {
+  beforeEach(() => {
+    jest.spyOn(window, 'scrollTo')
+      .mockImplementation(() => {});
+  });
 
-      fireEvent.click(getCollectionButton(title));
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
-      expect(
-        getCollectionButton(title)
-      ).toHaveAttribute('aria-pressed', 'true');
+  test.each(SETTINGS)(
+    'navigates to the correct venue type for $title',
+    ({ title, venueType }) => {
+      renderSettings();
 
-      expect(
-        screen.getByRole('status')
-      ).toHaveTextContent(`${title} selected.`);
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: `Explore ${title.toLowerCase()}`
+        })
+      );
+
+      const url = getCurrentUrl();
+
+      expect(url.pathname).toBe('/venues');
+
+      expect(url.searchParams.get('occasion'))
+        .toBe('wedding');
+
+      expect(url.searchParams.get('venueType'))
+        .toBe(venueType);
     }
   );
 
-  test('updates feedback when switching collections', () => {
-    render(<PopularWeddingSettings />);
+  test.each(SETTINGS)(
+    'scrolls to the top when exploring $title',
+    ({ title }) => {
+      renderSettings();
+
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: `Explore ${title.toLowerCase()}`
+        })
+      );
+
+      expect(window.scrollTo)
+        .toHaveBeenCalledWith(0, 0);
+    }
+  );
+
+  test('updates the destination when switching collections', () => {
+    renderSettings();
 
     fireEvent.click(
-      getCollectionButton('Garden weddings')
+      screen.getByRole('button', {
+        name: 'Explore garden weddings'
+      })
     );
 
     expect(
-      screen.getByRole('status')
-    ).toHaveTextContent('Garden weddings selected.');
+      getCurrentUrl().searchParams.get('venueType')
+    ).toBe('Gardens');
 
     fireEvent.click(
-      getCollectionButton('Grand ballrooms')
+      screen.getByRole('button', {
+        name: 'Explore luxury hotel weddings'
+      })
     );
 
     expect(
-      screen.getByRole('status')
-    ).toHaveTextContent('Grand ballrooms selected.');
+      getCurrentUrl().searchParams.get('venueType')
+    ).toBe('Hotels');
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Explore beachfront weddings'
+      })
+    );
 
     expect(
-      screen.getByRole('status')
-    ).not.toHaveTextContent('Garden weddings selected.');
+      getCurrentUrl().searchParams.get('venueType')
+    ).toBe('Beach Resorts');
   });
 
-  test('keeps only one collection selected', () => {
-    render(<PopularWeddingSettings />);
+  test('handles repeated collection navigation consistently', () => {
+    renderSettings();
 
-    fireEvent.click(
-      getCollectionButton('Garden weddings')
-    );
-
-    fireEvent.click(
-      getCollectionButton('Outdoor terraces')
-    );
-
-    expect(
-      getCollectionButton('Garden weddings')
-    ).toHaveAttribute('aria-pressed', 'false');
-
-    expect(
-      getCollectionButton('Grand ballrooms')
-    ).toHaveAttribute('aria-pressed', 'false');
-
-    expect(
-      getCollectionButton('Outdoor terraces')
-    ).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  test('handles repeated selection consistently', () => {
-    render(<PopularWeddingSettings />);
-
-    const button = getCollectionButton('Garden weddings');
+    const button = screen.getByRole('button', {
+      name: 'Explore garden weddings'
+    });
 
     fireEvent.click(button);
+
+    const firstDestination = getCurrentUrl().href;
+
     fireEvent.click(button);
 
-    expect(button).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
-
-    expect(
-      screen.getAllByRole('status')
-    ).toHaveLength(1);
-
-    expect(
-      screen.getByRole('status')
-    ).toHaveTextContent('Garden weddings selected.');
+    expect(getCurrentUrl().href)
+      .toBe(firstDestination);
   });
 
-  test('discloses pending marketplace integration', () => {
-    render(<PopularWeddingSettings />);
+  test('does not include unselected search filters', () => {
+    renderSettings();
 
     fireEvent.click(
-      getCollectionButton('Garden weddings')
+      screen.getByRole('button', {
+        name: 'Explore garden weddings'
+      })
     );
 
-    expect(
-      screen.getByRole('status')
-    ).toHaveTextContent(
-      'This collection will be connected to the shared venue marketplace when integration is ready.'
-    );
+    const params = getCurrentUrl().searchParams;
+
+    expect(params.has('location')).toBe(false);
+    expect(params.has('date')).toBe(false);
+    expect(params.has('guestCount')).toBe(false);
+    expect(params.has('maxPrice')).toBe(false);
   });
 });
