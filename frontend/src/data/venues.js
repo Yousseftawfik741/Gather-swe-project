@@ -12,6 +12,7 @@ export const venues = [
     images: [
       "https://i.pinimg.com/originals/28/36/9e/28369eb2af6792f821ae474ae54b6616.jpg"
     ],
+    occasions: ["wedding"],
     provider: null
   },
   {
@@ -27,6 +28,7 @@ export const venues = [
     images: [
       "https://static.showit.co/1200/O8kLD-LzZjkjrgJ6HU7aGw/153017/c_diane_sotero_photography_wedding_palacio_de_queluz_lisboa_portugal_091.jpg"
     ],
+    occasions: ["wedding"],
     provider: null
   },
   {
@@ -42,6 +44,118 @@ export const venues = [
     images: [
       "https://assets.zyrosite.com/cdn-cgi/image/format%3Dauto%2Cw%3D1920%2Cfit%3Dcrop/YBgel185N5TK9PjD/wedding-images-46-VRImxmNyjfmbHXoS.webp"
     ],
+    occasions: ["wedding"],
+    provider: null
+  },
+  {
+    id: "venue-004",
+    name: "The Royal Garden",
+    description: "An enchanting setting for an unforgettable celebration.",
+    type: "Gardens",
+    location: "New Cairo, Egypt",
+    capacity: 500,
+    price: 85000,
+    currency: "EGP",
+    rating: null,
+    images: ["/images/wedding-venues/f6b603fbf90667c86f520a1ca05a3315.jpg"],
+    occasions: ["wedding"],
+    featured: true,
+    provider: null
+  },
+  {
+    id: "venue-005",
+    name: "The Grand Ballroom",
+    description: "A luxurious ballroom designed for extraordinary weddings.",
+    type: "Wedding Halls",
+    sourceType: "Ballrooms",
+    location: "Cairo, Egypt",
+    capacity: 350,
+    price: 70000,
+    currency: "EGP",
+    rating: null,
+    images: ["/images/wedding-venues/d3942f8b92370b767e5723b7ea35705f.jpg"],
+    occasions: ["wedding"],
+    featured: true,
+    provider: null
+  },
+  {
+    id: "venue-006",
+    name: "Garden of Dreams",
+    description: "A beautiful outdoor escape surrounded by natural elegance.",
+    type: "Gardens",
+    location: "Sheikh Zayed, Egypt",
+    capacity: 250,
+    price: 55000,
+    currency: "EGP",
+    rating: null,
+    images: ["/images/wedding-venues/f5d8c313e864903914ed3867654e1f2e (1).jpg"],
+    occasions: ["wedding"],
+    featured: true,
+    provider: null
+  },
+  {
+    id: "venue-007",
+    name: "The White Palace",
+    description: "An elegant ballroom offering a timeless setting for sophisticated wedding celebrations.",
+    type: "Wedding Halls",
+    sourceType: "Ballrooms",
+    location: "New Cairo, Egypt",
+    capacity: 300,
+    price: 65000,
+    currency: "EGP",
+    rating: 4.9,
+    images: ["/images/wedding-venues/cbea3909126d9b359e7157fd48622854.jpg"],
+    occasions: ["wedding"],
+    featured: false,
+    provider: null
+  },
+  {
+    id: "venue-008",
+    name: "Rosewood Gardens",
+    description: "A romantic garden setting designed for intimate celebrations surrounded by natural beauty.",
+    type: "Gardens",
+    location: "Sheikh Zayed, Egypt",
+    capacity: 200,
+    price: 48000,
+    currency: "EGP",
+    rating: 4.8,
+    images: ["/images/wedding-venues/61146aaa40fdfdece482bfc69251fc84.jpg"],
+    occasions: ["wedding"],
+    featured: false,
+    provider: null
+  },
+  {
+    id: "venue-009",
+    name: "The Royal Terrace",
+    description: "A charming open-air venue combining contemporary elegance with a romantic outdoor atmosphere.",
+    type: "Outdoor Venues",
+    sourceType: "Outdoor",
+    location: "Maadi, Egypt",
+    capacity: 180,
+    price: 42000,
+    currency: "EGP",
+    rating: 4.9,
+    images: ["/images/wedding-venues/f5d8c313e864903914ed3867654e1f2e (2).jpg"],
+    occasions: ["wedding"],
+    featured: false,
+    provider: null
+  },
+  {
+    id: "venue-010",
+    name: "Grand Celebration Hall",
+    description: "A spacious and refined ballroom designed for grand weddings and memorable celebrations.",
+    type: "Wedding Halls",
+    sourceType: "Ballrooms",
+    location: "Heliopolis, Egypt",
+    capacity: 400,
+    price: 90000,
+    currency: "EGP",
+    rating: 4.7,
+    images: ["/images/wedding-venues/8f2b2dfb689eaa59f02a5d212c05f116.jpg"],
+    occasions: ["wedding"],
+    featured: false,
     provider: null
   }
 ];
+
+export default venues;
