@@ -1,14 +1,40 @@
-
+import { Link } from 'react-router-dom';
 import './Footer.css';
+
+const occasionLinks = [
+  {
+    label: 'Weddings',
+    destination: '/#category-weddings'
+  },
+  {
+    label: 'Birthdays',
+    destination: '/#category-birthdays'
+  },
+  {
+    label: 'Parties & Celebrations',
+    destination: '/#category-celebrations'
+  },
+  {
+    label: 'Corporate Events',
+    destination: '/#category-corporate'
+  },
+  {
+    label: 'Live Entertainment',
+    destination: '/#category-entertainment'
+  }
+];
 
 function Footer() {
   return (
     <footer className="gather-footer">
       <div className="footer-main">
         <div className="footer-brand">
-          <a href="#home" className="footer-logo">
+          <Link
+            to="/#home"
+            className="footer-logo"
+          >
             Gather<span>.</span>
-          </a>
+          </Link>
 
           <p>
             Every occasion deserves to be unforgettable.
@@ -23,32 +49,64 @@ function Footer() {
 
         <div className="footer-column">
           <h3>Explore</h3>
-          <a href="#home">Home</a>
-          <a href="#events">Events</a>
+
+          <Link to="/#home">
+            Home
+          </Link>
+
+          <Link to="/#events">
+            Events
+          </Link>
+
+          <Link
+            to="/venues"
+            onClick={() => window.scrollTo(0, 0)}
+          >
+            Venues
+          </Link>
+
+          <Link
+            to="/my-events"
+            onClick={() => window.scrollTo(0, 0)}
+          >
+            My Events
+          </Link>
         </div>
 
         <div className="footer-column">
           <h3>Occasions</h3>
-          <a href="#events">Weddings</a>
-          <a href="#events">Birthdays</a>
-          <a href="#events">Parties & Celebrations</a>
-          <a href="#events">Corporate Events</a>
-          <a href="#events">Live Entertainment</a>
+
+          {occasionLinks.map((occasion) => (
+            <Link
+              key={occasion.destination}
+              to={occasion.destination}
+            >
+              {occasion.label}
+            </Link>
+          ))}
         </div>
 
         <div className="footer-contact">
-          <span className="footer-eyebrow">LET'S MAKE IT SPECIAL</span>
+          <span className="footer-eyebrow">
+            LET'S MAKE IT SPECIAL
+          </span>
 
-          <h3>Have a moment worth celebrating?</h3>
+          <h3>
+            Have a moment worth celebrating?
+          </h3>
 
           <p>
             Start exploring and find everything
             you need for your next special occasion.
           </p>
 
-          <a href="#events" className="footer-explore-button">
-            Explore Gather <span>↗</span>
-          </a>
+          <Link
+            to="/#events"
+            className="footer-explore-button"
+          >
+            {'Explore Gather '}
+            <span aria-hidden="true">↗</span>
+          </Link>
         </div>
       </div>
 
@@ -57,7 +115,9 @@ function Footer() {
           © {new Date().getFullYear()} Gather. All rights reserved.
         </p>
 
-        <span>Made for your special moments.</span>
+        <span>
+          Made for your special moments.
+        </span>
       </div>
     </footer>
   );

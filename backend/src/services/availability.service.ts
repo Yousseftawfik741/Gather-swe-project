@@ -23,6 +23,8 @@ const ACTIVE_BOOKING_STATUSES = [
   "CANCELLATION_REQUESTED"
 ] as const;
 
+const DEFAULT_SERVICE_DURATION_MINUTES = 120;
+
 export class AvailabilityServiceError extends Error {
   constructor(
     message: string,
@@ -44,6 +46,7 @@ export async function getAvailabilityCalendar(
       where: {
         id: resourceId,
         isActive: true,
+        isModerationActive: true,
         provider: {
           status: "APPROVED",
           user: {
@@ -86,6 +89,7 @@ export async function getAvailabilityCalendar(
     where: {
       id: resourceId,
       isActive: true,
+      isModerationActive: true,
       provider: {
         status: "APPROVED",
         user: {
@@ -139,17 +143,16 @@ async function getBookedIntervals(
   }
 
   if (resource === "service" && servicePackageId) {
-    const servicePackage =
-      await tx.servicePackage.findFirst({
-        where: {
-          id: servicePackageId,
-          serviceId: resourceId,
-          isActive: true
-        },
-        select: {
-          id: true
-        }
-      });
+    const servicePackage = await tx.servicePackage.findFirst({
+      where: {
+        id: servicePackageId,
+        serviceId: resourceId,
+        isActive: true
+      },
+      select: {
+        id: true
+      }
+    });
 
     if (!servicePackage) {
       throw new AvailabilityServiceError(
@@ -186,6 +189,7 @@ async function getBookedIntervals(
     },
     select: {
       scheduledAt: true,
+      serviceDurationMinutes: true,
       event: {
         select: {
           startDate: true,
@@ -214,14 +218,16 @@ async function getBookedIntervals(
         };
       }
 
+      const durationMinutes =
+        booking.serviceDurationMinutes ??
+        booking.servicePackage?.durationMinutes ??
+        DEFAULT_SERVICE_DURATION_MINUTES;
+
       return {
         startAt: booking.scheduledAt,
         endAt: new Date(
           booking.scheduledAt.getTime() +
-            (booking.servicePackage?.durationMinutes ??
-              120) *
-              60 *
-              1000
+            durationMinutes * 60 * 1000
         )
       };
     })

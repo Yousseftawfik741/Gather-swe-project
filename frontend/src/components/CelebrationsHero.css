@@ -1,0 +1,204 @@
+
+.celebrations-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 560px;
+  padding: 70px 6% 100px;
+  overflow: hidden;
+  box-sizing: border-box;
+  background-color: #493522;
+  color: #fffaf4;
+}
+
+.celebrations-hero-backgrounds {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+}
+
+.celebrations-hero-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 2s ease-in-out;
+}
+
+.celebrations-hero-slide.is-active {
+  opacity: 1;
+}
+
+.celebrations-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(30, 20, 12, 0.78) 0%,
+    rgba(30, 20, 12, 0.52) 35%,
+    rgba(30, 20, 12, 0.18) 65%,
+    rgba(30, 20, 12, 0.03) 100%
+  );
+}
+
+.celebrations-hero-content {
+  position: relative;
+  width: 100%;
+  max-width: 650px;
+}
+
+.celebrations-hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 20px;
+  margin-bottom: 22px;
+  border-radius: 30px;
+  background: #f8efe4;
+  color: #503921;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.celebrations-hero-label span:first-child {
+  color: #b78a50;
+  font-size: 17px;
+}
+
+.celebrations-hero h1 {
+  max-width: 620px;
+  margin: 0 0 22px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(42px, 5vw, 72px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -1.8px;
+  color: #fffaf4;
+}
+
+.celebrations-hero p {
+  max-width: 540px;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.8;
+  color: #f4ece3;
+}
+
+.celebrations-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 30px;
+}
+
+.celebrations-primary-button,
+.celebrations-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 50px;
+  padding: 14px 28px;
+  border: 1px solid transparent;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  box-sizing: border-box;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.celebrations-primary-button {
+  background: #c69a60;
+  color: #2f2116;
+}
+
+.celebrations-primary-button:hover {
+  background: #d8ae78;
+  transform: translateY(-2px);
+}
+
+.celebrations-secondary-button {
+  border-color: #fffaf4;
+  background: transparent;
+  color: #fffaf4;
+}
+
+.celebrations-secondary-button:hover {
+  background: rgba(255, 250, 244, 0.15);
+  transform: translateY(-2px);
+}
+
+.celebrations-primary-button:focus-visible,
+.celebrations-secondary-button:focus-visible {
+  outline: 3px solid #fffaf4;
+  outline-offset: 4px;
+}
+
+@media (max-width: 768px) {
+  .celebrations-hero {
+    min-height: 520px;
+    padding: 65px 6% 90px;
+  }
+
+  .celebrations-hero-slide {
+    background-position: 60% center;
+  }
+
+  .celebrations-hero-overlay {
+    background: linear-gradient(
+      90deg,
+      rgba(30, 20, 12, 0.82) 0%,
+      rgba(30, 20, 12, 0.48) 65%,
+      rgba(30, 20, 12, 0.15) 100%
+    );
+  }
+
+  .celebrations-hero h1 {
+    font-size: clamp(36px, 7vw, 52px);
+    letter-spacing: -1px;
+  }
+
+  .celebrations-hero p {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .celebrations-hero {
+    min-height: 540px;
+    padding: 45px 6% 75px;
+  }
+
+  .celebrations-hero-label {
+    padding: 8px 15px;
+    font-size: 12px;
+  }
+
+  .celebrations-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .celebrations-primary-button,
+  .celebrations-secondary-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebrations-hero-slide,
+  .celebrations-primary-button,
+  .celebrations-secondary-button {
+    transition: none;
+  }
+}
