@@ -21,7 +21,7 @@
 .hero-eyebrow {
   display: inline-block;
   margin-bottom: 25px;
-  color: #A77B68;
+  color: var(--gather-color-accent-dark);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 3px;
@@ -29,8 +29,8 @@
 
 .hero-content h1 {
   margin: 0;
-  color: #382B27;
-  font-family: Georgia, serif;
+  color: var(--gather-color-text);
+  font-family: var(--gather-font-heading);
   font-size: clamp(42px, 5vw, 68px);
   font-weight: 500;
   line-height: 1.13;
@@ -38,14 +38,14 @@
 }
 
 .hero-content h1 span {
-  color: #B47E73;
+  color: var(--gather-color-accent);
   font-style: italic;
 }
 
 .hero-description {
   max-width: 460px;
   margin: 27px 0 32px;
-  color: #78675D;
+  color: var(--gather-color-text-secondary);
   font-size: 16px;
   line-height: 1.9;
 }
@@ -74,11 +74,11 @@
 
 .hero-primary-button {
   color: #FFFFFF;
-  background: #795C50;
+  background: var(--gather-color-primary);
 }
 
 .hero-primary-button:hover {
-  background: #60483E;
+  background: var(--gather-color-primary-hover);
 }
 
 .hero-primary-button span {
@@ -86,13 +86,13 @@
 }
 
 .hero-secondary-button {
-  color: #604B42;
-  border: 1px solid #DCCBB9;
+  color: var(--gather-color-text-muted);
+  border: 1px solid var(--gather-color-button-border);
   background: transparent;
 }
 
 .hero-secondary-button:hover {
-  background: #F0E7DD;
+  background: var(--gather-color-button-soft);
 }
 
 .hero-note {
@@ -109,7 +109,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #B47E73;
+  background: var(--gather-color-accent);
 }
 
 .hero-visual {
@@ -164,7 +164,7 @@
   position: absolute;
   right: 0;
   overflow: hidden;
-  border: 6px solid #FAF7F2;
+  border: 6px solid var(--gather-color-background);
   border-radius: 24px;
   box-shadow: 0 12px 30px rgba(56, 43, 39, 0.12);
 }

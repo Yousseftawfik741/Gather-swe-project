@@ -1,3 +1,4 @@
+
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -6,10 +7,19 @@ import errorHandler from "./middleware/error.middleware";
 import authRoutes from "./routes/auth.routes";
 import providerRoutes from "./routes/provider.routes";
 import venueRoutes from "./routes/venue.routes";
-import { authenticateToken, AuthenticatedRequest } from "./middleware/auth.middleware";
+import serviceRoutes from "./routes/service.routes";
+import adminRoutes from "./routes/admin.routes";
+import favoriteRoutes from "./routes/favorite.routes";
+import reviewRoutes from "./routes/review.routes";
+import {
+  authenticateToken,
+  AuthenticatedRequest,
+} from "./middleware/auth.middleware";
 import { createEventsRouter } from "./routes/events.database";
+import { createEventDraftsRouter } from "./routes/event-draft.routes";
 import bookingRoutes from "./routes/booking.routes";
 import notificationRoutes from "./routes/notification.routes";
+import paymentRoutes from "./routes/payment.routes";
 
 const app = express();
 
@@ -18,7 +28,19 @@ const eventsRouter = createEventsRouter(
   (req) => (req as AuthenticatedRequest).userId,
 );
 
+const eventDraftsRouter = createEventDraftsRouter(
+  authenticateToken,
+  (req) => (req as AuthenticatedRequest).userId,
+);
+
 app.use(helmet());
+
+app.use("/api/auth", (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+  next();
+});
 
 app.use(
   cors({
@@ -38,11 +60,18 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/api/providers", providerRoutes);
 app.use("/api/venues", venueRoutes);
+app.use("/api/services", serviceRoutes);
+app.use("/api/favorites", favoriteRoutes);
+app.use("/api/reviews", reviewRoutes);
 app.use("/api/events", eventsRouter);
+app.use("/api/event-drafts", eventDraftsRouter);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/payments", paymentRoutes);
+
 app.use(errorHandler);
 
 export default app;

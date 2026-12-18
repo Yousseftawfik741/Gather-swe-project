@@ -1,0 +1,105 @@
+
+.gather-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: var(--gather-space-lg);
+}
+
+.gather-section {
+  padding-block: var(--gather-space-3xl);
+}
+
+.gather-heading {
+  margin: 0;
+  color: var(--gather-color-text);
+  font-family: var(--gather-font-heading);
+  line-height: 1.2;
+}
+
+.gather-description {
+  color: var(--gather-color-text-muted);
+  font-family: var(--gather-font-body);
+  line-height: 1.7;
+}
+
+.gather-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gather-space-sm);
+  min-height: 48px;
+  padding: 12px 24px;
+  border: 1px solid transparent;
+  border-radius: var(--gather-radius-pill);
+  font-family: var(--gather-font-body);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--gather-transition-fast),
+    color var(--gather-transition-fast),
+    border-color var(--gather-transition-fast),
+    transform var(--gather-transition-fast);
+}
+
+.gather-button-primary {
+  background: var(--gather-color-primary);
+  color: var(--gather-color-auth-surface);
+}
+
+.gather-button-primary:hover:not(:disabled) {
+  background: var(--gather-color-primary-hover);
+}
+
+.gather-button-outline {
+  background: transparent;
+  color: var(--gather-color-primary);
+  border-color: var(--gather-color-primary);
+}
+
+.gather-button-outline:hover:not(:disabled) {
+  background: var(--gather-color-soft-background);
+}
+
+.gather-button:focus-visible {
+  outline: 3px solid var(--gather-color-primary);
+  outline-offset: 4px;
+}
+
+.gather-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.gather-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.gather-card {
+  background: var(--gather-color-surface);
+  border: 1px solid var(--gather-color-border);
+  border-radius: var(--gather-radius-lg);
+  box-shadow: var(--gather-shadow-sm);
+}
+
+@media (max-width: 768px) {
+  .gather-container {
+    padding-inline: var(--gather-space-md);
+  }
+
+  .gather-section {
+    padding-block: var(--gather-space-2xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gather-button {
+    transition: none;
+  }
+
+  .gather-button:active:not(:disabled) {
+    transform: none;
+  }
+}
