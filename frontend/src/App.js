@@ -3,6 +3,8 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import EventCategories from './components/EventCategories';
 import Footer from './components/Footer';
+import CorporateEvents from './pages/CorporateEvents';
+import LiveEntertainment from './pages/LiveEntertainment';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Venues from './pages/Venues';
@@ -46,6 +48,8 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+          <Route path="/events/corporate" element={<CorporateEvents />} />
+          <Route path="/events/live-entertainment" element={<LiveEntertainment />} />
           <Route path="/" element={<Home />} />
 
           <Route
