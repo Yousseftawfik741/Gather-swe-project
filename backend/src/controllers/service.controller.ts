@@ -2,9 +2,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { prisma } from "../config/database";
 import type { MarketplaceRequest } from "../middleware/marketplace.middleware";
-import {
-  supportedEventTypesSchema,
-} from "../validators/service.validator";
+import { supportedEventTypesSchema } from "../validators/service.validator";
 import { z } from "zod";
 
 const serviceParamsSchema = z.strictObject({
@@ -106,6 +104,7 @@ export async function listServices(
     const services = await prisma.service.findMany({
       where: {
         isActive: true,
+        isModerationActive: true,
         provider: {
           status: "APPROVED",
           user: {

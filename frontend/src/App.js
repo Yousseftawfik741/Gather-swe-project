@@ -1,12 +1,28 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes
+} from 'react-router-dom';
+
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import EventCategories from './components/EventCategories';
 import Footer from './components/Footer';
+
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Venues from './pages/Venues';
 import VenueDetails from './pages/VenueDetails';
+import Wedding from './pages/Wedding';
+import Birthday from './pages/Birthday';
+import ServiceMarketplace from './pages/ServiceMarketplace';
+import ServiceProviderDetails from './pages/ServiceProviderDetails';
+import EventBuilder from './pages/EventBuilder';
+import MyEvents from './pages/MyEvents';
+
+import { AuthProvider } from './context/AuthContext';
+import GuestRoute from './routing/GuestRoute';
 
 function Home() {
   return (
@@ -42,15 +58,87 @@ function VenueDetailsPage() {
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/venues" element={<VenuesPage />} />
-        <Route path="/venues/:venueId" element={<VenueDetailsPage />} />
-        <Route path="/venue-details" element={<Navigate to="/venues/venue-001" replace />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route
+            path="/"
+            element={<Home />}
+          />
+
+          <Route
+            path="/login"
+            element={
+              <GuestRoute>
+                <Login />
+              </GuestRoute>
+            }
+          />
+
+          <Route
+            path="/register"
+            element={
+              <GuestRoute>
+                <Register />
+              </GuestRoute>
+            }
+          />
+
+          <Route
+            path="/events/weddings"
+            element={<Wedding />}
+          />
+
+          <Route
+            path="/events/birthdays"
+            element={<Birthday />}
+          />
+
+          <Route
+            path="/services/:categoryId"
+            element={<ServiceMarketplace />}
+          />
+
+          <Route
+            path="/services/:categoryId/providers/:providerId"
+            element={<ServiceProviderDetails />}
+          />
+
+          <Route
+            path="/venues"
+            element={<VenuesPage />}
+          />
+
+          <Route
+            path="/venues/:venueId"
+            element={<VenueDetailsPage />}
+          />
+
+          <Route
+            path="/venue-details"
+            element={
+              <Navigate
+                to="/venues/venue-001"
+                replace
+              />
+            }
+          />
+
+          <Route
+            path="/event-builder"
+            element={<EventBuilder />}
+          />
+
+          <Route
+            path="/my-events"
+            element={<MyEvents />}
+          />
+
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }
