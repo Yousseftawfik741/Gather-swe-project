@@ -1,13 +1,14 @@
-
 import "dotenv/config";
 import app from "./app";
 import { prisma } from "./config/database";
+import { validateJwtConfiguration } from "./utils/token";
 
 const PORT = Number(process.env.PORT) || 5000;
 
 async function startServer() {
   try {
-    // Connect to PostgreSQL before starting Express
+    validateJwtConfiguration();
+
     await prisma.$connect();
     console.log("Database connected successfully");
 
@@ -15,7 +16,6 @@ async function startServer() {
       console.log(`Gather backend running on port ${PORT}`);
     });
 
-    // Gracefully shut down the server and database connection
     const shutdown = (signal: string) => {
       console.log(`${signal} received. Shutting down...`);
 
@@ -39,7 +39,13 @@ async function startServer() {
     process.once("SIGTERM", () => shutdown("SIGTERM"));
   } catch (error) {
     console.error("Failed to start Gather backend:", error);
-    await prisma.$disconnect();
+
+    try {
+      await prisma.$disconnect();
+    } catch (disconnectError) {
+      console.error("Database disconnect error:", disconnectError);
+    }
+
     process.exitCode = 1;
   }
 }

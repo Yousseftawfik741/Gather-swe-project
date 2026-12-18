@@ -1,0 +1,42 @@
+
+.sm-provider-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+  margin-top: 28px;
+}
+
+.sm-demo-notice {
+  padding: 16px 20px;
+  margin: 22px 0;
+  background: #f5eee6;
+  border-left: 3px solid #b47e73;
+  border-radius: 5px;
+}
+
+.sm-demo-notice strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #795c50;
+  font-size: 13px;
+}
+
+.sm-demo-notice p {
+  margin: 0;
+  color: #65534b;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (max-width: 1000px) {
+  .sm-provider-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .sm-provider-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}

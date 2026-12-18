@@ -1,0 +1,464 @@
+.gather-wedding-discovery {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 90px 60px 80px;
+  box-sizing: border-box;
+  color: #382b27;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.gather-wedding-discovery *,
+.gather-wedding-discovery *::before,
+.gather-wedding-discovery *::after {
+  box-sizing: border-box;
+}
+
+/* Premium discovery banner */
+
+.gather-wedding-search-banner {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  min-height: 330px;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #382b27;
+}
+
+.gather-wedding-search-banner > img {
+  width: 100%;
+  height: 100%;
+  min-height: 330px;
+  max-height: 440px;
+  object-fit: cover;
+  display: block;
+}
+
+.gather-wedding-banner-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 45px;
+  color: #fffcf8;
+}
+
+.gather-wedding-kicker {
+  display: block;
+  color: #e9bda5;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  line-height: 1.8;
+}
+
+.gather-wedding-banner-content h2 {
+  margin: 20px 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(36px, 4vw, 57px);
+  font-weight: 400;
+  line-height: 1.13;
+  letter-spacing: -1.5px;
+}
+
+.gather-wedding-banner-content h2 span {
+  display: block;
+  color: #e9bda5;
+  font-style: italic;
+}
+
+.gather-wedding-banner-content p {
+  max-width: 380px;
+  margin: 0;
+  color: #eaded6;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+/* Interactive category cards */
+
+.gather-wedding-categories {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+  margin: 30px 0;
+}
+
+.gather-wedding-category {
+  min-width: 0;
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  padding: 20px 10px;
+  border: 1px solid #e4d5c7;
+  border-radius: 18px;
+  background: #fffcf8;
+  color: #795c50;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.gather-wedding-category span {
+  overflow-wrap: anywhere;
+}
+
+.gather-wedding-category:hover {
+  background: #f5eee6;
+  border-color: #b47e73;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(56, 43, 39, 0.07);
+}
+
+.gather-wedding-category.is-selected {
+  background: #795c50;
+  border-color: #795c50;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(121, 92, 80, 0.17);
+}
+
+.gather-wedding-category.is-selected:hover {
+  background: #60483e;
+  border-color: #60483e;
+}
+
+/* Main search panel */
+
+.gather-wedding-search-panel {
+  padding: 30px;
+  background: #fffcf8;
+  border: 1px solid #e4d5c7;
+  border-radius: 24px;
+  box-shadow: 0 12px 35px rgba(56, 43, 39, 0.05);
+}
+
+.gather-wedding-primary-fields,
+.gather-wedding-advanced-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.gather-wedding-advanced-fields {
+  margin-top: 25px;
+  padding-top: 25px;
+  border-top: 1px solid #e4d5c7;
+}
+
+.gather-wedding-advanced-fields[hidden] {
+  display: none;
+}
+
+.gather-wedding-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gather-wedding-field label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #65534b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gather-wedding-field label svg {
+  flex-shrink: 0;
+  color: #795c50;
+}
+
+.gather-wedding-field input,
+.gather-wedding-field select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 14px 17px;
+  border: 1px solid #e4d5c7;
+  border-radius: 12px;
+  background: #faf7f2;
+  color: #382b27;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.gather-wedding-field input::placeholder {
+  color: #88786e;
+}
+
+.gather-wedding-field input:focus,
+.gather-wedding-field select:focus {
+  background: #fffcf8;
+  border-color: #795c50;
+  box-shadow: 0 0 0 3px rgba(121, 92, 80, 0.12);
+}
+
+.gather-wedding-field input[type="date"] {
+  color-scheme: light;
+}
+
+.gather-wedding-field input[aria-invalid="true"],
+.gather-wedding-field select[aria-invalid="true"] {
+  border-color: #a43e3e;
+}
+
+/* Search controls */
+
+.gather-wedding-search-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 25px;
+}
+
+.gather-wedding-filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: #795c50;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gather-wedding-filter-toggle:hover {
+  color: #60483e;
+}
+
+.gather-wedding-chevron {
+  display: inline-flex;
+  transition: transform 180ms ease;
+}
+
+.gather-wedding-chevron.is-expanded {
+  transform: rotate(180deg);
+}
+
+.gather-wedding-explore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 15px 28px;
+  border: 1px solid #795c50;
+  border-radius: 100px;
+  background: #795c50;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.gather-wedding-explore:hover {
+  background: #60483e;
+  border-color: #60483e;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(96, 72, 62, 0.16);
+}
+
+.gather-wedding-category:focus-visible,
+.gather-wedding-filter-toggle:focus-visible,
+.gather-wedding-explore:focus-visible {
+  outline: 3px solid #795c50;
+  outline-offset: 4px;
+}
+
+/* Validation and search feedback */
+
+.gather-wedding-error {
+  margin: 0;
+  color: #a43e3e;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.gather-wedding-search-feedback {
+  margin-top: 25px;
+  padding: 20px;
+  border: 1px solid #e4d5c7;
+  border-radius: 14px;
+  background: #f5eee6;
+  color: #65534b;
+}
+
+.gather-wedding-search-feedback strong {
+  display: block;
+  margin-bottom: 10px;
+  color: #382b27;
+  font-size: 14px;
+}
+
+.gather-wedding-search-feedback p {
+  margin: 6px 0;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.gather-wedding-search-feedback small {
+  display: block;
+  margin-top: 12px;
+  color: #65534b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+  .gather-wedding-discovery {
+    padding: 75px 35px;
+  }
+
+  .gather-wedding-categories {
+    gap: 10px;
+  }
+
+  .gather-wedding-category {
+    font-size: 12px;
+  }
+
+  .gather-wedding-banner-content {
+    padding: 35px;
+  }
+}
+
+@media (max-width: 850px) {
+  .gather-wedding-categories {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .gather-wedding-search-banner {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .gather-wedding-banner-content {
+    padding: 28px;
+  }
+
+  .gather-wedding-banner-content h2 {
+    font-size: 36px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .gather-wedding-discovery {
+    padding: 55px 18px;
+  }
+
+  .gather-wedding-search-banner {
+    grid-template-columns: 1fr;
+    border-radius: 20px;
+  }
+
+  .gather-wedding-search-banner > img {
+    height: 230px;
+    min-height: 0;
+  }
+
+  .gather-wedding-banner-content {
+    padding: 32px 24px;
+    align-items: center;
+    text-align: center;
+  }
+
+  .gather-wedding-banner-content h2 {
+    font-size: 38px;
+  }
+
+  .gather-wedding-banner-content p {
+    font-size: 13px;
+  }
+
+  .gather-wedding-categories {
+    gap: 9px;
+    margin: 22px 0;
+  }
+
+  .gather-wedding-category {
+    min-height: 95px;
+    padding: 15px 6px;
+    border-radius: 13px;
+    font-size: 11px;
+    gap: 10px;
+  }
+
+  .gather-wedding-category svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .gather-wedding-search-panel {
+    padding: 20px;
+    border-radius: 19px;
+  }
+
+  .gather-wedding-primary-fields,
+  .gather-wedding-advanced-fields {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .gather-wedding-field input,
+  .gather-wedding-field select {
+    font-size: 16px;
+  }
+
+  .gather-wedding-search-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .gather-wedding-explore {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gather-wedding-discovery *,
+  .gather-wedding-discovery *::before,
+  .gather-wedding-discovery *::after {
+    transition: none;
+    animation: none;
+  }
+
+  .gather-wedding-category:hover,
+  .gather-wedding-explore:hover {
+    transform: none;
+  }
+}

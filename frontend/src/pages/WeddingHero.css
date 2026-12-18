@@ -1,0 +1,74 @@
+
+/* Gather Wedding Hero — Local Image Slideshow */
+
+.wedding-hero-enhanced {
+  background: #211713;
+}
+
+.wedding-hero-enhanced .wedding-hero-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transform: none;
+  opacity: 0;
+}
+
+.wedding-hero-enhanced .wedding-hero-slide.active {
+  transform: none;
+  opacity: 1;
+  z-index: 2;
+}
+
+.wedding-hero-enhanced .wedding-hero-slide.previous {
+  transform: none;
+  opacity: 1;
+  z-index: 1;
+}
+
+.wedding-hero-enhanced .wedding-hero-slide img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  transform: none;
+  animation: none;
+}
+
+.wedding-hero-enhanced .wedding-hero-playback {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wedding-hero-enhanced .wedding-hero-slide.active {
+    animation: gather-wedding-hero-fade-in
+      1.5s ease-in-out both;
+  }
+
+  .wedding-hero-enhanced .wedding-hero-slide.active,
+  .wedding-hero-enhanced .wedding-hero-slide.previous {
+    transition: none;
+  }
+}
+
+@keyframes gather-wedding-hero-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wedding-hero-enhanced .wedding-hero-slide.active,
+  .wedding-hero-enhanced .wedding-hero-slide.previous,
+  .wedding-hero-enhanced .wedding-hero-slide img {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}
