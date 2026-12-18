@@ -216,15 +216,13 @@ describe('Gather homepage', () => {
       })
     ).toHaveAttribute('href', '/register');
 
-    ['Services', 'Packages', 'My Events'].forEach(
-      (label) => {
-        expect(
-          within(navigation).queryByRole('link', {
-            name: label
-          })
-        ).not.toBeInTheDocument();
-      }
-    );
+    expect(within(navigation).getByRole('link', { name: 'My Events' })).toHaveAttribute('href', '/my-events');
+
+    ['Services', 'Packages'].forEach((label) => {
+      expect(
+        within(navigation).queryByRole('link', { name: label })
+      ).not.toBeInTheDocument();
+    });
   });
 
   test('Hero buttons navigate to the existing events section', async () => {

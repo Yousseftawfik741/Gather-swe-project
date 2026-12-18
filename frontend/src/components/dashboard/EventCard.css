@@ -1,0 +1,355 @@
+.gather-event-card {
+  --event-card-brown: #503b30;
+  --event-card-gold: #b99a69;
+  --event-card-text: #3d3028;
+  --event-card-muted: #75695f;
+  --event-card-border: #e9e1d8;
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--event-card-border);
+  border-radius: 22px;
+  box-shadow: 0 6px 24px rgba(65, 45, 30, 0.05);
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.gather-event-card:hover {
+  transform: translateY(-4px);
+  border-color: #d8c8b6;
+  box-shadow: 0 14px 34px rgba(65, 45, 30, 0.1);
+}
+
+.gather-event-card-cover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 176px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.gather-event-card-cover--wedding {
+  background: linear-gradient(
+    135deg,
+    #eee2d5,
+    #d9c0ad
+  );
+  color: #694b38;
+}
+
+.gather-event-card-cover--birthday {
+  background: linear-gradient(
+    135deg,
+    #f3e4df,
+    #dfbdb7
+  );
+  color: #754b45;
+}
+
+.gather-event-card-cover--corporate {
+  background: linear-gradient(
+    135deg,
+    #e1e6e3,
+    #b8c8bf
+  );
+  color: #3d594b;
+}
+
+.gather-event-card-cover--other {
+  background: linear-gradient(
+    135deg,
+    #ece6d8,
+    #d4c6a7
+  );
+  color: #65532e;
+}
+
+.gather-event-card-decoration {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.gather-event-card-decoration::before,
+.gather-event-card-decoration::after {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  content: '';
+}
+
+.gather-event-card-decoration::before {
+  top: -100px;
+  right: -40px;
+  box-shadow:
+    0 0 0 18px rgba(255, 255, 255, 0.1),
+    0 0 0 38px rgba(255, 255, 255, 0.08);
+}
+
+.gather-event-card-decoration::after {
+  bottom: -125px;
+  left: -35px;
+  box-shadow:
+    0 0 0 18px rgba(255, 255, 255, 0.1),
+    0 0 0 38px rgba(255, 255, 255, 0.08);
+}
+
+.gather-event-card-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 78px;
+  height: 78px;
+  margin-bottom: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.24);
+  font-family: Georgia, serif;
+  font-size: 44px;
+  line-height: 1;
+}
+
+.gather-event-card-status {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  padding: 7px 12px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.gather-event-card-status--draft {
+  background: #fff5df;
+  color: #876022;
+}
+
+.gather-event-card-status--planned {
+  background: #edf4e9;
+  color: #48643e;
+}
+
+.gather-event-card-status--completed {
+  background: #f1eaf5;
+  color: #725481;
+}
+
+.gather-event-card-type {
+  position: absolute;
+  bottom: 18px;
+  left: 20px;
+  color: #503b30;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+.gather-event-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+}
+
+.gather-event-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--event-card-text);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.gather-event-card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.gather-event-card-detail {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  color: var(--event-card-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.gather-event-card-detail svg {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  color: #9e856b;
+}
+
+.gather-event-card-detail span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gather-event-card-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--event-card-border);
+}
+
+.gather-event-card-progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--event-card-muted);
+  font-size: 12px;
+}
+
+.gather-event-card-progress-header strong {
+  color: var(--event-card-brown);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.gather-event-card-progress-track {
+  display: block;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 20px;
+  background: #eee8e1;
+  appearance: none;
+  accent-color: #a8885c;
+}
+
+.gather-event-card-progress-track::-webkit-progress-bar {
+  background: #eee8e1;
+  border-radius: 20px;
+}
+
+.gather-event-card-progress-track::-webkit-progress-value {
+  border-radius: 20px;
+  background: linear-gradient(
+    90deg,
+    #a8885c,
+    #c6aa80
+  );
+}
+
+.gather-event-card-progress-track::-moz-progress-bar {
+  border-radius: 20px;
+  background: linear-gradient(
+    90deg,
+    #a8885c,
+    #c6aa80
+  );
+}
+
+.gather-event-card-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #a8885c,
+    #c6aa80
+  );
+  transition: width 300ms ease;
+}
+
+.gather-event-card-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 17px;
+  border: 1px solid var(--event-card-brown);
+  border-radius: 9px;
+  background: var(--event-card-brown);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 200ms ease,
+    border-color 200ms ease;
+}
+
+.gather-event-card-action:hover:not(:disabled) {
+  border-color: #6d5140;
+  background: #6d5140;
+}
+
+.gather-event-card-action:focus-visible {
+  outline: 2px solid var(--event-card-gold);
+  outline-offset: 4px;
+}
+
+.gather-event-card-action:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.gather-event-card-action svg {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+}
+
+@media (max-width: 600px) {
+  .gather-event-card {
+    border-radius: 18px;
+  }
+
+  .gather-event-card-cover {
+    min-height: 155px;
+  }
+
+  .gather-event-card-content {
+    gap: 18px;
+    padding: 20px;
+  }
+
+  .gather-event-card-title {
+    font-size: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gather-event-card,
+  .gather-event-card-action,
+  .gather-event-card-progress-fill {
+    transition: none;
+  }
+
+  .gather-event-card:hover {
+    transform: none;
+  }
+}
