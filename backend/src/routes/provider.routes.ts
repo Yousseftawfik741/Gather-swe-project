@@ -1,3 +1,4 @@
+
 import { Router } from "express";
 import {
   createProviderProfile,
@@ -9,6 +10,7 @@ import {
   getProviderDashboard,
   listMyProviderVenues,
 } from "../controllers/provider.controller";
+import { listMyProviderServices } from "../controllers/provider-services.controller";
 import { authenticateToken } from "../middleware/auth.middleware";
 import { requireRole } from "../middleware/marketplace.middleware";
 
@@ -46,6 +48,13 @@ router.get(
   authenticateToken,
   requireRole("PROVIDER"),
   listMyProviderVenues,
+);
+
+router.get(
+  "/me/services",
+  authenticateToken,
+  requireRole("PROVIDER"),
+  listMyProviderServices,
 );
 
 router.get(
