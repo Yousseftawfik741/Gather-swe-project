@@ -9,12 +9,17 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import EventCategories from './components/EventCategories';
 import Footer from './components/Footer';
+
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Venues from './pages/Venues';
 import VenueDetails from './pages/VenueDetails';
+import Wedding from './pages/Wedding';
+import ServiceMarketplace from './pages/ServiceMarketplace';
+import ServiceProviderDetails from './pages/ServiceProviderDetails';
 import EventBuilder from './pages/EventBuilder';
 import MyEvents from './pages/MyEvents';
+
 import { AuthProvider } from './context/AuthContext';
 import GuestRoute from './routing/GuestRoute';
 
@@ -75,6 +80,21 @@ function App() {
                 <Register />
               </GuestRoute>
             }
+          />
+
+          <Route
+            path="/events/weddings"
+            element={<Wedding />}
+          />
+
+          <Route
+            path="/services/:categoryId"
+            element={<ServiceMarketplace />}
+          />
+
+          <Route
+            path="/services/:categoryId/providers/:providerId"
+            element={<ServiceProviderDetails />}
           />
 
           <Route
