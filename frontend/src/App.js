@@ -3,6 +3,7 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import EventCategories from './components/EventCategories';
 import Footer from './components/Footer';
+import Celebrations from './pages/Celebrations';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Venues from './pages/Venues';
@@ -47,6 +48,7 @@ function App() {
       <AuthProvider>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/events/celebrations" element={<Celebrations />} />
 
           <Route
             path="/login"
