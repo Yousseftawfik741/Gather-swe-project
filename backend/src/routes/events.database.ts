@@ -1,4 +1,7 @@
 import { Router } from "express";
+import { registerEventSelectionRoutes } from "./event-selection.routes";
+import { registerEventBudgetRoutes } from "./event-budget.routes";
+import { registerEventExpenseRoutes } from "./event-expense.routes";
 import type { Request, RequestHandler } from "express";
 import {
   eventSchema,
@@ -35,6 +38,10 @@ export function createEventsRouter(
     res.locals.ownerId = ownerId;
     next();
   });
+
+  registerEventSelectionRoutes(router, "event");
+  registerEventBudgetRoutes(router);
+  registerEventExpenseRoutes(router);
 
   router.get("/", async (_req, res) => {
     try {

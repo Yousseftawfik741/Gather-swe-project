@@ -14,6 +14,7 @@ import {
 } from "../controllers/venue.controller";
 import { authenticateToken } from "../middleware/auth.middleware";
 import { requireApprovedProvider } from "../middleware/marketplace.middleware";
+import { listPackages, createPackage, updatePackage } from "./venue-package.routes";
 
 const router = Router();
 
@@ -70,7 +71,6 @@ router.delete(
   deleteVenueImage,
 );
 
-
 router.get(
   "/:venueId/availability",
   venueAvailabilityController.getPublicAvailability
@@ -109,6 +109,22 @@ router.delete(
   authenticateToken,
   requireApprovedProvider,
   venueAvailabilityController.removeException
+);
+
+router.get("/:venueId/packages", listPackages);
+
+router.post(
+  "/:venueId/packages",
+  authenticateToken,
+  requireApprovedProvider,
+  createPackage
+);
+
+router.patch(
+  "/:venueId/packages/:packageId",
+  authenticateToken,
+  requireApprovedProvider,
+  updatePackage
 );
 
 export default router;

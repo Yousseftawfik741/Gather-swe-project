@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { registerEventSelectionRoutes } from "./event-selection.routes";
 import type { Request, RequestHandler } from "express";
 
 import {
@@ -39,6 +40,8 @@ export function createEventDraftsRouter(
     res.locals.ownerId = ownerId;
     next();
   });
+
+  registerEventSelectionRoutes(router, "draft");
 
   router.post("/", async (req, res) => {
     const validation = eventDraftSchema.safeParse(req.body);
