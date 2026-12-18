@@ -15,6 +15,7 @@ import Register from './pages/Register';
 import Venues from './pages/Venues';
 import VenueDetails from './pages/VenueDetails';
 import Wedding from './pages/Wedding';
+import Birthday from './pages/Birthday';
 import ServiceMarketplace from './pages/ServiceMarketplace';
 import ServiceProviderDetails from './pages/ServiceProviderDetails';
 import EventBuilder from './pages/EventBuilder';
@@ -86,6 +87,11 @@ function App() {
           <Route
             path="/events/weddings"
             element={<Wedding />}
+          />
+
+          <Route
+            path="/events/birthdays"
+            element={<Birthday />}
           />
 
           <Route
