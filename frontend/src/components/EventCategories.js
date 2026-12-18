@@ -62,7 +62,7 @@ function EventCategories() {
         {categories.map((category) => (
           <article className="category-card" key={category.id}>
             <div className="category-image">
-              <img src={category.image} alt={category.title} />
+              <img src={category.image} alt={category.title} loading="lazy" decoding="async" />
               <div className="category-image-overlay"></div>
               <span className="category-label">{category.label}</span>
             </div>

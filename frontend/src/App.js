@@ -17,6 +17,9 @@ import VenueDetails from './pages/VenueDetails';
 import Wedding from './pages/Wedding';
 import ServiceMarketplace from './pages/ServiceMarketplace';
 
+import { AuthProvider } from './context/AuthContext';
+import GuestRoute from './routing/GuestRoute';
+
 function Home() {
   return (
     <div className="home-page">
@@ -51,54 +54,64 @@ function VenueDetailsPage() {
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<Home />} />
 
-        <Route
-          path="/login"
-          element={<Login />}
-        />
+          <Route
+            path="/login"
+            element={
+              <GuestRoute>
+                <Login />
+              </GuestRoute>
+            }
+          />
 
-        <Route
-          path="/register"
-          element={<Register />}
-        />
+          <Route
+            path="/register"
+            element={
+              <GuestRoute>
+                <Register />
+              </GuestRoute>
+            }
+          />
 
-        <Route
-          path="/events/weddings"
-          element={<Wedding />}
-        />
+          <Route
+            path="/events/weddings"
+            element={<Wedding />}
+          />
 
-        <Route
-          path="/services/:categoryId"
-          element={<ServiceMarketplace />}
-        />
+          <Route
+            path="/services/:categoryId"
+            element={<ServiceMarketplace />}
+          />
 
-        <Route
-          path="/venues"
-          element={<VenuesPage />}
-        />
+          <Route
+            path="/venues"
+            element={<VenuesPage />}
+          />
 
-        <Route
-          path="/venues/:venueId"
-          element={<VenueDetailsPage />}
-        />
+          <Route
+            path="/venues/:venueId"
+            element={<VenueDetailsPage />}
+          />
 
-        <Route
-          path="/venue-details"
-          element={
-            <Navigate
-              to="/venues/venue-001"
-              replace
-            />
-          }
-        />
+          <Route
+            path="/venue-details"
+            element={
+              <Navigate
+                to="/venues/venue-001"
+                replace
+              />
+            }
+          />
 
-        <Route
-          path="*"
-          element={<Navigate to="/" replace />}
-        />
-      </Routes>
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }
