@@ -1,3 +1,4 @@
+
 import {
   assertResourceAvailability,
   AvailabilityServiceError,
@@ -19,7 +20,7 @@ const ACTIVE_BOOKING_STATUSES = [
 ] as const;
 
 const DEFAULT_VENUE_DURATION_MS = 4 * 60 * 60 * 1000;
-const DEFAULT_SERVICE_DURATION_MS = 2 * 60 * 60 * 1000;
+const DEFAULT_SERVICE_DURATION_MINUTES = 120;
 
 export class BookingServiceError extends Error {
   constructor(
@@ -101,7 +102,7 @@ function getVenueEndDate(startDate: Date, endDate: Date | null) {
 }
 
 function getServiceEndDate(startDate: Date, durationMinutes: number | null) {
-  const duration = durationMinutes ?? 120;
+  const duration = durationMinutes ?? DEFAULT_SERVICE_DURATION_MINUTES;
 
   return new Date(startDate.getTime() + duration * 60 * 1000);
 }
@@ -155,8 +156,13 @@ export async function createBooking(
         where: {
           id: input.venueId,
           isActive: true,
+          isModerationActive: true,
           provider: {
-            status: "APPROVED"
+            status: "APPROVED",
+            user: {
+              isActive: true,
+              role: "PROVIDER"
+            }
           },
           supportedEventTypes: {
             has: event.type
@@ -259,8 +265,13 @@ export async function createBooking(
         isActive: true,
         service: {
           isActive: true,
+          isModerationActive: true,
           provider: {
-            status: "APPROVED"
+            status: "APPROVED",
+            user: {
+              isActive: true,
+              role: "PROVIDER"
+            }
           }
         }
       },
@@ -284,10 +295,14 @@ export async function createBooking(
       );
     }
 
+    const serviceDurationMinutes =
+      servicePackage.durationMinutes ??
+      DEFAULT_SERVICE_DURATION_MINUTES;
+
     const requestedStart = scheduledAt;
     const requestedEnd = getServiceEndDate(
       scheduledAt,
-      servicePackage.durationMinutes
+      serviceDurationMinutes
     );
 
     await assertBookingAvailability(
@@ -312,7 +327,9 @@ export async function createBooking(
           lt: requestedEnd
         }
       },
-      include: {
+      select: {
+        scheduledAt: true,
+        serviceDurationMinutes: true,
         servicePackage: {
           select: {
             durationMinutes: true
@@ -323,9 +340,14 @@ export async function createBooking(
 
     const hasConflict = existingBookings.some((booking) => {
       const existingStart = booking.scheduledAt;
+      const existingDuration =
+        booking.serviceDurationMinutes ??
+        booking.servicePackage?.durationMinutes ??
+        DEFAULT_SERVICE_DURATION_MINUTES;
+
       const existingEnd = getServiceEndDate(
         existingStart,
-        booking.servicePackage?.durationMinutes ?? null
+        existingDuration
       );
 
       return (
@@ -345,6 +367,7 @@ export async function createBooking(
       data: {
         eventId: event.id,
         servicePackageId: servicePackage.id,
+        serviceDurationMinutes,
         totalPrice: servicePackage.price,
         currency: servicePackage.currency,
         scheduledAt
