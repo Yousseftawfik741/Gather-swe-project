@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { venues } from '../data/venues';
+import { decorationStyles } from '../data/decorationStyles';
 import { getVenueById } from '../services/venueService';
 import {
   isBackendVenueId,
@@ -32,41 +33,6 @@ const galleries = {
     { id: 5, label: "Coastal wedding", image: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1400&q=85" }
   ]
 };
-
-const decorationStyles = [
-  {
-    id: 'classic',
-    name: 'Classic Romance',
-    subtitle: 'Timeless elegance',
-    description:
-      'Ivory tones, blush flowers and delicate candlelight for a romantic celebration.',
-    colors: ['#EADBCB', '#D6B5A5', '#F8F0E8']
-  },
-  {
-    id: 'garden',
-    name: 'Garden Elegance',
-    subtitle: 'Natural beauty',
-    description:
-      'Fresh greenery, soft white flowers and natural outdoor-inspired details.',
-    colors: ['#A6A88A', '#D9D7C3', '#F1EBDD']
-  },
-  {
-    id: 'modern',
-    name: 'Modern Minimal',
-    subtitle: 'Contemporary luxury',
-    description:
-      'Clean arrangements, neutral colors and sophisticated minimalist styling.',
-    colors: ['#D8CFC3', '#B7A99A', '#F3EEE7']
-  },
-  {
-    id: 'bohemian',
-    name: 'Bohemian Charm',
-    subtitle: 'Warm and relaxed',
-    description:
-      'Earthy shades, soft textures and warm floral arrangements.',
-    colors: ['#C5A783', '#A98668', '#E8D7BD']
-  }
-];
 
 const informationCards = [
   {
@@ -246,6 +212,9 @@ function VenueDetails() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [selectedDecoration, setSelectedDecoration] = useState('classic');
+  useEffect(() => {
+    setSelectedDecoration('classic');
+  }, [venueId]);
 
   const [eventType, setEventType] = useState('Wedding');
   const [eventNature, setEventNature] = useState('Private');
@@ -594,10 +563,10 @@ function VenueDetails() {
 
             <section className="venue-decorations">
               <span className="venue-details-eyebrow">
-                MAKE THE SPACE YOURS
+                MAKE IT YOUR OWN
               </span>
 
-              <h2>Available Decoration Designs</h2>
+              <h2>Decoration & Styling</h2>
 
               <p className="venue-decoration-intro">
                 Choose a style that brings your celebration vision to life.
@@ -616,18 +585,22 @@ function VenueDetails() {
                   >
                     <div
                       className="venue-decoration-preview"
-                      style={{
-                        background: `linear-gradient(135deg, ${style.colors[0]}, ${style.colors[1]}, ${style.colors[2]})`
-                      }}
+                      style={{ background: `linear-gradient(135deg, ${style.colors.join(', ')})` }}
                     >
-                      <div className="decoration-preview-inner">
-                        <span>GATHER</span>
-                        <strong>{style.name}</strong>
-                        <small>{style.subtitle}</small>
-                      </div>
+                      <img
+                        src={style.image}
+                        alt=""
+                        loading="lazy"
+                        onError={(event) => { event.currentTarget.hidden = true; }}
+                      />
                     </div>
 
                     <div className="venue-decoration-info">
+                      <div className="decoration-palette" aria-hidden="true">
+                        {style.colors.map((color) => (
+                          <span key={color} style={{ backgroundColor: color }} />
+                        ))}
+                      </div>
                       <h3>{style.name}</h3>
                       <p>{style.description}</p>
 
@@ -641,13 +614,16 @@ function VenueDetails() {
                 ))}
               </div>
 
-              <div className="venue-decoration-selection">
+              <div className="venue-decoration-selection" aria-live="polite">
                 <span className="venue-details-eyebrow">
                   YOUR SELECTED STYLE
                 </span>
 
                 <h3>{activeDecoration.name}</h3>
                 <p>{activeDecoration.description}</p>
+                <p className="decoration-disclaimer">
+                  Inspiration only. Final availability and pricing must be confirmed with the host.
+                </p>
               </div>
             </section>
 
