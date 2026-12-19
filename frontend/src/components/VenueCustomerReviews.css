@@ -1,0 +1,45 @@
+.venue-customer-reviews {
+  margin: 24px 0;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e6dcd3;
+  border-radius: 16px;
+}
+
+.venue-customer-reviews h2 { margin: 0 0 12px; }
+
+.venue-review-record {
+  padding: 14px 0;
+  border-top: 1px solid #e6dcd3;
+  overflow-wrap: anywhere;
+}
+
+.venue-review-record span { margin-left: 12px; color: #62442f; }
+
+.venue-review-record p { margin: 8px 0 0; line-height: 1.6; white-space: pre-wrap; }
+
+.venue-review-action {
+  padding: 9px 14px;
+  border: 1px solid #62442f;
+  border-radius: 8px;
+  background: #fff;
+  color: #62442f;
+  font: inherit;
+  cursor: pointer;
+}
+
+.venue-review-action:disabled { opacity: .5; cursor: not-allowed; }
+
+.venue-review-action:focus-visible { outline: 3px solid #94704f; outline-offset: 3px; }
+
+.venue-review-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+.venue-customer-reviews [role="alert"] { color: #9a2929; }
+
+.venue-rating-filter-note { font-size: .875rem; line-height: 1.5; }
+
+.venue-customer-rating { color: #62442f; font-weight: 600; margin-top: 7px; }
+
+@media (max-width: 600px) {
+  .venue-customer-reviews { padding: 16px; }
+}

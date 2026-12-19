@@ -27,6 +27,7 @@ import GuestManagement from './pages/GuestManagement';
 import BudgetManagement from './pages/BudgetManagement';
 
 import { AuthProvider } from './context/AuthContext';
+import { VenueFavoritesProvider } from './context/VenueFavoritesContext';
 import GuestRoute from './routing/GuestRoute';
 
 function Home() {
@@ -44,7 +45,9 @@ function VenuesPage() {
   return (
     <div className="venues-layout-page">
       <Navbar />
-      <Venues />
+      <VenueFavoritesProvider>
+        <Venues />
+      </VenueFavoritesProvider>
       <Footer />
     </div>
   );
@@ -54,7 +57,9 @@ function VenueDetailsPage() {
   return (
     <div className="venue-details-layout-page">
       <Navbar />
-      <VenueDetails />
+      <VenueFavoritesProvider>
+        <VenueDetails />
+      </VenueFavoritesProvider>
       <Footer />
     </div>
   );
