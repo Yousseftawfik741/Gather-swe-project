@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import EventVenueSelection from '../components/event-builder/EventVenueSelection';
@@ -8,16 +9,34 @@ import EventBudgetManagement from '../components/event-builder/EventBudgetManage
 import EventGuestManagement from '../components/event-builder/EventGuestManagement';
 import EventReview from '../components/event-builder/EventReview';
 import EventCompletion from '../components/event-builder/EventCompletion';
+
+import {
+  VenuePackageSelection,
+  ThemeSelection,
+  ServicePackageSelection,
+  PlanningEstimate,
+  BookingRequestPanel
+} from '../components/event-builder/EventPlanningOptions';
+
+import {
+  normalizePlanningOptions,
+  getPlanningOptionsFields,
+  getBookingSignature,
+  createBookingRequestDraft
+} from '../utils/eventPlanningOptions';
+
 import {
   validateEventStep,
   validateCompleteEvent,
   hasValidationErrors
 } from '../utils/eventBuilderValidation';
+
 import {
   createEmptyEventDraft,
   hasEventDraftContent,
   formatDraftSavedTime
 } from '../utils/eventDraftStorage';
+
 import {
   EVENT_STATUSES,
   createEventRecord,
@@ -25,6 +44,7 @@ import {
   getEventById,
   saveEventRecord
 } from '../utils/eventCollectionStorage';
+
 import './EventBuilder.css';
 import './EventBuilderValidation.css';
 import './EventBuilderDraft.css';
@@ -94,10 +114,12 @@ function restoreRecord(record) {
 }
 
 function normalizeOccasion(value) {
-  return typeof value === 'string' &&
+  return (
+    typeof value === 'string' &&
     Object.hasOwn(occasionTypes, value)
-    ? value
-    : '';
+      ? value
+      : ''
+  );
 }
 
 function getOccasionFromEvent(event) {
@@ -261,8 +283,7 @@ function restoreDraft(search, locationState) {
     if (mode !== 'new') {
       const drafts = collection.events
         .filter(
-          (record) =>
-            record.status === EVENT_STATUSES.DRAFT
+          (record) => record.status === EVENT_STATUSES.DRAFT
         )
         .sort(
           (first, second) =>
@@ -308,6 +329,18 @@ function EventBuilderWorkspace({
 
   const [selectedServices, setSelectedServices] = useState(
     restoredDraft.draft.selectedServices
+  );
+
+  const [planningOptions, setPlanningOptions] = useState(
+    () => normalizePlanningOptions(
+      restoredDraft.draft.planningOptions,
+      restoredDraft.draft.venue,
+      restoredDraft.draft.selectedServices
+    )
+  );
+
+  const [bookingRequest, setBookingRequest] = useState(
+    restoredDraft.draft.bookingRequest || null
   );
 
   const [expenses, setExpenses] = useState(
@@ -367,14 +400,24 @@ function EventBuilderWorkspace({
       venue,
       selectedServices,
       expenses,
-      guests
+      guests,
+
+      ...getPlanningOptionsFields({
+        event,
+        venue,
+        selectedServices,
+        planningOptions,
+        bookingRequest
+      })
     }),
     [
       event,
       venue,
       selectedServices,
       expenses,
-      guests
+      guests,
+      planningOptions,
+      bookingRequest
     ]
   );
 
@@ -498,6 +541,8 @@ function EventBuilderWorkspace({
   };
 
   const updateEvent = (field, value) => {
+    setBookingRequest(null);
+
     setEvent((previous) => ({
       ...previous,
       [field]: value
@@ -505,19 +550,53 @@ function EventBuilderWorkspace({
 
     setValidationErrors((previous) => {
       const updated = { ...previous };
+
       delete updated[field];
+
       return updated;
     });
   };
 
   const updateVenue = (value) => {
     setVenue(value);
+
+    setPlanningOptions((previous) =>
+      normalizePlanningOptions(
+        previous,
+        value,
+        selectedServices
+      )
+    );
+
+    setBookingRequest(null);
     setValidationErrors({});
   };
 
   const updateServices = (value) => {
     setSelectedServices(value);
+
+    setPlanningOptions((previous) =>
+      normalizePlanningOptions(
+        previous,
+        venue,
+        value
+      )
+    );
+
+    setBookingRequest(null);
     setValidationErrors({});
+  };
+
+  const updatePlanningOptions = (value) => {
+    setPlanningOptions(
+      normalizePlanningOptions(
+        value,
+        venue,
+        selectedServices
+      )
+    );
+
+    setBookingRequest(null);
   };
 
   const updateExpenses = (value) => {
@@ -571,10 +650,7 @@ function EventBuilderWorkspace({
     }
 
     for (let step = 0; step < targetStep; step += 1) {
-      const errors = validateEventStep(
-        step,
-        eventData
-      );
+      const errors = validateEventStep(step, eventData);
 
       if (hasValidationErrors(errors)) {
         setCurrentStep(step);
@@ -605,6 +681,52 @@ function EventBuilderWorkspace({
     }
   };
 
+  const handleSaveBookingRequest = () => {
+    if (
+      !allowAutomaticSave ||
+      isPastEvent ||
+      isCompleted
+    ) {
+      return;
+    }
+
+    const errors = validateCompleteEvent(eventData);
+
+    if (hasValidationErrors(errors)) {
+      const invalidStep = Number(
+        Object.keys(errors)[0]
+      );
+
+      setCurrentStep(invalidStep);
+      setValidationErrors(errors[invalidStep]);
+      scrollToTop();
+      return;
+    }
+
+    const request = createBookingRequestDraft(eventData);
+
+    if (!request) {
+      return;
+    }
+
+    const result = saveEventRecord({
+      ...draftData,
+      bookingRequest: request
+    });
+
+    if (!result.success) {
+      setSaveStatus('error');
+      setSaveError(result.error);
+      return;
+    }
+
+    setBookingRequest(result.event.bookingRequest);
+    setSavedAt(result.savedAt);
+    setSaveStatus('saved');
+    setSaveError('');
+    setHasSavedDraft(true);
+  };
+
   const handleCompleteEvent = () => {
     if (!allowAutomaticSave || isPastEvent) {
       return;
@@ -618,11 +740,7 @@ function EventBuilderWorkspace({
       );
 
       setCurrentStep(firstInvalidStep);
-
-      setValidationErrors(
-        errors[firstInvalidStep]
-      );
-
+      setValidationErrors(errors[firstInvalidStep]);
       scrollToTop();
       return;
     }
@@ -731,6 +849,7 @@ function EventBuilderWorkspace({
           aria-label="Demo privacy notice"
         >
           <strong>Demonstration only.</strong>
+
           <p>
             Event plans and guest information are saved in
             this browser's local storage and are not protected
@@ -833,9 +952,7 @@ function EventBuilderWorkspace({
               <div className="event-builder-progress-track">
                 <div
                   className="event-builder-progress-fill"
-                  style={{
-                    width: `${progress}%`
-                  }}
+                  style={{ width: `${progress}%` }}
                 />
               </div>
 
@@ -952,6 +1069,8 @@ function EventBuilderWorkspace({
                                 getOccasionFromSelectValue(e.target.value);
 
                               if (occasionTypes[selectedOccasion]) {
+                                setBookingRequest(null);
+
                                 setEvent((previous) =>
                                   updateEventOccasion(
                                     previous,
@@ -973,41 +1092,15 @@ function EventBuilderWorkspace({
                               Select an occasion
                             </option>
 
-                            <option value="WEDDING">
-                              Wedding
-                            </option>
-
-                            <option value="BIRTHDAY">
-                              Birthday
-                            </option>
-
-                            <option value="GRADUATION">
-                              Graduation
-                            </option>
-
-                            <option value="ENGAGEMENT">
-                              Engagement
-                            </option>
-
-                            <option value="ANNIVERSARY">
-                              Anniversary
-                            </option>
-
-                            <option value="PRIVATE_PARTY">
-                              Private Party
-                            </option>
-
-                            <option value="BUSINESS">
-                              Corporate Event
-                            </option>
-
-                            <option value="CONFERENCE">
-                              Conference
-                            </option>
-
-                            <option value="OTHER">
-                              Other Celebration
-                            </option>
+                            <option value="WEDDING">Wedding</option>
+                            <option value="BIRTHDAY">Birthday</option>
+                            <option value="GRADUATION">Graduation</option>
+                            <option value="ENGAGEMENT">Engagement</option>
+                            <option value="ANNIVERSARY">Anniversary</option>
+                            <option value="PRIVATE_PARTY">Private Party</option>
+                            <option value="BUSINESS">Corporate Event</option>
+                            <option value="CONFERENCE">Conference</option>
+                            <option value="OTHER">Other Celebration</option>
                           </select>
 
                           {renderFieldError('type')}
@@ -1024,10 +1117,7 @@ function EventBuilderWorkspace({
                               type="datetime-local"
                               value={event.startDate}
                               onChange={(e) =>
-                                updateEvent(
-                                  'startDate',
-                                  e.target.value
-                                )
+                                updateEvent('startDate', e.target.value)
                               }
                               required
                               {...getFieldAccessibility('startDate')}
@@ -1047,10 +1137,7 @@ function EventBuilderWorkspace({
                               value={event.endDate}
                               min={event.startDate || undefined}
                               onChange={(e) =>
-                                updateEvent(
-                                  'endDate',
-                                  e.target.value
-                                )
+                                updateEvent('endDate', e.target.value)
                               }
                               required
                               {...getFieldAccessibility('endDate')}
@@ -1105,10 +1192,7 @@ function EventBuilderWorkspace({
                             id="event-description"
                             value={event.description}
                             onChange={(e) =>
-                              updateEvent(
-                                'description',
-                                e.target.value
-                              )
+                              updateEvent('description', e.target.value)
                             }
                             placeholder="Describe your vision..."
                             rows={4}
@@ -1128,10 +1212,7 @@ function EventBuilderWorkspace({
                             step="1"
                             value={event.guestCount}
                             onChange={(e) =>
-                              updateEvent(
-                                'guestCount',
-                                e.target.value
-                              )
+                              updateEvent('guestCount', e.target.value)
                             }
                             placeholder="e.g. 150"
                             {...getFieldAccessibility('guestCount')}
@@ -1153,10 +1234,7 @@ function EventBuilderWorkspace({
                             step="0.01"
                             value={event.plannedBudget}
                             onChange={(e) =>
-                              updateEvent(
-                                'plannedBudget',
-                                e.target.value
-                              )
+                              updateEvent('plannedBudget', e.target.value)
                             }
                             placeholder="Enter your estimated budget"
                             {...getFieldAccessibility('plannedBudget')}
@@ -1173,28 +1251,58 @@ function EventBuilderWorkspace({
                   )}
 
                   {currentStep === 1 && (
-                    <EventVenueSelection
-                      venue={venue}
-                      onChange={updateVenue}
-                    />
+                    <>
+                      <EventVenueSelection
+                        venue={venue}
+                        onChange={updateVenue}
+                      />
+
+                      <VenuePackageSelection
+                        venue={venue}
+                        options={planningOptions}
+                        onChange={updatePlanningOptions}
+                      />
+
+                      <PlanningEstimate record={eventData} />
+                    </>
                   )}
 
                   {currentStep === 2 && (
-                    <EventServiceSelection
-                      selectedServices={selectedServices}
-                      onChange={updateServices}
-                    />
+                    <>
+                      <EventServiceSelection
+                        selectedServices={selectedServices}
+                        onChange={updateServices}
+                      />
+
+                      <ThemeSelection
+                        options={planningOptions}
+                        onChange={updatePlanningOptions}
+                      />
+
+                      <ServicePackageSelection
+                        event={event}
+                        services={selectedServices}
+                        options={planningOptions}
+                        onChange={updatePlanningOptions}
+                      />
+
+                      <PlanningEstimate record={eventData} />
+                    </>
                   )}
 
                   {currentStep === 3 && (
-                    <EventBudgetManagement
-                      plannedBudget={event.plannedBudget}
-                      expenses={expenses}
-                      onBudgetChange={(value) =>
-                        updateEvent('plannedBudget', value)
-                      }
-                      onExpensesChange={updateExpenses}
-                    />
+                    <>
+                      <EventBudgetManagement
+                        plannedBudget={event.plannedBudget}
+                        expenses={expenses}
+                        onBudgetChange={(value) =>
+                          updateEvent('plannedBudget', value)
+                        }
+                        onExpensesChange={updateExpenses}
+                      />
+
+                      <PlanningEstimate record={eventData} />
+                    </>
                   )}
 
                   {currentStep === 4 && (
@@ -1209,14 +1317,27 @@ function EventBuilderWorkspace({
                   )}
 
                   {currentStep === 5 && (
-                    <EventReview
-                      event={event}
-                      venue={venue}
-                      selectedServices={selectedServices}
-                      expenses={expenses}
-                      guests={guests}
-                      onEdit={editStep}
-                    />
+                    <>
+                      <EventReview
+                        event={event}
+                        venue={venue}
+                        selectedServices={selectedServices}
+                        expenses={expenses}
+                        guests={guests}
+                        onEdit={editStep}
+                      />
+
+                      <PlanningEstimate
+                        record={eventData}
+                        showSelections
+                      />
+
+                      <BookingRequestPanel
+                        key={getBookingSignature(eventData)}
+                        record={eventData}
+                        onSave={handleSaveBookingRequest}
+                      />
+                    </>
                   )}
 
                   <div className="event-builder-navigation">
@@ -1251,16 +1372,28 @@ function EventBuilderWorkspace({
               )}
 
               {isCompleted && (
-                <EventCompletion
-                  event={event}
-                  venue={venue}
-                  selectedServices={selectedServices}
-                  expenses={expenses}
-                  guests={guests}
-                  onEdit={handleEditCompletedEvent}
-                  isDraftSaved={saveStatus === 'saved'}
-                  isPastEvent={isPastEvent}
-                />
+                <>
+                  <EventCompletion
+                    event={event}
+                    venue={venue}
+                    selectedServices={selectedServices}
+                    expenses={expenses}
+                    guests={guests}
+                    onEdit={handleEditCompletedEvent}
+                    isDraftSaved={saveStatus === 'saved'}
+                    isPastEvent={isPastEvent}
+                  />
+
+                  <PlanningEstimate
+                    record={eventData}
+                    showSelections
+                  />
+
+                  <BookingRequestPanel
+                    record={eventData}
+                    readOnly
+                  />
+                </>
               )}
             </section>
           </section>
@@ -1276,7 +1409,8 @@ function EventBuilder() {
   const location = useLocation();
 
   const workspaceKey =
-    location.state?.eventBuilderWorkspaceKey || location.key;
+    location.state?.eventBuilderWorkspaceKey ||
+    location.key;
 
   return (
     <EventBuilderWorkspace

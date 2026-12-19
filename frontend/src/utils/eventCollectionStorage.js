@@ -1,4 +1,3 @@
-
 import {
   createEmptyEventDraft,
   loadEventDraft,
@@ -7,10 +6,10 @@ import {
   normalizeVenueFields
 } from './eventDraftStorage';
 
+import { getPlanningOptionsFields } from './eventPlanningOptions';
+
 const STORAGE_KEY = 'gather.events.collection.v1';
-
 const STORAGE_VERSION = 1;
-
 const LEGACY_EVENT_ID = 'legacy-event-draft';
 
 export const EVENT_STATUSES = Object.freeze({
@@ -112,9 +111,7 @@ function normalizeEventRecord(record) {
     return null;
   }
 
-  const currentStep = normalizeStep(
-    record.currentStep
-  );
+  const currentStep = normalizeStep(record.currentStep);
 
   const highestStep = Math.max(
     currentStep,
@@ -129,6 +126,10 @@ function normalizeEventRecord(record) {
     ? record.updatedAt
     : createdAt;
 
+  const event = normalizeEventFields(record.event);
+  const venue = normalizeVenueFields(record.venue);
+  const selectedServices = normalizeServices(record.selectedServices);
+
   return {
     id: record.id,
 
@@ -136,25 +137,19 @@ function normalizeEventRecord(record) {
       ? record.status
       : EVENT_STATUSES.DRAFT,
 
-    event: normalizeEventFields(
-      record.event
-    ),
+    event,
+    venue,
+    selectedServices,
 
-    venue: normalizeVenueFields(
-      record.venue
-    ),
+    expenses: normalizeExpenses(record.expenses),
+    guests: normalizeGuests(record.guests),
 
-    selectedServices: normalizeServices(
-      record.selectedServices
-    ),
-
-    expenses: normalizeExpenses(
-      record.expenses
-    ),
-
-    guests: normalizeGuests(
-      record.guests
-    ),
+    ...getPlanningOptionsFields({
+      ...record,
+      event,
+      venue,
+      selectedServices
+    }),
 
     currentStep,
     highestStep,
@@ -260,9 +255,7 @@ export function loadEventCollection() {
       return includeLegacyDraft([]);
     }
 
-    const parsedCollection = JSON.parse(
-      storedCollection
-    );
+    const parsedCollection = JSON.parse(storedCollection);
 
     if (
       !isObject(parsedCollection) ||
@@ -280,9 +273,7 @@ export function loadEventCollection() {
       parsedCollection.events
     );
 
-    if (
-      events.length !== parsedCollection.events.length
-    ) {
+    if (events.length !== parsedCollection.events.length) {
       return {
         success: false,
         events,
@@ -442,7 +433,10 @@ export function updateEventStatus(eventId, status) {
   const result = getEventById(eventId);
 
   if (!result.success) {
-    return result;
+    return {
+      success: false,
+      error: result.error
+    };
   }
 
   if (!result.found) {

@@ -1,12 +1,4 @@
-
-const serviceCategories = [
-  'Photography',
-  'Videography',
-  'Catering',
-  'Decoration',
-  'Entertainment',
-  'Event Planning'
-];
+import { SERVICE_CATEGORIES } from '../../utils/eventPlanningOptions';
 
 function EventServiceSelection({ selectedServices, onChange }) {
   const toggleService = (service) => {
@@ -32,7 +24,7 @@ function EventServiceSelection({ selectedServices, onChange }) {
       </p>
 
       <div className="event-builder-service-grid">
-        {serviceCategories.map((service) => {
+        {SERVICE_CATEGORIES.map((service) => {
           const isSelected = selectedServices.includes(service);
 
           return (
@@ -46,7 +38,9 @@ function EventServiceSelection({ selectedServices, onChange }) {
               onClick={() => toggleService(service)}
             >
               <span>{service}</span>
-              <span>{isSelected ? '✓' : '+'}</span>
+              <span aria-hidden="true">
+                {isSelected ? '✓' : '+'}
+              </span>
             </button>
           );
         })}

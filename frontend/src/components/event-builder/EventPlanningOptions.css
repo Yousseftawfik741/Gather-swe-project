@@ -1,0 +1,151 @@
+.planning-options-panel {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #dfddd5;
+  border-radius: 16px;
+  background: #fff;
+  color: #30342f;
+}
+
+.planning-options-panel h3 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+.planning-options-panel p {
+  margin: 10px 0;
+  line-height: 1.55;
+  font-size: 0.9rem;
+  color: #575e54;
+}
+
+.planning-options-panel label:not(.planning-request-consent) {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.planning-options-panel select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px;
+  border: 1px solid #c9cdc3;
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+  color: #30342f;
+}
+
+.planning-options-panel :focus-visible {
+  outline: 3px solid #6d805e;
+  outline-offset: 3px;
+}
+
+.planning-theme-grid,
+.planning-package-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.planning-theme {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  border: 1px solid #dcded5;
+  padding: 12px;
+  border-radius: 12px;
+  text-align: left;
+  background: #fafaf7;
+  color: #30342f;
+  font: inherit;
+  cursor: pointer;
+}
+
+.planning-theme[aria-pressed="true"] {
+  border-color: #51704c;
+  box-shadow: inset 0 0 0 1px #51704c;
+  background: #eef3e9;
+}
+
+.planning-swatches {
+  display: flex;
+  gap: 4px;
+}
+
+.planning-swatches span {
+  width: 28px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid #0001;
+}
+
+.planning-estimate-list {
+  margin: 0;
+}
+
+.planning-estimate-list > div,
+.planning-estimate-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e9e9e1;
+}
+
+.planning-estimate-list dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.planning-estimate-total {
+  font-weight: 600;
+  padding: 16px 0;
+}
+
+.planning-estimate-total strong {
+  font-size: 1.15rem;
+}
+
+.planning-options-panel .planning-estimate-warning {
+  color: #aa3d30;
+  font-weight: 600;
+}
+
+.planning-options-panel .planning-request-saved {
+  color: #365b37;
+  font-weight: 600;
+}
+
+.planning-request-consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 16px 0;
+  line-height: 1.5;
+}
+
+.planning-request-consent input {
+  flex: 0 0 auto;
+  margin-top: 5px;
+}
+
+.planning-options-panel button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .planning-theme-grid,
+  .planning-package-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .planning-options-panel {
+    padding: 14px;
+  }
+}
