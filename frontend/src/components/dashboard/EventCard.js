@@ -1,47 +1,50 @@
+import { Link } from 'react-router-dom';
 import { EVENT_STATUSES } from '../../utils/eventCollectionStorage';
 import { getPlanningProgress } from '../../utils/eventPlanningProgress';
+
 import {
   getEventOccasionKey,
   getEventOccasionLabel
 } from '../../utils/eventOccasions';
+
 import { venues } from '../../data/venues';
 import './EventCard.css';
 
 const eventTypes = Object.freeze({
   WEDDING: {
-    symbol: '♡',
+    symbol: '\u2661',
     theme: 'wedding'
   },
   BIRTHDAY: {
-    symbol: '✦',
+    symbol: '\u2726',
     theme: 'birthday'
   },
   ENGAGEMENT: {
-    symbol: '◇',
+    symbol: '\u25C7',
     theme: 'wedding'
   },
   BUSINESS: {
-    symbol: '◇',
+    symbol: '\u25C7',
     theme: 'corporate'
   },
   CONFERENCE: {
-    symbol: '✧',
+    symbol: '\u2727',
     theme: 'corporate'
   },
   GRADUATION: {
-    symbol: '✦',
+    symbol: '\u2726',
     theme: 'other'
   },
   ANNIVERSARY: {
-    symbol: '♡',
+    symbol: '\u2661',
     theme: 'wedding'
   },
   PRIVATE_PARTY: {
-    symbol: '✧',
+    symbol: '\u2727',
     theme: 'other'
   },
   OTHER: {
-    symbol: '✧',
+    symbol: '\u2727',
     theme: 'other'
   }
 });
@@ -285,6 +288,16 @@ function EventCard({ record, onOpen }) {
             <path d="M4 12h15M13 6l6 6-6 6" />
           </svg>
         </button>
+
+        {record.id && (
+          <Link
+            to={`/my-events/${encodeURIComponent(record.id)}/guests`}
+            className="gather-event-card-guests-action"
+            aria-label={`Manage guests for ${title}`}
+          >
+            Manage Guests
+          </Link>
+        )}
       </div>
     </article>
   );
