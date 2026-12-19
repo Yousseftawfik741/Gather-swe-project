@@ -290,13 +290,23 @@ function EventCard({ record, onOpen }) {
         </button>
 
         {record.id && (
-          <Link
-            to={`/my-events/${encodeURIComponent(record.id)}/guests`}
-            className="gather-event-card-guests-action"
-            aria-label={`Manage guests for ${title}`}
-          >
-            Manage Guests
-          </Link>
+          <>
+            <Link
+              to={`/my-events/${encodeURIComponent(record.id)}/guests`}
+              className="gather-event-card-guests-action"
+              aria-label={`Manage guests for ${title}`}
+            >
+              Manage Guests
+            </Link>
+
+            <Link
+              to={`/my-events/${encodeURIComponent(record.id)}/budget`}
+              className="gather-event-card-guests-action"
+              aria-label={`Manage budget for ${title}`}
+            >
+              Manage Budget
+            </Link>
+          </>
         )}
       </div>
     </article>
