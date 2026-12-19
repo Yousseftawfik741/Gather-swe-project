@@ -8,6 +8,9 @@ import {
   isBackendVenueId,
   normalizeBackendVenue
 } from '../services/venueAdapter';
+import VenuePlanningActions from '../components/VenuePlanningActions';
+import VenueRecommendations from '../components/VenueRecommendations';
+import { buildVenuePeriod, venueEventTypes } from '../services/venuePlanningService';
 import './VenueDetails.css';
 
 const galleries = {
@@ -159,8 +162,6 @@ function VenueDetails() {
       image
     }));
 
-  // Video previews are shown only when a venue has a dedicated multi-photo gallery.
-  // A single cover image is not presented as several different media assets.
   const videos = gallery.length >= 5 ? [
     {
       id: 1,
@@ -203,7 +204,8 @@ function VenueDetails() {
       }
     : null;
 
-  const today = new Date().toISOString().split('T')[0];
+  const now = new Date();
+  const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
 
   const [activeImage, setActiveImage] = useState(0);
   useEffect(() => {
@@ -322,7 +324,7 @@ function VenueDetails() {
       return;
     }
 
-    if (Number(guests) < 1 || Number(guests) > venue.capacity) {
+    if (!Number.isInteger(Number(guests)) || Number(guests) < 1 || Number(guests) > venue.capacity) {
       setValidationError(
         `Guest count must be between 1 and ${venue.capacity}.`
       );
@@ -550,6 +552,7 @@ function VenueDetails() {
               </span>
 
               <h2>Facilities & Amenities</h2>
+              <p className="venue-decoration-intro">These are general planning considerations, not confirmed venue-specific inclusions.</p>
 
               <div className="venue-amenities-grid">
                 {venue.amenities.map((amenity) => (
@@ -560,6 +563,14 @@ function VenueDetails() {
                 ))}
               </div>
             </section>
+
+            <section className="venue-planning-panel" aria-label="Venue pricing and packages">
+              <h2>Venue pricing and packages</h2>
+              <p><strong>{venue.price.toLocaleString()} {venue.currency}</strong> starting venue hire price.</p>
+              <p>No individual venue packages or included extras have been published. Confirm inclusions and final prices with the host.</p>
+            </section>
+
+            <VenueRecommendations venue={selectedVenue} eventType={venueEventTypes[eventType]} />
 
             <section className="venue-decorations">
               <span className="venue-details-eyebrow">
@@ -883,7 +894,7 @@ function VenueDetails() {
                 type="submit"
                 className="venue-booking-button"
               >
-                Estimate and contact host
+                Estimate venue price
               </button>
 
               {estimateRequested && (
@@ -905,12 +916,12 @@ function VenueDetails() {
                   </span>
 
                   <span className="booking-estimate-line">
-                    Starting venue price: {venue.price.toLocaleString()} EGP
+                    Starting venue price: {venue.price.toLocaleString()} {venue.currency}
                   </span>
 
                   <small>
                     This is an indicative starting price, not a confirmed quote.
-                    Host contact and booking are not connected yet.
+                    No request has been submitted. Live booking is available only for supported database venues.
                   </small>
                 </output>
               )}
@@ -920,6 +931,13 @@ function VenueDetails() {
               </span>
 
             </form>
+            <VenuePlanningActions
+              key={venueId}
+              venue={selectedVenue}
+              period={buildVenuePeriod(eventDate, endDate, startTime, endTime)}
+              eventType={venueEventTypes[eventType]}
+              guests={guests}
+            />
           </aside>
 
         </div>
