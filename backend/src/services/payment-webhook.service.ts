@@ -1,8 +1,9 @@
-
 import { prisma } from "../config/database";
 import { verifyPaymobTransactionHmac } from "../utils/paymob-hmac";
 
 interface PaymobWebhookTransaction {
+  is_auth: boolean;
+  is_capture: boolean;
   id: string | number;
   amount_cents: string | number;
   currency: string;
@@ -47,6 +48,8 @@ function isWebhookTransaction(
       typeof value.integration_id === "string") &&
     (typeof value.order.id === "number" ||
       typeof value.order.id === "string") &&
+    typeof value.is_auth === "boolean" &&
+    typeof value.is_capture === "boolean" &&
     typeof value.success === "boolean" &&
     typeof value.pending === "boolean" &&
     typeof value.error_occured === "boolean" &&
@@ -104,8 +107,13 @@ export async function processPaymobWebhook(
   }
 
   if (
+    !/^\d+$/.test(String(transaction.id)) ||
+    !/^\d+$/.test(String(transaction.order.id)) ||
+    !/^\d+$/.test(String(transaction.amount_cents)) ||
     !Number.isSafeInteger(Number(transaction.id)) ||
+    Number(transaction.id) <= 0 ||
     !Number.isSafeInteger(Number(transaction.order.id)) ||
+    Number(transaction.order.id) <= 0 ||
     !Number.isSafeInteger(Number(transaction.amount_cents)) ||
     Number(transaction.amount_cents) <= 0
   ) {
@@ -118,7 +126,8 @@ export async function processPaymobWebhook(
   if (
     transaction.pending ||
     transaction.is_refunded ||
-    transaction.is_voided
+    transaction.is_voided ||
+    (transaction.is_auth && !transaction.is_capture)
   ) {
     return {
       processed: false,
@@ -181,6 +190,24 @@ export async function processPaymobWebhook(
   const succeeded =
     transaction.success && !transaction.error_occured;
 
+  if (!succeeded) {
+    const failureReason = "Paymob transaction failed; order remains pending until reconciliation or success.";
+    const result = await prisma.payment.updateMany({
+      where: {
+        id: payment.id,
+        status: "PENDING",
+        OR: [{ failureReason: null }, { failureReason: { not: failureReason } }]
+      },
+      data: { failureReason }
+    });
+
+    return {
+      processed: result.count > 0,
+      status: "PENDING",
+      paymentId: payment.id
+    };
+  }
+
   try {
     const result = await prisma.payment.updateMany({
       where: {
@@ -189,12 +216,10 @@ export async function processPaymobWebhook(
         providerTransactionId: null
       },
       data: {
-        status: succeeded ? "SUCCEEDED" : "FAILED",
+        status: "SUCCEEDED",
         providerTransactionId: transactionId,
-        paidAt: succeeded ? new Date() : null,
-        failureReason: succeeded
-          ? null
-          : "Paymob transaction failed."
+        paidAt: new Date(),
+        failureReason: null
       }
     });
 
@@ -217,7 +242,7 @@ export async function processPaymobWebhook(
 
     return {
       processed: true,
-      status: succeeded ? "SUCCEEDED" : "FAILED",
+      status: "SUCCEEDED",
       paymentId: payment.id
     };
   } catch (error) {

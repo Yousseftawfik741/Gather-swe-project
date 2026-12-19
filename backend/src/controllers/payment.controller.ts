@@ -1,14 +1,14 @@
-
 import type { Response, NextFunction } from "express";
 import type { AuthenticatedRequest } from "../middleware/auth.middleware";
 import {
   PaymentServiceError,
-  initiateBookingPayment
+  initiateBookingPayment,
+  getBookingPaymentStatus
 } from "../services/payment.service";
 import { z } from "zod";
 
-const initiatePaymentSchema = z.object({
-  type: z.literal("FULL"),
+const initiatePaymentSchema = z.strictObject({
+  type: z.enum(["FULL", "DEPOSIT"]),
   phoneNumber: z.string().trim().min(1).max(30)
 });
 
@@ -76,6 +76,37 @@ export async function initiateCustomerPayment(
         success: false,
         message: error.message
       });
+      return;
+    }
+
+    next(error);
+  }
+}
+
+export async function getCustomerPaymentStatus(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.userId) {
+      res.status(401).json({ success: false, message: "Authentication required" });
+      return;
+    }
+
+    const bookingId = req.params.bookingId;
+
+    if (typeof bookingId !== "string" || !z.uuid().safeParse(bookingId).success) {
+      res.status(400).json({ success: false, message: "Invalid booking ID" });
+      return;
+    }
+
+    const data = await getBookingPaymentStatus(req.userId, bookingId);
+
+    res.status(200).json({ success: true, data });
+  } catch (error) {
+    if (error instanceof PaymentServiceError) {
+      res.status(error.statusCode).json({ success: false, message: error.message });
       return;
     }
 
