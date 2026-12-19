@@ -1,6 +1,6 @@
+import { getPlanningOptionsFields } from './eventPlanningOptions';
 
 const STORAGE_KEY = 'gather.event-builder.draft.v1';
-
 const STORAGE_VERSION = 1;
 
 const initialEvent = {
@@ -144,22 +144,21 @@ function normalizeDraft(draft) {
     return createEmptyEventDraft();
   }
 
-  const currentStep = normalizeStep(
-    draft.currentStep
-  );
+  const currentStep = normalizeStep(draft.currentStep);
 
   const highestStep = Math.max(
     currentStep,
     normalizeStep(draft.highestStep)
   );
 
-  return {
-    event: normalizeEventFields(draft.event),
-    venue: normalizeVenueFields(draft.venue),
+  const event = normalizeEventFields(draft.event);
+  const venue = normalizeVenueFields(draft.venue);
+  const selectedServices = normalizeServices(draft.selectedServices);
 
-    selectedServices: normalizeServices(
-      draft.selectedServices
-    ),
+  return {
+    event,
+    venue,
+    selectedServices,
 
     expenses: normalizeExpenses(draft.expenses),
     guests: normalizeGuests(draft.guests),
@@ -167,11 +166,16 @@ function normalizeDraft(draft) {
     currentStep,
     highestStep,
 
+    ...getPlanningOptionsFields({
+      ...draft,
+      event,
+      venue,
+      selectedServices
+    }),
+
     savedAt:
       typeof draft.savedAt === 'string' &&
-      !Number.isNaN(
-        new Date(draft.savedAt).getTime()
-      )
+      !Number.isNaN(new Date(draft.savedAt).getTime())
         ? draft.savedAt
         : null
   };
@@ -179,8 +183,7 @@ function normalizeDraft(draft) {
 
 export function loadEventDraft() {
   try {
-    const storedDraft =
-      window.localStorage.getItem(STORAGE_KEY);
+    const storedDraft = window.localStorage.getItem(STORAGE_KEY);
 
     if (!storedDraft) {
       return {
@@ -285,7 +288,8 @@ export function hasEventDraftContent(draft) {
     hasVenueDetails ||
     normalizedDraft.selectedServices.length > 0 ||
     normalizedDraft.expenses.length > 0 ||
-    normalizedDraft.guests.length > 0
+    normalizedDraft.guests.length > 0 ||
+    Boolean(normalizedDraft.planningOptions)
   );
 }
 
