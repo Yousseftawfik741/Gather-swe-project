@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+
 import { EVENT_STATUSES } from '../../utils/eventCollectionStorage';
 import { getPlanningProgress } from '../../utils/eventPlanningProgress';
 
@@ -8,44 +10,55 @@ import {
 } from '../../utils/eventOccasions';
 
 import { venues } from '../../data/venues';
+
 import './EventCard.css';
+import './EventCardImages.css';
 
 const eventTypes = Object.freeze({
   WEDDING: {
     symbol: '\u2661',
-    theme: 'wedding'
+    theme: 'wedding',
+    image: '/images/wedding-marketplace/introduction/villa-wedding-couple.jpg'
   },
   BIRTHDAY: {
     symbol: '\u2726',
-    theme: 'birthday'
+    theme: 'birthday',
+    image: '/images/birthday-discovery/birthday-cake.jpg'
   },
   ENGAGEMENT: {
     symbol: '\u25C7',
-    theme: 'wedding'
+    theme: 'wedding',
+    image: '/images/wedding-discovery/romantic-couple.jpg'
   },
   BUSINESS: {
     symbol: '\u25C7',
-    theme: 'corporate'
+    theme: 'corporate',
+    image: '/images/corporate/corporate-hero.jpg'
   },
   CONFERENCE: {
     symbol: '\u2727',
-    theme: 'corporate'
+    theme: 'corporate',
+    image: '/images/corporate/corporate-hero.jpg'
   },
   GRADUATION: {
     symbol: '\u2726',
-    theme: 'other'
+    theme: 'other',
+    image: '/images/celebrations/graduation.png'
   },
   ANNIVERSARY: {
     symbol: '\u2661',
-    theme: 'wedding'
+    theme: 'wedding',
+    image: '/images/celebrations/celebrations-hero-5.jpg'
   },
   PRIVATE_PARTY: {
     symbol: '\u2727',
-    theme: 'other'
+    theme: 'other',
+    image: '/images/celebrations/celebrations-hero-6.jpg'
   },
   OTHER: {
     symbol: '\u2727',
-    theme: 'other'
+    theme: 'other',
+    image: '/images/celebrations/celebrations-hero.jpg'
   }
 });
 
@@ -92,6 +105,75 @@ function getGuestCount(event) {
   }`;
 }
 
+function EventCardCover({
+  eventType,
+  occasionLabel,
+  statusLabel
+}) {
+  const [failedImage, setFailedImage] = useState('');
+
+  const imagePath = eventType.image
+    ? `${process.env.PUBLIC_URL || ''}${eventType.image}`
+    : '';
+
+  const hasImage = Boolean(
+    imagePath &&
+    failedImage !== imagePath
+  );
+
+  return (
+    <div
+      className={[
+        'gather-event-card-cover',
+        `gather-event-card-cover--${eventType.theme}`,
+        hasImage ? 'gather-event-card-cover--photo' : ''
+      ].filter(Boolean).join(' ')}
+    >
+      {hasImage ? (
+        <>
+          <img
+            className="gather-event-card-photo"
+            src={imagePath}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailedImage(imagePath)}
+          />
+
+          <div
+            className="gather-event-card-photo-overlay"
+            aria-hidden="true"
+          />
+        </>
+      ) : (
+        <>
+          <div
+            className="gather-event-card-decoration"
+            aria-hidden="true"
+          />
+
+          <span
+            className="gather-event-card-symbol"
+            aria-hidden="true"
+          >
+            {eventType.symbol}
+          </span>
+        </>
+      )}
+
+      <span
+        className={`gather-event-card-status gather-event-card-status--${statusLabel.toLowerCase()}`}
+      >
+        {statusLabel}
+      </span>
+
+      <span className="gather-event-card-type">
+        {occasionLabel}
+      </span>
+    </div>
+  );
+}
+
 function EventCard({ record, onOpen }) {
   if (!record?.event) {
     return null;
@@ -107,10 +189,7 @@ function EventCard({ record, onOpen }) {
 
   const occasionLabel = getEventOccasionLabel(event);
 
-  const statusLabel = Object.hasOwn(
-    statusLabels,
-    status
-  )
+  const statusLabel = Object.hasOwn(statusLabels, status)
     ? statusLabels[status]
     : statusLabels[EVENT_STATUSES.DRAFT];
 
@@ -149,31 +228,11 @@ function EventCard({ record, onOpen }) {
 
   return (
     <article className="gather-event-card">
-      <div
-        className={`gather-event-card-cover gather-event-card-cover--${eventType.theme}`}
-      >
-        <div
-          className="gather-event-card-decoration"
-          aria-hidden="true"
-        />
-
-        <span
-          className="gather-event-card-symbol"
-          aria-hidden="true"
-        >
-          {eventType.symbol}
-        </span>
-
-        <span
-          className={`gather-event-card-status gather-event-card-status--${statusLabel.toLowerCase()}`}
-        >
-          {statusLabel}
-        </span>
-
-        <span className="gather-event-card-type">
-          {occasionLabel}
-        </span>
-      </div>
+      <EventCardCover
+        eventType={eventType}
+        occasionLabel={occasionLabel}
+        statusLabel={statusLabel}
+      />
 
       <div className="gather-event-card-content">
         <h3 className="gather-event-card-title">
@@ -291,6 +350,14 @@ function EventCard({ record, onOpen }) {
 
         {record.id && (
           <>
+            <Link
+              to={`/my-events/${encodeURIComponent(record.id)}/dashboard`}
+              className="gather-event-card-guests-action"
+              aria-label={`Open event dashboard for ${title}`}
+            >
+              Event Dashboard
+            </Link>
+
             <Link
               to={`/my-events/${encodeURIComponent(record.id)}/guests`}
               className="gather-event-card-guests-action"
