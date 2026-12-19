@@ -194,3 +194,70 @@ describe('Venue filtering and sorting', () => {
     expect(document.querySelectorAll('.venue-card')).toHaveLength(3);
   });
 });
+
+describe('Wedding Discovery URL integration', () => {
+  test('applies the location URL parameter', () => {
+    renderPage('/venues?occasion=wedding&location=Cairo');
+
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(2);
+    expect(screen.getByRole('heading', { name: 'The Grand Garden' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Royal Palace Hotel' })).toBeInTheDocument();
+  });
+
+  test('applies the numeric guest count URL parameter', () => {
+    renderPage('/venues?occasion=wedding&guestCount=250');
+
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(8);
+  });
+
+  test('applies a custom maximum price URL parameter', () => {
+    renderPage('/venues?occasion=wedding&maxPrice=50000');
+
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(3);
+  });
+
+  test('applies the venue type URL parameter', () => {
+    renderPage('/venues?occasion=wedding&venueType=Gardens');
+
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(4);
+  });
+
+  test('preserves and displays the requested event date', () => {
+    renderPage('/venues?occasion=wedding&date=2026-12-20');
+
+    expect(screen.getByText(/Requested event date: 2026-12-20/)).toBeInTheDocument();
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(10);
+  });
+
+  test('applies multiple URL parameters together', () => {
+    renderPage('/venues?occasion=wedding&location=Cairo&guestCount=250');
+
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(2);
+  });
+
+  test('preserves the wedding occasion when clearing filters', () => {
+    renderPage('/venues?occasion=wedding&location=Cairo');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear all filters' }));
+
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(10);
+    expect(screen.getByRole('heading', { name: 'The Grand Garden' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Azure Beach Resort' })).toBeInTheDocument();
+  });
+  test('does not display wedding-only venues for birthday occasion', () => {
+    renderPage('/venues?occasion=birthday');
+
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(0);
+    expect(screen.getByRole('heading', { name: 'No venues found' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'The Grand Garden' })).not.toBeInTheDocument();
+  });
+
+  test('preserves birthday occasion when clearing filters', () => {
+    renderPage('/venues?occasion=birthday&location=Cairo');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(0);
+    expect(screen.getByRole('heading', { name: 'No venues found' })).toBeInTheDocument();
+  });
+});

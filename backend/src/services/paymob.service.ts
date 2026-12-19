@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 
 export interface PaymobBillingData {
@@ -29,7 +28,7 @@ export interface PaymobCheckoutResult {
 }
 
 export class PaymobServiceError extends Error {
-  constructor(message: string, public statusCode: number) {
+  constructor(message: string, public statusCode: number, public outcomeUncertain = false) {
     super(message);
     this.name = "PaymobServiceError";
   }
@@ -158,20 +157,23 @@ export async function createPaymobIntention(
           "Content-Type": "application/json"
         },
         body: JSON.stringify(payload),
+        redirect: "error",
         signal: AbortSignal.timeout(15000)
       }
     );
   } catch {
     throw new PaymobServiceError(
-      "Could not connect to Paymob",
-      502
+      "Could not confirm the Paymob payment intention",
+      502,
+      true
     );
   }
 
   if (!response.ok) {
     throw new PaymobServiceError(
       "Paymob could not create the payment intention",
-      502
+      502,
+      ![400, 401, 403, 404, 422].includes(response.status)
     );
   }
 
@@ -182,18 +184,24 @@ export async function createPaymobIntention(
   } catch {
     throw new PaymobServiceError(
       "Invalid response received from Paymob",
-      502
+      502,
+      true
     );
   }
 
   if (
+    !result ||
     typeof result.id !== "string" ||
+    !result.id.trim() ||
     typeof result.client_secret !== "string" ||
-    !Number.isSafeInteger(result.intention_order_id)
+    !result.client_secret.trim() ||
+    !Number.isSafeInteger(result.intention_order_id) ||
+    result.intention_order_id <= 0
   ) {
     throw new PaymobServiceError(
       "Paymob returned an incomplete payment intention",
-      502
+      502,
+      true
     );
   }
 

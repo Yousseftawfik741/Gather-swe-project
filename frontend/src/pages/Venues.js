@@ -19,6 +19,77 @@ const venueTypes = [
 
 const PAGE_LIMIT = 50;
 
+const venueTypeAliases = {
+  HOTEL: 'Hotels',
+  WEDDING_HALL: 'Wedding Halls',
+  BALLROOM: 'Wedding Halls',
+  GARDEN: 'Gardens',
+  BEACH_RESORT: 'Beach Resorts',
+  CONFERENCE_HALL: 'Conference Halls',
+  OUTDOOR: 'Outdoor Venues',
+  RESTAURANT: 'Restaurants',
+  OTHER: 'Other'
+};
+
+function normalizeText(value) {
+  return String(value ?? '').trim().toLowerCase();
+}
+
+function normalizeVenueType(value) {
+  const normalized = String(value ?? '').trim();
+
+  if (!normalized) {
+    return '';
+  }
+
+  const alias = venueTypeAliases[
+    normalized.toUpperCase().replace(/[\s-]+/g, '_')
+  ];
+
+  if (alias) {
+    return alias;
+  }
+
+  return venueTypes.find(
+    (type) => normalizeText(type) === normalizeText(normalized)
+  ) || normalized;
+}
+
+function parsePositiveNumber(value) {
+  if (value === null || value === undefined || String(value).trim() === '') {
+    return null;
+  }
+
+  const number = Number(value);
+
+  return Number.isFinite(number) && number > 0 ? number : null;
+}
+
+function getInitialFilters(searchParams) {
+  const requestedGuestCount = parsePositiveNumber(
+    searchParams.get('guestCount')
+  );
+
+  const requestedMaxPrice = parsePositiveNumber(
+    searchParams.get('maxPrice')
+  );
+
+  const requestedLocation = searchParams.get('location') || '';
+  const requestedVenueType = normalizeVenueType(
+    searchParams.get('venueType')
+  );
+
+  return {
+    location: requestedLocation || 'All Locations',
+    venueType: requestedVenueType || 'All Types',
+    guestCount: requestedGuestCount,
+    maxPrice: requestedMaxPrice
+      ? String(requestedMaxPrice)
+      : 'Any Price',
+    date: searchParams.get('date') || ''
+  };
+}
+
 async function fetchAllBackendVenues() {
   const firstPage = await getVenues({
     page: 1,
@@ -53,9 +124,26 @@ async function fetchAllBackendVenues() {
 }
 
 function Venues() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const [backendVenues, setBackendVenues] = useState([]);
   const [isLoadingBackend, setIsLoadingBackend] = useState(true);
   const [backendError, setBackendError] = useState(false);
+
+  const initialFilters = getInitialFilters(searchParams);
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [location, setLocation] = useState(initialFilters.location);
+  const [venueType, setVenueType] = useState(initialFilters.venueType);
+  const [capacity, setCapacity] = useState('Any Capacity');
+  const [maxPrice, setMaxPrice] = useState(initialFilters.maxPrice);
+  const [guestCount, setGuestCount] = useState(initialFilters.guestCount);
+  const [eventDate, setEventDate] = useState(initialFilters.date);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [viewMode, setViewMode] = useState('list');
+  const [sortBy, setSortBy] = useState('recommended');
+
+  const occasion = normalizeText(searchParams.get('occasion'));
 
   useEffect(() => {
     let isMounted = true;
@@ -90,6 +178,16 @@ function Venues() {
     };
   }, []);
 
+  useEffect(() => {
+    const filters = getInitialFilters(searchParams);
+
+    setLocation(filters.location);
+    setVenueType(filters.venueType);
+    setGuestCount(filters.guestCount);
+    setMaxPrice(filters.maxPrice);
+    setEventDate(filters.date);
+  }, [searchParams]);
+
   const allVenues = useMemo(
     () => [
       ...demoVenues.map((venue) => ({
@@ -101,21 +199,11 @@ function Venues() {
     [backendVenues]
   );
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const [location, setLocation] = useState('All Locations');
-  const [venueType, setVenueType] = useState('All Types');
-  const [capacity, setCapacity] = useState('Any Capacity');
-  const [maxPrice, setMaxPrice] = useState('Any Price');
-  const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [viewMode, setViewMode] = useState('list');
-  const [sortBy, setSortBy] = useState('recommended');
-  const [searchParams] = useSearchParams();
-  const occasion = (searchParams.get('occasion') || '').trim().toLowerCase();
-
   const getVenueLocation = (venue) =>
     venue.location || [venue.address, venue.city].filter(Boolean).join(', ');
 
-  const getVenueLocationFilter = (venue) => venue.city || venue.location || '';
+  const getVenueLocationFilter = (venue) =>
+    venue.city || venue.location || '';
 
   const locations = useMemo(
     () => [
@@ -124,6 +212,53 @@ function Venues() {
     ],
     [allVenues]
   );
+
+  const availableLocations = useMemo(() => {
+    if (
+      location !== 'All Locations' &&
+      !locations.some(
+        (item) => normalizeText(item) === normalizeText(location)
+      )
+    ) {
+      return [locations[0], location, ...locations.slice(1)];
+    }
+
+    return locations;
+  }, [locations, location]);
+
+  const availableVenueTypes = useMemo(() => {
+    if (
+      venueType !== 'All Types' &&
+      !venueTypes.some(
+        (item) => normalizeText(item) === normalizeText(venueType)
+      )
+    ) {
+      return [...venueTypes, venueType];
+    }
+
+    return venueTypes;
+  }, [venueType]);
+
+  const availablePriceOptions = useMemo(() => {
+    const options = [
+      { value: 'Any Price', label: 'Any Price' },
+      { value: '50000', label: 'Up to 50,000 EGP' },
+      { value: '75000', label: 'Up to 75,000 EGP' },
+      { value: '100000', label: 'Up to 100,000 EGP' }
+    ];
+
+    if (
+      maxPrice !== 'Any Price' &&
+      !options.some((option) => option.value === maxPrice)
+    ) {
+      options.push({
+        value: maxPrice,
+        label: `Up to ${Number(maxPrice).toLocaleString()} EGP`
+      });
+    }
+
+    return options;
+  }, [maxPrice]);
 
   const filteredVenues = useMemo(() => {
     const results = allVenues.filter((venue) => {
@@ -141,21 +276,33 @@ function Venues() {
         searchTerm.trim().toLowerCase()
       );
 
+      const venueLocation = normalizeText(getVenueLocationFilter(venue));
+
       const matchesLocation =
-        location === 'All Locations' || getVenueLocationFilter(venue) === location;
+        location === 'All Locations' ||
+        venueLocation === normalizeText(location);
+
+      const venueOccasions = (venue.occasions || []).map(normalizeText);
 
       const matchesOccasion =
-        !occasion || (venue.occasions || []).some(
-          (item) => String(item).toLowerCase() === occasion
-        );
+        !occasion ||
+        venueOccasions.includes(occasion);
+
+      const normalizedVenueType = normalizeVenueType(
+        venue.type || venue.sourceType
+      );
 
       const matchesType =
         venueType === 'All Types' ||
-        venue.type === venueType ||
+        normalizedVenueType === venueType ||
         (venueType === 'Outdoor Venues' &&
-          ['Gardens', 'Beach Resorts', 'Outdoor'].includes(venue.sourceType || venue.type)) ||
+          ['Gardens', 'Beach Resorts', 'Outdoor'].includes(
+            venue.sourceType || venue.type
+          )) ||
         (venueType === 'Wedding Halls' &&
-          ['Hotels', 'Ballrooms'].includes(venue.sourceType || venue.type));
+          ['Hotels', 'Ballrooms'].includes(
+            venue.sourceType || venue.type
+          ));
 
       const matchesCapacity =
         capacity === 'Any Capacity' ||
@@ -166,9 +313,13 @@ function Venues() {
           venue.capacity >= 301 && venue.capacity <= 500) ||
         (capacity === '500+' && venue.capacity > 500);
 
+      const matchesRequestedGuestCount =
+        guestCount === null ||
+        Number(venue.capacity) >= guestCount;
+
       const matchesPrice =
         maxPrice === 'Any Price' ||
-        venue.price <= Number(maxPrice);
+        Number(venue.price) <= Number(maxPrice);
 
       return (
         matchesSearch &&
@@ -176,6 +327,7 @@ function Venues() {
         matchesOccasion &&
         matchesType &&
         matchesCapacity &&
+        matchesRequestedGuestCount &&
         matchesPrice
       );
     });
@@ -193,7 +345,17 @@ function Venues() {
     }
 
     return results;
-  }, [allVenues, searchTerm, location, venueType, capacity, maxPrice, sortBy, occasion]);
+  }, [
+    allVenues,
+    searchTerm,
+    location,
+    venueType,
+    capacity,
+    maxPrice,
+    guestCount,
+    sortBy,
+    occasion
+  ]);
 
   const resetFilters = () => {
     setSearchTerm('');
@@ -201,7 +363,28 @@ function Venues() {
     setVenueType('All Types');
     setCapacity('Any Capacity');
     setMaxPrice('Any Price');
+    setGuestCount(null);
+    setEventDate('');
     setSortBy('recommended');
+    const nextParams = new URLSearchParams();
+
+    if (occasion) {
+      nextParams.set('occasion', occasion);
+    }
+
+    setSearchParams(nextParams);
+  };
+
+  const updateFilterParameter = (key, value) => {
+    const nextParams = new URLSearchParams(searchParams);
+
+    if (value === null || value === undefined || value === '') {
+      nextParams.delete(key);
+    } else {
+      nextParams.set(key, String(value));
+    }
+
+    setSearchParams(nextParams);
   };
 
   return (
@@ -244,8 +427,19 @@ function Venues() {
           <div className="venues-filter-grid">
             <label className="venues-filter-field">
               <span>Location</span>
-              <select value={location} onChange={(event) => setLocation(event.target.value)}>
-                {locations.map((item) => (
+              <select
+                value={location}
+                onChange={(event) => {
+                  setLocation(event.target.value);
+                  updateFilterParameter(
+                    'location',
+                    event.target.value === 'All Locations'
+                      ? null
+                      : event.target.value
+                  );
+                }}
+              >
+                {availableLocations.map((item) => (
                   <option key={item} value={item}>{item}</option>
                 ))}
               </select>
@@ -253,8 +447,19 @@ function Venues() {
 
             <label className="venues-filter-field">
               <span>Venue type</span>
-              <select value={venueType} onChange={(event) => setVenueType(event.target.value)}>
-                {venueTypes.map((item) => (
+              <select
+                value={venueType}
+                onChange={(event) => {
+                  setVenueType(event.target.value);
+                  updateFilterParameter(
+                    'venueType',
+                    event.target.value === 'All Types'
+                      ? null
+                      : event.target.value
+                  );
+                }}
+              >
+                {availableVenueTypes.map((item) => (
                   <option key={item} value={item}>{item}</option>
                 ))}
               </select>
@@ -262,7 +467,10 @@ function Venues() {
 
             <label className="venues-filter-field">
               <span>Guest capacity</span>
-              <select value={capacity} onChange={(event) => setCapacity(event.target.value)}>
+              <select
+                value={capacity}
+                onChange={(event) => setCapacity(event.target.value)}
+              >
                 <option>Any Capacity</option>
                 <option>Up to 100</option>
                 <option>101-300</option>
@@ -273,11 +481,22 @@ function Venues() {
 
             <label className="venues-filter-field">
               <span>Maximum price</span>
-              <select value={maxPrice} onChange={(event) => setMaxPrice(event.target.value)}>
-                <option value="Any Price">Any Price</option>
-                <option value="50000">Up to 50,000 EGP</option>
-                <option value="75000">Up to 75,000 EGP</option>
-                <option value="100000">Up to 100,000 EGP</option>
+              <select
+                value={maxPrice}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setMaxPrice(value);
+                  updateFilterParameter(
+                    'maxPrice',
+                    value === 'Any Price' ? null : value
+                  );
+                }}
+              >
+                {availablePriceOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
               </select>
             </label>
           </div>
@@ -337,6 +556,12 @@ function Venues() {
               </span>
               <h2>Discover beautiful venues</h2>
               <p>{filteredVenues.length} venues found</p>
+
+              {eventDate && (
+                <p role="status">
+                  Requested event date: {eventDate}. Venue availability has not been confirmed.
+                </p>
+              )}
 
               {isLoadingBackend && (
                 <p role="status">

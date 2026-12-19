@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 import assert from "node:assert/strict";
 import { createHmac, randomUUID, randomInt } from "node:crypto";
@@ -98,8 +97,6 @@ async function createPayment() {
   const eventId = randomUUID();
   const bookingId = randomUUID();
 
-  // Each test gets its own event to satisfy the
-  // one_active_venue_booking_per_event constraint.
   await prisma.event.create({
     data: {
       id: eventId,
@@ -268,7 +265,7 @@ test("Accept successful payment webhook", async () => {
   assert.equal(stored.failureReason, null);
 });
 
-test("Process failed payment webhook", async () => {
+test("Record failed transaction without releasing pending order", async () => {
   const { payment, tx } = await createPayment();
 
   tx.success = false;
@@ -277,11 +274,11 @@ test("Process failed payment webhook", async () => {
   const result = await processPaymobWebhook(tx, sign(tx));
 
   assert.equal(result.processed, true);
-  assert.equal(result.status, "FAILED");
+  assert.equal(result.status, "PENDING");
 
   const stored = await storedPayment(payment.id);
 
-  assert.equal(stored.status, "FAILED");
+  assert.equal(stored.status, "PENDING");
   assert.equal(stored.paidAt, null);
   assert.ok(stored.failureReason);
 });
@@ -479,4 +476,39 @@ test("Reject missing transaction", async () => {
     ),
     expectedError(401)
   );
+});
+
+test("Accept a later successful transaction on the same pending order", async () => {
+  const { payment, tx } = await createPayment();
+  tx.success = false;
+  tx.error_occured = true;
+  await processPaymobWebhook(tx, sign(tx));
+  const duplicate = await processPaymobWebhook(tx, sign(tx));
+  assert.equal(duplicate.processed, false);
+  tx.id = randomInt(100000000, 999999999);
+  tx.success = true;
+  tx.error_occured = false;
+  const result = await processPaymobWebhook(tx, sign(tx));
+  assert.equal(result.status, "SUCCEEDED");
+  const stored = await storedPayment(payment.id);
+  assert.equal(stored.status, "SUCCEEDED");
+  assert.equal(stored.failureReason, null);
+  assert.equal(stored.providerTransactionId, String(tx.id));
+});
+
+test("Ignore authorization-only callbacks", async () => {
+  const { payment, tx } = await createPayment();
+  tx.is_auth = true;
+  tx.is_capture = false;
+  const result = await processPaymobWebhook(tx, sign(tx));
+  assert.equal(result.processed, false);
+  assert.equal((await storedPayment(payment.id)).status, "PENDING");
+});
+
+test("Reject malformed signed minor-unit amount", async () => {
+  const { payment, tx } = await createPayment();
+  const invalid = { ...tx, amount_cents: "5e5" };
+  const signed = sign(invalid as unknown as Transaction);
+  await assert.rejects(() => processPaymobWebhook(invalid, signed), expectedError(400));
+  assert.equal((await storedPayment(payment.id)).status, "PENDING");
 });

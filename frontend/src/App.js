@@ -24,6 +24,7 @@ import ServiceProviderDetails from './pages/ServiceProviderDetails';
 import EventBuilder from './pages/EventBuilder';
 import MyEvents from './pages/MyEvents';
 import GuestManagement from './pages/GuestManagement';
+import BudgetManagement from './pages/BudgetManagement';
 
 import { AuthProvider } from './context/AuthContext';
 import GuestRoute from './routing/GuestRoute';
@@ -155,6 +156,11 @@ function App() {
           <Route
             path="/my-events/:eventId/guests"
             element={<GuestManagement />}
+          />
+
+          <Route
+            path="/my-events/:eventId/budget"
+            element={<BudgetManagement />}
           />
 
           <Route
