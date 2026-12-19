@@ -1,4 +1,3 @@
-
 import {
   assertResourceAvailability,
   AvailabilityServiceError,
@@ -133,232 +132,258 @@ async function assertBookingAvailability(
   }
 }
 
-export async function createBooking(
-  customerId: string,
-  input: CreateBookingInput
+type InternalBookingInput = CreateBookingInput & {
+  venuePackageId?: string
+};
+
+async function assertServiceResourceFree(
+  tx: Prisma.TransactionClient,
+  serviceId: string,
+  startAt: Date,
+  endAt: Date
 ) {
-  return withSerializableRetry(async (tx) => {
-    const event = await tx.event.findFirst({
-      where: {
-        id: input.eventId,
-        ownerId: customerId
-      }
-    });
+  await assertBookingAvailability("service", serviceId, startAt, endAt, tx);
 
-    if (!event) {
-      throw new BookingServiceError("Event not found", 404);
+  const directBookings = await tx.booking.findMany({
+    where: {
+      servicePackage: {
+        is: { serviceId }
+      },
+      status: { in: [...ACTIVE_BOOKING_STATUSES] },
+      scheduledAt: { lt: endAt }
+    },
+    select: {
+      scheduledAt: true,
+      serviceDurationMinutes: true,
+      servicePackage: {
+        select: { durationMinutes: true }
+      }
     }
+  });
 
-    const scheduledAt = new Date(input.scheduledAt);
+  const directConflict = directBookings.some((booking) =>
+    booking.scheduledAt < endAt &&
+    getServiceEndDate(
+      booking.scheduledAt,
+      booking.serviceDurationMinutes ?? booking.servicePackage?.durationMinutes ?? DEFAULT_SERVICE_DURATION_MINUTES
+    ) > startAt
+  );
 
-    if (input.venueId) {
-      const venue = await tx.venue.findFirst({
-        where: {
-          id: input.venueId,
-          isActive: true,
-          isModerationActive: true,
-          provider: {
-            status: "APPROVED",
-            user: {
-              isActive: true,
-              role: "PROVIDER"
-            }
-          },
-          supportedEventTypes: {
-            has: event.type
-          }
-        },
-        include: {
-          provider: {
-            select: {
-              userId: true
-            }
-          }
-        }
-      });
+  const includedConflict = await tx.bookingIncludedService.findFirst({
+    where: {
+      servicePackage: { serviceId },
+      booking: {
+        status: { in: [...ACTIVE_BOOKING_STATUSES] }
+      },
+      startAt: { lt: endAt },
+      endAt: { gt: startAt }
+    },
+    select: { id: true }
+  });
 
-      if (!venue) {
-        throw new BookingServiceError(
-          "Venue unavailable or does not support this event type",
-          404
-        );
-      }
+  if (directConflict || includedConflict) {
+    throw new BookingServiceError(
+      "Service package is already booked during this period",
+      409
+    );
+  }
+}
 
-      const requestedStart = event.startDate;
-      const requestedEnd = getVenueEndDate(
-        event.startDate,
-        event.endDate
-      );
-
-      await assertBookingAvailability(
-        "venue",
-        venue.id,
-        requestedStart,
-        requestedEnd,
-        tx
-      );
-
-      const existingBookings = await tx.booking.findMany({
-        where: {
-          venueId: venue.id,
-          status: {
-            in: [...ACTIVE_BOOKING_STATUSES]
-          },
-          event: {
-            startDate: {
-              lt: requestedEnd
-            }
-          }
-        },
-        include: {
-          event: true
-        }
-      });
-
-      const hasConflict = existingBookings.some((booking) => {
-        const existingStart = booking.event.startDate;
-        const existingEnd = getVenueEndDate(
-          existingStart,
-          booking.event.endDate
-        );
-
-        return (
-          existingStart < requestedEnd &&
-          existingEnd > requestedStart
-        );
-      });
-
-      if (hasConflict) {
-        throw new BookingServiceError(
-          "Venue is already booked during this event period",
-          409
-        );
-      }
-
-      const booking = await tx.booking.create({
-        data: {
-          eventId: event.id,
-          venueId: venue.id,
-          totalPrice: venue.price,
-          currency: venue.currency,
-          scheduledAt
-        },
-        include: {
-          venue: true,
-          event: true
-        }
-      });
-
-      await createBookingNotification(
-        tx,
-        venue.provider.userId,
-        booking.id,
-        "BOOKING_REQUESTED"
-      );
-
-      return booking;
+export async function createBookingInTransaction(
+  customerId: string,
+  input: InternalBookingInput,
+  tx: Prisma.TransactionClient
+) {
+  const event = await tx.event.findFirst({
+    where: {
+      id: input.eventId,
+      ownerId: customerId
     }
+  });
 
-    const servicePackage = await tx.servicePackage.findFirst({
+  if (!event) {
+    throw new BookingServiceError("Event not found", 404);
+  }
+
+  if (
+    Boolean(input.venueId) === Boolean(input.servicePackageId) ||
+    (input.venuePackageId && !input.venueId)
+  ) {
+    throw new BookingServiceError(
+      "Select exactly one venue or service package",
+      400
+    );
+  }
+
+  const scheduledAt = new Date(input.scheduledAt);
+
+  if (!Number.isFinite(scheduledAt.getTime())) {
+    throw new BookingServiceError("Invalid scheduled date", 400);
+  }
+
+  if (input.venueId) {
+    const venue = await tx.venue.findFirst({
       where: {
-        id: input.servicePackageId,
+        id: input.venueId,
         isActive: true,
-        service: {
-          isActive: true,
-          isModerationActive: true,
-          provider: {
-            status: "APPROVED",
-            user: {
-              isActive: true,
-              role: "PROVIDER"
-            }
-          }
-        }
+        isModerationActive: true,
+        provider: { status: "APPROVED", user: { isActive: true, role: "PROVIDER" } },
+        supportedEventTypes: { has: event.type }
       },
       include: {
-        service: {
-          include: {
-            provider: {
-              select: {
-                userId: true
-              }
-            }
-          }
-        }
+        provider: { select: { userId: true } }
       }
     });
 
-    if (!servicePackage) {
+    if (!venue) {
       throw new BookingServiceError(
-        "Service package unavailable",
+        "Venue unavailable or does not support this event type",
         404
       );
     }
 
-    const serviceDurationMinutes =
-      servicePackage.durationMinutes ??
-      DEFAULT_SERVICE_DURATION_MINUTES;
-
-    const requestedStart = scheduledAt;
-    const requestedEnd = getServiceEndDate(
-      scheduledAt,
-      serviceDurationMinutes
-    );
+    const requestedStart = event.startDate;
+    const requestedEnd = getVenueEndDate(event.startDate, event.endDate);
 
     await assertBookingAvailability(
-      "service",
-      servicePackage.service.id,
-      requestedStart,
-      requestedEnd,
-      tx
+      "venue", venue.id, requestedStart, requestedEnd, tx
     );
 
     const existingBookings = await tx.booking.findMany({
       where: {
-        servicePackage: {
-          is: {
-            serviceId: servicePackage.service.id
-          }
-        },
-        status: {
-          in: [...ACTIVE_BOOKING_STATUSES]
-        },
-        scheduledAt: {
-          lt: requestedEnd
-        }
+        venueId: venue.id,
+        status: { in: [...ACTIVE_BOOKING_STATUSES] },
+        event: { startDate: { lt: requestedEnd } }
       },
-      select: {
-        scheduledAt: true,
-        serviceDurationMinutes: true,
-        servicePackage: {
-          select: {
-            durationMinutes: true
+      include: { event: true }
+    });
+
+    if (existingBookings.some((booking) =>
+      booking.event.startDate < requestedEnd &&
+      getVenueEndDate(booking.event.startDate, booking.event.endDate) > requestedStart
+    )) {
+      throw new BookingServiceError(
+        "Venue is already booked during this event period",
+        409
+      );
+    }
+
+    const otherVenue = await tx.booking.findFirst({
+      where: {
+        eventId: event.id,
+        venueId: { not: null },
+        status: { in: [...ACTIVE_BOOKING_STATUSES] }
+      },
+      select: { id: true }
+    });
+
+    if (otherVenue) {
+      throw new BookingServiceError(
+        "Event already has an active venue booking",
+        409
+      );
+    }
+
+    let price = venue.price;
+    let currency = venue.currency;
+    let packageId: string | null = null;
+    const includedServices: Array<{
+      servicePackageId: string;
+      serviceName: string;
+      servicePackageName: string;
+      startAt: Date;
+      endAt: Date;
+    }> = [];
+
+    if (input.venuePackageId) {
+      const venuePackage = await tx.venuePackage.findFirst({
+        where: {
+          id: input.venuePackageId,
+          venueId: venue.id,
+          isActive: true
+        },
+        include: {
+          services: {
+            include: {
+              servicePackage: {
+                include: {
+                  service: true
+                }
+              }
+            },
+            orderBy: { servicePackageId: "asc" }
           }
         }
+      });
+
+      if (!venuePackage) {
+        throw new BookingServiceError("Venue package unavailable", 404);
       }
-    });
 
-    const hasConflict = existingBookings.some((booking) => {
-      const existingStart = booking.scheduledAt;
-      const existingDuration =
-        booking.serviceDurationMinutes ??
-        booking.servicePackage?.durationMinutes ??
-        DEFAULT_SERVICE_DURATION_MINUTES;
+      if (scheduledAt.getTime() !== requestedStart.getTime()) {
+        throw new BookingServiceError(
+          "Venue package must use the event start date",
+          409
+        );
+      }
 
-      const existingEnd = getServiceEndDate(
-        existingStart,
-        existingDuration
-      );
+      price = venuePackage.price;
+      currency = venuePackage.currency;
+      packageId = venuePackage.id;
+      const includedServiceIds = new Set<string>();
 
-      return (
-        existingStart < requestedEnd &&
-        existingEnd > requestedStart
-      );
-    });
+      for (const member of venuePackage.services) {
+        const servicePackage = member.servicePackage;
+        const service = servicePackage.service;
+        const duration = servicePackage.durationMinutes ?? DEFAULT_SERVICE_DURATION_MINUTES;
+        const endAt = getServiceEndDate(requestedStart, duration);
 
-    if (hasConflict) {
+        if (
+          !servicePackage.isActive ||
+          !service.isActive ||
+          !service.isModerationActive ||
+          service.providerId !== venue.providerId ||
+          !service.supportedEventTypes.includes(event.type)
+        ) {
+          throw new BookingServiceError(
+            "Venue package contains an unavailable or incompatible service",
+            409
+          );
+        }
+
+        if (duration <= 0 || endAt > requestedEnd) {
+          throw new BookingServiceError(
+            "Included service exceeds the venue event period or has an invalid duration",
+            409
+          );
+        }
+
+        if (includedServiceIds.has(service.id)) {
+          throw new BookingServiceError(
+            "Venue package contains overlapping offerings of the same service",
+            409
+          );
+        }
+
+        includedServiceIds.add(service.id);
+
+        await assertServiceResourceFree(
+          tx, service.id, requestedStart, endAt
+        );
+
+        includedServices.push({
+          servicePackageId: servicePackage.id,
+          serviceName: service.name,
+          servicePackageName: servicePackage.name,
+          startAt: requestedStart,
+          endAt
+        });
+      }
+    }
+
+    if (currency !== event.currency) {
       throw new BookingServiceError(
-        "Service package is already booked during this period",
+        "Booking currency does not match the event currency",
         409
       );
     }
@@ -366,31 +391,102 @@ export async function createBooking(
     const booking = await tx.booking.create({
       data: {
         eventId: event.id,
-        servicePackageId: servicePackage.id,
-        serviceDurationMinutes,
-        totalPrice: servicePackage.price,
-        currency: servicePackage.currency,
-        scheduledAt
+        venueId: venue.id,
+        venuePackageId: packageId,
+        totalPrice: price,
+        currency,
+        scheduledAt,
+        ...(includedServices.length
+          ? { includedServices: { create: includedServices } }
+          : {})
       },
       include: {
-        servicePackage: {
-          include: {
-            service: true
-          }
-        },
+        venue: true,
+        venuePackage: true,
+        includedServices: true,
         event: true
       }
     });
 
     await createBookingNotification(
-      tx,
-      servicePackage.service.provider.userId,
-      booking.id,
-      "BOOKING_REQUESTED"
+      tx, venue.provider.userId, booking.id, "BOOKING_REQUESTED"
     );
 
     return booking;
+  }
+
+  const servicePackage = await tx.servicePackage.findFirst({
+    where: {
+      id: input.servicePackageId,
+      isActive: true,
+      service: {
+        isActive: true,
+        isModerationActive: true,
+        provider: { status: "APPROVED", user: { isActive: true, role: "PROVIDER" } }
+      }
+    },
+    include: {
+      service: {
+        include: {
+          provider: { select: { userId: true } }
+        }
+      }
+    }
   });
+
+  if (!servicePackage) {
+    throw new BookingServiceError("Service package unavailable", 404);
+  }
+
+  if (servicePackage.currency !== event.currency) {
+    throw new BookingServiceError(
+      "Booking currency does not match the event currency",
+      409
+    );
+  }
+
+  const serviceDurationMinutes = servicePackage.durationMinutes ?? DEFAULT_SERVICE_DURATION_MINUTES;
+  if (serviceDurationMinutes <= 0) {
+    throw new BookingServiceError("Service duration is invalid", 409);
+  }
+
+  const requestedEnd = getServiceEndDate(
+    scheduledAt, serviceDurationMinutes
+  );
+
+  await assertServiceResourceFree(
+    tx, servicePackage.serviceId, scheduledAt, requestedEnd
+  );
+
+  const booking = await tx.booking.create({
+    data: {
+      eventId: event.id,
+      servicePackageId: servicePackage.id,
+      serviceDurationMinutes,
+      totalPrice: servicePackage.price,
+      currency: servicePackage.currency,
+      scheduledAt
+    },
+    include: {
+      servicePackage: { include: { service: true } },
+      event: true
+    }
+  });
+
+  await createBookingNotification(
+    tx, servicePackage.service.provider.userId, booking.id, "BOOKING_REQUESTED"
+  );
+
+  return booking;
+}
+
+export async function createBooking(
+  customerId: string,
+  input: CreateBookingInput
+) {
+  return withSerializableRetry((tx) =>
+    createBookingInTransaction(customerId, input, tx)
+  );
 }
 
 export async function getCustomerBookings(customerId: string) {

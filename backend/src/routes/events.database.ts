@@ -1,4 +1,9 @@
 import { Router } from "express";
+import { registerGuestInvitationRoutes } from "./guest-invitation.routes";
+import { registerEventPlanningRoutes } from "./event-planning.routes";
+import { registerEventSelectionRoutes } from "./event-selection.routes";
+import { registerEventBudgetRoutes } from "./event-budget.routes";
+import { registerEventExpenseRoutes } from "./event-expense.routes";
 import type { Request, RequestHandler } from "express";
 import {
   eventSchema,
@@ -9,7 +14,8 @@ import {
   getEvents,
   getEventById,
   updateEvent,
-  deleteEvent
+  deleteEvent,
+  EventLifecycleError
 } from "../services/event.service";
 
 export function createEventsRouter(
@@ -34,6 +40,12 @@ export function createEventsRouter(
     res.locals.ownerId = ownerId;
     next();
   });
+
+  registerEventSelectionRoutes(router, "event");
+  registerEventPlanningRoutes(router, "event");
+  registerGuestInvitationRoutes(router);
+  registerEventBudgetRoutes(router);
+  registerEventExpenseRoutes(router);
 
   router.get("/", async (_req, res) => {
     try {
@@ -171,6 +183,14 @@ export function createEventsRouter(
         res.status(404).json({
           success: false,
           message: "Event not found"
+        });
+        return;
+      }
+
+      if (error instanceof EventLifecycleError) {
+        res.status(error.statusCode).json({
+          success: false,
+          message: error.message
         });
         return;
       }

@@ -3,6 +3,7 @@ import type { Prisma } from "../generated/prisma/client";
 
 import {
   AvailabilityServiceError,
+  getIncludedServiceBookingIntervals,
   type AvailabilityResource
 } from "./availability.service";
 
@@ -155,7 +156,7 @@ async function getActiveBookingIntervals(
 
   const now = Date.now();
 
-  return bookings
+  const intervals = bookings
     .map((booking) => {
       if (resource === "venue") {
         return {
@@ -173,7 +174,7 @@ async function getActiveBookingIntervals(
         startAt: booking.scheduledAt,
         endAt: new Date(
           booking.scheduledAt.getTime() +
-            (booking.servicePackage?.durationMinutes ??
+            (booking.serviceDurationMinutes ?? booking.servicePackage?.durationMinutes ??
               120) *
               60 *
               1000
@@ -183,6 +184,16 @@ async function getActiveBookingIntervals(
     .filter(
       (interval) => interval.endAt.getTime() > now
     );
+
+  if (resource === "service") {
+    const included = await getIncludedServiceBookingIntervals(tx, resourceId);
+    intervals.push(
+      ...included.filter((interval) => interval.endAt.getTime() > now)
+    );
+  }
+
+  return intervals;
+
 }
 
 async function protectExistingBookings(

@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { registerEventPlanningRoutes } from "./event-planning.routes";
+import { registerEventSelectionRoutes } from "./event-selection.routes";
 import type { Request, RequestHandler } from "express";
 
 import {
@@ -39,6 +41,9 @@ export function createEventDraftsRouter(
     res.locals.ownerId = ownerId;
     next();
   });
+
+  registerEventSelectionRoutes(router, "draft");
+  registerEventPlanningRoutes(router, "draft");
 
   router.post("/", async (req, res) => {
     const validation = eventDraftSchema.safeParse(req.body);
@@ -225,6 +230,14 @@ export function createEventDraftsRouter(
 
       res.status(204).send();
     } catch (error) {
+      if (error instanceof EventDraftServiceError) {
+        res.status(error.statusCode).json({
+          success: false,
+          message: error.message
+        });
+        return;
+      }
+
       console.error("Failed to delete event draft:", error);
 
       res.status(500).json({

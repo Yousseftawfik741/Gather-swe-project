@@ -1,4 +1,3 @@
-
 import { prisma } from "../config/database";
 import type { Prisma } from "../generated/prisma/client";
 
@@ -33,6 +32,33 @@ export class AvailabilityServiceError extends Error {
     super(message);
     this.name = "AvailabilityServiceError";
   }
+}
+
+export async function getIncludedServiceBookingIntervals(
+  tx: Prisma.TransactionClient,
+  serviceId: string,
+  requested?: TimeInterval
+): Promise<TimeInterval[]> {
+  return tx.bookingIncludedService.findMany({
+    where: {
+      servicePackage: { serviceId },
+      booking: {
+        status: {
+          in: [...ACTIVE_BOOKING_STATUSES]
+        }
+      },
+      ...(requested
+        ? {
+            startAt: { lt: requested.endAt },
+            endAt: { gt: requested.startAt }
+          }
+        : {})
+    },
+    select: {
+      startAt: true,
+      endAt: true
+    }
+  });
 }
 
 export async function getAvailabilityCalendar(
@@ -143,16 +169,17 @@ async function getBookedIntervals(
   }
 
   if (resource === "service" && servicePackageId) {
-    const servicePackage = await tx.servicePackage.findFirst({
-      where: {
-        id: servicePackageId,
-        serviceId: resourceId,
-        isActive: true
-      },
-      select: {
-        id: true
-      }
-    });
+    const servicePackage =
+      await tx.servicePackage.findFirst({
+        where: {
+          id: servicePackageId,
+          serviceId: resourceId,
+          isActive: true
+        },
+        select: {
+          id: true
+        }
+      });
 
     if (!servicePackage) {
       throw new AvailabilityServiceError(
@@ -204,7 +231,7 @@ async function getBookedIntervals(
     }
   });
 
-  return bookings
+  const intervals = bookings
     .map((booking) => {
       if (resource === "venue") {
         return {
@@ -218,16 +245,14 @@ async function getBookedIntervals(
         };
       }
 
-      const durationMinutes =
-        booking.serviceDurationMinutes ??
-        booking.servicePackage?.durationMinutes ??
-        DEFAULT_SERVICE_DURATION_MINUTES;
-
       return {
         startAt: booking.scheduledAt,
         endAt: new Date(
           booking.scheduledAt.getTime() +
-            durationMinutes * 60 * 1000
+            (booking.serviceDurationMinutes ?? booking.servicePackage?.durationMinutes ??
+              DEFAULT_SERVICE_DURATION_MINUTES) *
+              60 *
+              1000
         )
       };
     })
@@ -236,6 +261,15 @@ async function getBookedIntervals(
         interval.startAt < requested.endAt &&
         interval.endAt > requested.startAt
     );
+
+  if (resource === "service") {
+    intervals.push(
+      ...await getIncludedServiceBookingIntervals(tx, resourceId, requested)
+    );
+  }
+
+  return intervals;
+
 }
 
 export async function getResourceAvailableIntervals(
