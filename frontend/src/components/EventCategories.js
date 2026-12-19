@@ -1,3 +1,4 @@
+
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import './EventCategories.css';
@@ -39,7 +40,9 @@ const categories = [
     title: 'Corporate Events',
     description: 'Create professional events that leave a lasting impression.',
     image: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=85',
-    label: 'Business & Beyond'
+    label: 'Business & Beyond',
+    path: '/events/corporate',
+    ariaLabel: 'Explore corporate events'
   },
   {
     id: 5,
@@ -47,7 +50,9 @@ const categories = [
     title: 'Live Entertainment',
     description: 'Discover concerts, singers, comedy and live performances.',
     image: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=85',
-    label: 'Feel The Moment'
+    label: 'Feel The Moment',
+    path: '/events/live-entertainment',
+    ariaLabel: 'Explore live entertainment'
   }
 ];
 
@@ -139,30 +144,20 @@ function EventCategories() {
 
       <div className="categories-grid">
         {categories.map((category) => (
-          category.path ? (
-            <Link
-              key={category.id}
-              id={category.anchor}
-              to={category.path}
-              className="category-card"
-              aria-label={category.ariaLabel}
-              style={{
-                textDecoration: 'none',
-                color: 'inherit'
-              }}
-              onClick={() => window.scrollTo(0, 0)}
-            >
-              <CategoryContent category={category} />
-            </Link>
-          ) : (
-            <article
-              id={category.anchor}
-              className="category-card"
-              key={category.id}
-            >
-              <CategoryContent category={category} />
-            </article>
-          )
+          <Link
+            key={category.id}
+            id={category.anchor}
+            to={category.path}
+            className="category-card"
+            aria-label={category.ariaLabel}
+            style={{
+              textDecoration: 'none',
+              color: 'inherit'
+            }}
+            onClick={() => window.scrollTo(0, 0)}
+          >
+            <CategoryContent category={category} />
+          </Link>
         ))}
       </div>
     </section>

@@ -17,6 +17,8 @@ import VenueDetails from './pages/VenueDetails';
 import Wedding from './pages/Wedding';
 import Birthday from './pages/Birthday';
 import Celebrations from './pages/Celebrations';
+import CorporateEvents from './pages/CorporateEvents';
+import LiveEntertainment from './pages/LiveEntertainment';
 import ServiceMarketplace from './pages/ServiceMarketplace';
 import ServiceProviderDetails from './pages/ServiceProviderDetails';
 import EventBuilder from './pages/EventBuilder';
@@ -98,6 +100,16 @@ function App() {
           <Route
             path="/events/celebrations"
             element={<Celebrations />}
+          />
+
+          <Route
+            path="/events/corporate"
+            element={<CorporateEvents />}
+          />
+
+          <Route
+            path="/events/live-entertainment"
+            element={<LiveEntertainment />}
           />
 
           <Route
