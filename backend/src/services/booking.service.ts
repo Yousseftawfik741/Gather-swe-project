@@ -19,7 +19,7 @@ const ACTIVE_BOOKING_STATUSES = [
 ] as const;
 
 const DEFAULT_VENUE_DURATION_MS = 4 * 60 * 60 * 1000;
-const DEFAULT_SERVICE_DURATION_MS = 2 * 60 * 60 * 1000;
+const DEFAULT_SERVICE_DURATION_MINUTES = 120;
 
 export class BookingServiceError extends Error {
   constructor(
@@ -101,7 +101,7 @@ function getVenueEndDate(startDate: Date, endDate: Date | null) {
 }
 
 function getServiceEndDate(startDate: Date, durationMinutes: number | null) {
-  const duration = durationMinutes ?? 120;
+  const duration = durationMinutes ?? DEFAULT_SERVICE_DURATION_MINUTES;
 
   return new Date(startDate.getTime() + duration * 60 * 1000);
 }
@@ -154,6 +154,7 @@ async function assertServiceResourceFree(
     },
     select: {
       scheduledAt: true,
+      serviceDurationMinutes: true,
       servicePackage: {
         select: { durationMinutes: true }
       }
@@ -164,7 +165,7 @@ async function assertServiceResourceFree(
     booking.scheduledAt < endAt &&
     getServiceEndDate(
       booking.scheduledAt,
-      booking.servicePackage?.durationMinutes ?? null
+      booking.serviceDurationMinutes ?? booking.servicePackage?.durationMinutes ?? DEFAULT_SERVICE_DURATION_MINUTES
     ) > startAt
   );
 
@@ -225,7 +226,8 @@ export async function createBookingInTransaction(
       where: {
         id: input.venueId,
         isActive: true,
-        provider: { status: "APPROVED" },
+        isModerationActive: true,
+        provider: { status: "APPROVED", user: { isActive: true, role: "PROVIDER" } },
         supportedEventTypes: { has: event.type }
       },
       include: {
@@ -333,12 +335,13 @@ export async function createBookingInTransaction(
       for (const member of venuePackage.services) {
         const servicePackage = member.servicePackage;
         const service = servicePackage.service;
-        const duration = servicePackage.durationMinutes ?? 120;
+        const duration = servicePackage.durationMinutes ?? DEFAULT_SERVICE_DURATION_MINUTES;
         const endAt = getServiceEndDate(requestedStart, duration);
 
         if (
           !servicePackage.isActive ||
           !service.isActive ||
+          !service.isModerationActive ||
           service.providerId !== venue.providerId ||
           !service.supportedEventTypes.includes(event.type)
         ) {
@@ -418,7 +421,8 @@ export async function createBookingInTransaction(
       isActive: true,
       service: {
         isActive: true,
-        provider: { status: "APPROVED" }
+        isModerationActive: true,
+        provider: { status: "APPROVED", user: { isActive: true, role: "PROVIDER" } }
       }
     },
     include: {
@@ -441,12 +445,13 @@ export async function createBookingInTransaction(
     );
   }
 
-  if ((servicePackage.durationMinutes ?? 120) <= 0) {
+  const serviceDurationMinutes = servicePackage.durationMinutes ?? DEFAULT_SERVICE_DURATION_MINUTES;
+  if (serviceDurationMinutes <= 0) {
     throw new BookingServiceError("Service duration is invalid", 409);
   }
 
   const requestedEnd = getServiceEndDate(
-    scheduledAt, servicePackage.durationMinutes
+    scheduledAt, serviceDurationMinutes
   );
 
   await assertServiceResourceFree(
@@ -457,6 +462,7 @@ export async function createBookingInTransaction(
     data: {
       eventId: event.id,
       servicePackageId: servicePackage.id,
+      serviceDurationMinutes,
       totalPrice: servicePackage.price,
       currency: servicePackage.currency,
       scheduledAt

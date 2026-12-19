@@ -1,0 +1,116 @@
+
+.event-builder-fields .event-builder-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.event-builder-field > label {
+  color: #493832;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.event-builder-fields > .event-builder-field:has(textarea) {
+  grid-column: 1 / -1;
+}
+
+.event-builder-field input,
+.event-builder-field select,
+.event-builder-field textarea {
+  box-sizing: border-box;
+}
+
+.event-builder-validation-summary {
+  margin: 0 0 28px;
+  padding: 18px 20px;
+  border: 1px solid #ecd3d0;
+  border-radius: 10px;
+  background: #f8e9e6;
+  color: #8d302d;
+}
+
+.event-builder-validation-summary > strong {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.event-builder-validation-summary ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.event-builder-validation-summary li {
+  margin-bottom: 6px;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.event-builder-validation-summary li:last-child {
+  margin-bottom: 0;
+}
+
+.event-builder-field-error {
+  display: block;
+  color: #a43e3e;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.event-builder-fields input[aria-invalid="true"],
+.event-builder-fields select[aria-invalid="true"],
+.event-builder-fields textarea[aria-invalid="true"] {
+  border-color: #a43e3e;
+  background: #fffaf9;
+}
+
+.event-builder-fields input[aria-invalid="true"]:focus,
+.event-builder-fields select[aria-invalid="true"]:focus,
+.event-builder-fields textarea[aria-invalid="true"]:focus {
+  border-color: #a43e3e;
+  box-shadow: 0 0 0 3px rgba(164, 62, 62, 0.12);
+}
+
+.event-builder-fields input[aria-invalid="true"]:focus-visible,
+.event-builder-fields select[aria-invalid="true"]:focus-visible,
+.event-builder-fields textarea[aria-invalid="true"]:focus-visible {
+  outline-color: #a43e3e;
+}
+
+.event-builder-form-section > .event-builder-required-note {
+  margin: 20px 0 0;
+  color: #65534b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 550px) {
+  .event-builder-validation-summary {
+    margin-bottom: 22px;
+    padding: 14px;
+  }
+
+  .event-builder-validation-summary > strong {
+    font-size: 13px;
+  }
+
+  .event-builder-validation-summary ul {
+    padding-left: 17px;
+  }
+
+  .event-builder-field-error {
+    font-size: 11px;
+  }
+
+  .event-builder-fields > .event-builder-field:has(textarea) {
+    grid-column: auto;
+  }
+}

@@ -8,7 +8,7 @@ import {
   withFinanceTransaction
 } from "./event-finance.service";
 
-async function calculateBudget(
+export async function calculateBudget(
   tx: Prisma.TransactionClient,
   eventId: string,
   ownerId: string

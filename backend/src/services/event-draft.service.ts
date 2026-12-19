@@ -196,6 +196,13 @@ export async function deleteEventDraft(
         );
       }
 
+      const planningHistory = await tx.eventPlanningDetails.findFirst({
+        where: { OR: [{ eventDraftId: draftId }, { originDraftId: draftId }] },
+        select: { id: true }
+      });
+      if (planningHistory) {
+        throw new EventDraftServiceError("Event draft has planning history and cannot be deleted", 409);
+      }
       if (draft.completedAt) return false;
 
       const result = await tx.eventDraft.deleteMany({
@@ -204,7 +211,9 @@ export async function deleteEventDraft(
           ownerId,
           completedAt: null,
           selections: { none: {} },
-          historicalSelections: { none: {} }
+          historicalSelections: { none: {} },
+          planningDetails: { is: null },
+          historicalPlanningDetails: { is: null }
         }
       });
 
@@ -262,6 +271,7 @@ export async function completeEventDraft(
     }
 
     const validation = eventDraftCompletionSchema.safeParse({
+      guestCount: draft.guestCount,
       title: draft.title,
       description: draft.description,
       type: draft.type,
@@ -302,6 +312,11 @@ export async function completeEventDraft(
         eventDraftId: null,
         eventId: event.id
       }
+    });
+
+    await tx.eventPlanningDetails.updateMany({
+      where: { eventDraftId: draftId, originDraftId: draftId },
+      data: { eventId: event.id, eventDraftId: null }
     });
 
     await tx.eventDraft.update({

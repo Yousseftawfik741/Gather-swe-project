@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { registerGuestInvitationRoutes } from "./guest-invitation.routes";
+import { registerEventPlanningRoutes } from "./event-planning.routes";
 import { registerEventSelectionRoutes } from "./event-selection.routes";
 import { registerEventBudgetRoutes } from "./event-budget.routes";
 import { registerEventExpenseRoutes } from "./event-expense.routes";
@@ -40,6 +42,8 @@ export function createEventsRouter(
   });
 
   registerEventSelectionRoutes(router, "event");
+  registerEventPlanningRoutes(router, "event");
+  registerGuestInvitationRoutes(router);
   registerEventBudgetRoutes(router);
   registerEventExpenseRoutes(router);
 

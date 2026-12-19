@@ -1,0 +1,756 @@
+
+.birthday-editorial {
+  --birthday-ink: #49342f;
+  --birthday-muted: #88766e;
+  --birthday-ivory: #fffaf5;
+  --birthday-peach: #f4e4d9;
+  --birthday-terracotta: #a65d49;
+  width: 100%;
+  padding: 90px 7%;
+  background: var(--birthday-ivory);
+  color: var(--birthday-ink);
+  overflow: hidden;
+}
+
+.birthday-editorial-heading {
+  max-width: 760px;
+  margin: 0 auto 55px;
+  text-align: center;
+}
+
+.birthday-editorial-eyebrow {
+  display: block;
+  color: var(--birthday-service-accent, var(--birthday-terracotta));
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-bottom: 15px;
+}
+
+.birthday-editorial-heading h2 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: clamp(36px, 5vw, 58px);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--birthday-ink);
+}
+
+.birthday-editorial-heading h2 em {
+  color: var(--birthday-terracotta);
+  font-weight: 400;
+}
+
+.birthday-editorial-heading > p {
+  max-width: 570px;
+  margin: 18px auto;
+  color: var(--birthday-muted);
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.birthday-editorial-demo {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--birthday-muted);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+.birthday-editorial-navigation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  max-width: 1100px;
+  margin: 0 auto 30px;
+}
+
+.birthday-editorial-step {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 15px;
+  border: 1px solid #eadbd2;
+  border-radius: 30px;
+  background: transparent;
+  color: var(--birthday-muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.birthday-editorial-step:hover,
+.birthday-editorial-step.active {
+  background: #f4e4d9;
+  border-color: var(--birthday-terracotta);
+  color: var(--birthday-ink);
+}
+
+.birthday-editorial-step.completed {
+  border-color: #b7bda3;
+  color: #65704f;
+}
+
+.birthday-editorial-step-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #f0e7e0;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.birthday-editorial-step.active .birthday-editorial-step-number {
+  background: var(--birthday-terracotta);
+  color: #fff;
+}
+
+.birthday-editorial-progress {
+  display: grid;
+  grid-template-columns: auto minmax(80px, 1fr) auto;
+  align-items: center;
+  gap: 15px;
+  max-width: 1050px;
+  margin: 0 auto 55px;
+  color: var(--birthday-muted);
+  font-size: 11px;
+}
+
+.birthday-editorial-progress-track {
+  height: 3px;
+  border-radius: 10px;
+  background: #eee3dc;
+  overflow: hidden;
+}
+
+.birthday-editorial-progress-fill {
+  height: 100%;
+  background: var(--birthday-terracotta);
+  transition: width 0.35s ease;
+}
+
+.birthday-editorial-category {
+  max-width: 1250px;
+  margin: 0 auto;
+}
+
+.birthday-editorial-intro {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  align-items: center;
+  gap: 7%;
+  margin-bottom: 65px;
+}
+
+.birthday-editorial-intro.image-left .birthday-editorial-copy {
+  order: 2;
+}
+
+.birthday-editorial-intro.image-left .birthday-editorial-hero-image {
+  order: 1;
+}
+
+.birthday-editorial-copy {
+  padding: 25px 0;
+}
+
+.birthday-editorial-chapter {
+  display: block;
+  margin-bottom: 30px;
+  color: var(--birthday-muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.birthday-editorial-copy .birthday-editorial-eyebrow {
+  margin-bottom: 20px;
+}
+
+.birthday-editorial-copy h3 {
+  max-width: 500px;
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: clamp(34px, 4vw, 53px);
+  line-height: 1.2;
+  font-weight: 400;
+  color: var(--birthday-ink);
+}
+
+.birthday-editorial-ornament {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 120px;
+  margin: 25px 0;
+  color: var(--birthday-service-accent);
+}
+
+.birthday-editorial-ornament span {
+  height: 1px;
+  flex: 1;
+  background: var(--birthday-service-accent);
+}
+
+.birthday-editorial-ornament i {
+  font-size: 17px;
+  font-style: normal;
+}
+
+.birthday-editorial-copy > p {
+  max-width: 450px;
+  color: var(--birthday-muted);
+  font-size: 14px;
+  line-height: 2;
+}
+
+.birthday-editorial-intro-note {
+  display: block;
+  margin-top: 25px;
+  color: var(--birthday-service-accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.birthday-editorial-hero-image {
+  position: relative;
+  height: 450px;
+  overflow: hidden;
+  background: var(--birthday-service-background);
+}
+
+.birthday-editorial-hero-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.7s ease;
+}
+
+.birthday-editorial-hero-image:hover img {
+  transform: scale(1.035);
+}
+
+.birthday-editorial-hero-image > span {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  padding: 11px 17px;
+  background: rgba(255, 250, 245, 0.93);
+  color: var(--birthday-ink);
+  font-family: Georgia, serif;
+  font-size: 14px;
+}
+
+.birthday-editorial-collections {
+  padding: 55px 0 65px;
+  background: var(--birthday-service-background);
+}
+
+.birthday-editorial-collection-heading {
+  max-width: 650px;
+  margin: 0 auto 35px;
+  text-align: center;
+  padding: 0 20px;
+}
+
+.birthday-editorial-collection-heading h3 {
+  margin: 0;
+  color: var(--birthday-ink);
+  font-family: Georgia, serif;
+  font-size: clamp(29px, 4vw, 40px);
+  font-weight: 400;
+}
+
+.birthday-editorial-collection-heading p {
+  color: var(--birthday-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.birthday-editorial-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.birthday-editorial-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid rgba(110, 78, 64, 0.12);
+  background: var(--birthday-ivory);
+  color: var(--birthday-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.birthday-editorial-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 35px rgba(91, 57, 43, 0.1);
+}
+
+.birthday-editorial-card.selected {
+  border: 2px solid var(--birthday-service-accent);
+  box-shadow: 0 8px 25px rgba(91, 57, 43, 0.1);
+}
+
+.birthday-editorial-card-image {
+  position: relative;
+  height: 230px;
+  overflow: hidden;
+  background: #eee1d8;
+}
+
+.birthday-editorial-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.birthday-editorial-card:hover .birthday-editorial-card-image img {
+  transform: scale(1.05);
+}
+
+.birthday-editorial-card-check {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: var(--birthday-ivory);
+  color: var(--birthday-service-accent);
+  font-size: 17px;
+}
+
+.birthday-editorial-card.selected .birthday-editorial-card-check {
+  background: var(--birthday-service-accent);
+  color: white;
+}
+
+.birthday-editorial-selected-label {
+  position: absolute;
+  left: 13px;
+  bottom: 13px;
+  padding: 7px 11px;
+  background: var(--birthday-service-accent);
+  color: white;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.birthday-editorial-card-content {
+  padding: 23px 20px;
+}
+
+.birthday-editorial-specialty {
+  color: var(--birthday-service-accent);
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.birthday-editorial-card-content h4 {
+  margin: 10px 0;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.birthday-editorial-card-content p {
+  min-height: 65px;
+  margin: 0;
+  color: var(--birthday-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.birthday-editorial-card-action {
+  display: inline-block;
+  margin-top: 20px;
+  color: var(--birthday-service-accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.birthday-editorial-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  max-width: 1120px;
+  margin: 35px auto;
+  padding: 25px 0;
+  border-top: 1px solid #eadbd2;
+  border-bottom: 1px solid #eadbd2;
+}
+
+.birthday-editorial-next-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.birthday-editorial-secondary,
+.birthday-editorial-primary {
+  min-height: 46px;
+  padding: 0 22px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.birthday-editorial-secondary {
+  border: 1px solid #d9c6ba;
+  background: transparent;
+  color: var(--birthday-ink);
+}
+
+.birthday-editorial-secondary:hover:not(:disabled) {
+  background: #f4e4d9;
+}
+
+.birthday-editorial-secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.birthday-editorial-primary {
+  border: 1px solid var(--birthday-terracotta);
+  background: var(--birthday-terracotta);
+  color: white;
+}
+
+.birthday-editorial-primary:hover:not(:disabled) {
+  background: #854735;
+}
+
+.birthday-editorial-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.birthday-editorial-selection-status {
+  color: var(--birthday-muted);
+  font-size: 11px;
+}
+
+.birthday-editorial-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  max-width: 1120px;
+  margin: 25px auto 0;
+}
+
+.birthday-editorial-bottom p {
+  color: var(--birthday-muted);
+  font-size: 11px;
+}
+
+.birthday-editorial-bottom button {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--birthday-terracotta);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.birthday-editorial-review {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.birthday-editorial-review-heading {
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+.birthday-editorial-review-heading h3 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: clamp(35px, 5vw, 48px);
+  font-weight: 400;
+}
+
+.birthday-editorial-review-heading p {
+  color: var(--birthday-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.birthday-editorial-review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.birthday-editorial-review-card {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  overflow: hidden;
+  background: var(--birthday-service-background);
+}
+
+.birthday-editorial-review-card > img {
+  width: 100%;
+  height: 100%;
+  min-height: 190px;
+  object-fit: cover;
+}
+
+.birthday-editorial-review-content {
+  padding: 20px;
+}
+
+.birthday-editorial-review-content h4 {
+  margin: 8px 0;
+  font-family: Georgia, serif;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.birthday-editorial-review-content p {
+  color: var(--birthday-muted);
+  font-size: 11px;
+}
+
+.birthday-editorial-review-actions {
+  display: flex;
+  gap: 15px;
+  margin-top: 18px;
+}
+
+.birthday-editorial-review-actions button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--birthday-service-accent);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.birthday-editorial-review-note {
+  margin: 30px 0;
+  color: var(--birthday-muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+.birthday-editorial-empty {
+  padding: 60px 20px;
+  background: #f7eee8;
+  text-align: center;
+}
+
+.birthday-editorial-empty > span {
+  color: var(--birthday-terracotta);
+  font-size: 32px;
+}
+
+.birthday-editorial-empty h4 {
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.birthday-editorial-empty p {
+  color: var(--birthday-muted);
+  font-size: 13px;
+}
+
+.birthday-editorial-review > .birthday-editorial-primary {
+  display: block;
+  margin: 0 auto;
+}
+
+@media (max-width: 900px) {
+  .birthday-editorial {
+    padding: 65px 5%;
+  }
+
+  .birthday-editorial-intro {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+  }
+
+  .birthday-editorial-hero-image {
+    height: 370px;
+  }
+
+  .birthday-editorial-card-grid {
+    gap: 13px;
+    padding: 0 15px;
+  }
+
+  .birthday-editorial-card-image {
+    height: 175px;
+  }
+
+  .birthday-editorial-card-content {
+    padding: 17px 13px;
+  }
+
+  .birthday-editorial-review-card {
+    grid-template-columns: 115px 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .birthday-editorial {
+    padding: 55px 18px;
+  }
+
+  .birthday-editorial-heading {
+    margin-bottom: 35px;
+  }
+
+  .birthday-editorial-navigation {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 12px;
+  }
+
+  .birthday-editorial-step {
+    flex-shrink: 0;
+  }
+
+  .birthday-editorial-progress {
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    margin-bottom: 35px;
+  }
+
+  .birthday-editorial-progress-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .birthday-editorial-intro,
+  .birthday-editorial-intro.image-left {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    margin-bottom: 35px;
+  }
+
+  .birthday-editorial-intro.image-left .birthday-editorial-copy {
+    order: 1;
+  }
+
+  .birthday-editorial-intro.image-left .birthday-editorial-hero-image {
+    order: 2;
+  }
+
+  .birthday-editorial-copy {
+    padding: 10px 0;
+  }
+
+  .birthday-editorial-chapter {
+    margin-bottom: 18px;
+  }
+
+  .birthday-editorial-hero-image {
+    width: 100%;
+    height: 300px;
+  }
+
+  .birthday-editorial-collections {
+    padding: 40px 0;
+  }
+
+  .birthday-editorial-card-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 0 15px;
+  }
+
+  .birthday-editorial-card-image {
+    height: 245px;
+  }
+
+  .birthday-editorial-card-content p {
+    min-height: auto;
+  }
+
+  .birthday-editorial-controls {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .birthday-editorial-selection-status {
+    order: 3;
+  }
+
+  .birthday-editorial-next-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .birthday-editorial-primary,
+  .birthday-editorial-secondary {
+    padding: 0 16px;
+  }
+
+  .birthday-editorial-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .birthday-editorial-review-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .birthday-editorial-review-card {
+    grid-template-columns: 110px 1fr;
+  }
+
+  .birthday-editorial-review-card > img {
+    min-height: 170px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .birthday-editorial *,
+  .birthday-editorial *::before,
+  .birthday-editorial *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .birthday-editorial-hero-image:hover img,
+  .birthday-editorial-card:hover {
+    transform: none;
+  }
+}

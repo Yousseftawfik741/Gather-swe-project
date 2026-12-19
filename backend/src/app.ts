@@ -1,5 +1,4 @@
-
-import express from "express";
+import express, { type ErrorRequestHandler } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
@@ -8,12 +7,16 @@ import authRoutes from "./routes/auth.routes";
 import providerRoutes from "./routes/provider.routes";
 import venueRoutes from "./routes/venue.routes";
 import serviceRoutes from "./routes/service.routes";
+import adminRoutes from "./routes/admin.routes";
+import favoriteRoutes from "./routes/favorite.routes";
+import reviewRoutes from "./routes/review.routes";
 import {
   authenticateToken,
   AuthenticatedRequest,
 } from "./middleware/auth.middleware";
 import { createEventsRouter } from "./routes/events.database";
 import { createEventDraftsRouter } from "./routes/event-draft.routes";
+import { createPublicGuestInvitationRouter } from "./routes/guest-invitation.routes";
 import bookingRoutes from "./routes/booking.routes";
 import notificationRoutes from "./routes/notification.routes";
 import paymentRoutes from "./routes/payment.routes";
@@ -47,6 +50,16 @@ app.use(
 );
 
 app.use(express.json());
+const redactGuestCredentialParseErrors: ErrorRequestHandler = (error, req, res, next) => {
+  if (/^\/api\/guest-invitations(?:\/|$)/.test(req.path) ||
+      /^\/api\/events\/[^/]+\/(?:check-ins|guests\/[^/]+\/(?:qr|invitations))(?:\/|$)/.test(req.path)) {
+    res.setHeader("Cache-Control", "no-store");
+    res.status(error?.status === 413 ? 413 : 400).json({ success: false, message: "Invalid request body" });
+    return;
+  }
+  next(error);
+};
+app.use(redactGuestCredentialParseErrors);
 app.use(cookieParser());
 
 app.get("/api/health", (_req, res) => {
@@ -57,11 +70,15 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/api/providers", providerRoutes);
 app.use("/api/venues", venueRoutes);
 app.use("/api/services", serviceRoutes);
+app.use("/api/favorites", favoriteRoutes);
+app.use("/api/reviews", reviewRoutes);
 app.use("/api/events", eventsRouter);
 app.use("/api/event-drafts", eventDraftsRouter);
+app.use("/api/guest-invitations", createPublicGuestInvitationRouter());
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/payments", paymentRoutes);

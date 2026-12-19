@@ -8,6 +8,7 @@ export const eventSchema = z.object({
 
   description: z.string().trim().min(1).nullable().optional(),
 
+  guestCount: z.number().int().nonnegative().max(2147483647).nullable().optional(),
   type: z.enum(EventType),
 
   startDate: z.iso.datetime({ offset: true }),

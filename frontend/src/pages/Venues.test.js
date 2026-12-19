@@ -6,18 +6,46 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = jest.fn();
 });
 
-const renderPage = () =>
+const renderPage = (initialEntry = '/venues') =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[initialEntry]}>
       <Venues />
     </MemoryRouter>
   );
 
 describe('Venue browsing', () => {
-  test('displays the venue cards', () => {
+  test('displays all ten unique venue cards', () => {
     renderPage();
 
-    expect(document.querySelectorAll('.venue-card').length).toBe(3);
+    const cards = document.querySelectorAll('.venue-card');
+    const links = Array.from(document.querySelectorAll('.venue-card-link'));
+
+    expect(cards).toHaveLength(10);
+    expect(new Set(links.map((link) => link.getAttribute('href'))).size).toBe(10);
+  });
+
+  test('preserves the original three venues', () => {
+    renderPage();
+
+    expect(screen.getByRole('heading', { name: 'The Grand Garden' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Royal Palace Hotel' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Azure Beach Resort' })).toBeInTheDocument();
+  });
+
+  test('includes the seven additional Wedding demo venues', () => {
+    renderPage();
+
+    [
+      'The Royal Garden',
+      'The Grand Ballroom',
+      'Garden of Dreams',
+      'The White Palace',
+      'Rosewood Gardens',
+      'The Royal Terrace',
+      'Grand Celebration Hall'
+    ].forEach((name) => {
+      expect(screen.getByRole('heading', { name })).toBeInTheDocument();
+    });
   });
 
   test('filters venues using the search field', () => {
@@ -45,15 +73,124 @@ describe('Venue browsing', () => {
       document.querySelectorAll('.venue-card-details strong')
     ).map((element) => Number(element.textContent.replace(/[^\d]/g, '')));
 
-    expect(prices.length).toBe(3);
+    expect(prices).toHaveLength(10);
     expect(prices).toEqual([...prices].sort((a, b) => a - b));
   });
 
-  test('venue cards link to their details pages', () => {
+  test('filters by the wedding occasion query parameter', () => {
+    renderPage('/venues?occasion=wedding');
+
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(10);
+    expect(screen.getByRole('heading', { name: 'The Royal Garden' })).toBeInTheDocument();
+  });
+
+  test('venue cards link to their shared details pages', () => {
     renderPage();
 
     expect(
       screen.getByRole('link', { name: /The Grand Garden/ })
     ).toHaveAttribute('href', '/venues/venue-001');
+
+    expect(
+      screen.getByRole('link', { name: /Grand Celebration Hall/ })
+    ).toHaveAttribute('href', '/venues/venue-010');
+  });
+});
+
+describe('Venue filtering and sorting', () => {
+  test('filters venues by location', () => {
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('Location'), {
+      target: { value: 'Cairo' }
+    });
+
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(2);
+    expect(screen.getByRole('heading', { name: 'The Grand Garden' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Royal Palace Hotel' })).toBeInTheDocument();
+  });
+
+  test('filters venues by Gardens type', () => {
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('Venue type'), {
+      target: { value: 'Gardens' }
+    });
+
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(4);
+  });
+
+  test('filters venues by Wedding Halls type', () => {
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('Venue type'), {
+      target: { value: 'Wedding Halls' }
+    });
+
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(4);
+  });
+
+  test('filters venues by guest capacity', () => {
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('Guest capacity'), {
+      target: { value: '101-300' }
+    });
+
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(6);
+  });
+
+  test('filters venues by maximum price', () => {
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('Maximum price'), {
+      target: { value: '50000' }
+    });
+
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(3);
+  });
+
+  test('sorts prices from highest to lowest', () => {
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('Sort by'), {
+      target: { value: 'price-high' }
+    });
+
+    const prices = Array.from(
+      document.querySelectorAll('.venue-card-details strong')
+    ).map((element) => Number(element.textContent.replace(/[^\d]/g, '')));
+
+    expect(prices).toHaveLength(10);
+    expect(prices).toEqual([...prices].sort((a, b) => b - a));
+  });
+
+  test('sorts venues by largest capacity', () => {
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('Sort by'), {
+      target: { value: 'capacity' }
+    });
+
+    const capacities = Array.from(
+      document.querySelectorAll('.venue-card-details span')
+    ).map((element) => Number(element.textContent.replace(/[^\d]/g, '')));
+
+    expect(capacities).toHaveLength(10);
+    expect(capacities).toEqual([...capacities].sort((a, b) => b - a));
+  });
+
+  test('combines venue type and maximum price filters', () => {
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('Venue type'), {
+      target: { value: 'Wedding Halls' }
+    });
+
+    fireEvent.change(screen.getByLabelText('Maximum price'), {
+      target: { value: '75000' }
+    });
+
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(3);
   });
 });

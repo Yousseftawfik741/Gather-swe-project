@@ -1,4 +1,3 @@
-
 import { prisma } from "../config/database";
 import type { Prisma } from "../generated/prisma/client";
 
@@ -22,6 +21,8 @@ const ACTIVE_BOOKING_STATUSES = [
   "CONFIRMED",
   "CANCELLATION_REQUESTED"
 ] as const;
+
+const DEFAULT_SERVICE_DURATION_MINUTES = 120;
 
 export class AvailabilityServiceError extends Error {
   constructor(
@@ -71,6 +72,7 @@ export async function getAvailabilityCalendar(
       where: {
         id: resourceId,
         isActive: true,
+        isModerationActive: true,
         provider: {
           status: "APPROVED",
           user: {
@@ -113,6 +115,7 @@ export async function getAvailabilityCalendar(
     where: {
       id: resourceId,
       isActive: true,
+      isModerationActive: true,
       provider: {
         status: "APPROVED",
         user: {
@@ -213,6 +216,7 @@ async function getBookedIntervals(
     },
     select: {
       scheduledAt: true,
+      serviceDurationMinutes: true,
       event: {
         select: {
           startDate: true,
@@ -245,8 +249,8 @@ async function getBookedIntervals(
         startAt: booking.scheduledAt,
         endAt: new Date(
           booking.scheduledAt.getTime() +
-            (booking.servicePackage?.durationMinutes ??
-              120) *
+            (booking.serviceDurationMinutes ?? booking.servicePackage?.durationMinutes ??
+              DEFAULT_SERVICE_DURATION_MINUTES) *
               60 *
               1000
         )

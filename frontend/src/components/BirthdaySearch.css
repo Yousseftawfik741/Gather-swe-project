@@ -1,0 +1,373 @@
+
+.birthday-search {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 80px 0;
+  scroll-margin-top: 110px;
+}
+
+.birthday-search-heading {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.birthday-search-eyebrow {
+  display: inline-block;
+  color: #ad5140;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  margin-bottom: 16px;
+}
+
+.birthday-search-heading h2 {
+  margin: 0;
+  color: #382b27;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(34px, 4vw, 54px);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -1.8px;
+}
+
+.birthday-search-heading h2 em {
+  color: #ad5140;
+  font-weight: 400;
+}
+
+.birthday-search-heading p {
+  max-width: 480px;
+  margin: 16px auto 0;
+  color: #795c50;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.birthday-search-panel {
+  padding: 28px;
+  background: linear-gradient(
+    135deg,
+    #f8e4d6 0%,
+    #f2d5c5 48%,
+    #f7e5d9 100%
+  );
+  border: 1px solid #e9cbb9;
+  border-radius: 28px;
+  box-shadow:
+    0 18px 45px rgba(121, 76, 59, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.birthday-search-categories {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.birthday-search-category {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 94px;
+  padding: 14px 8px;
+  border: 1px solid rgba(173, 81, 64, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 250, 245, 0.88);
+  color: #795c50;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.birthday-search-category:hover {
+  background: #fff4ec;
+  border-color: #d9a38f;
+  transform: translateY(-3px);
+  box-shadow: 0 7px 18px rgba(121, 76, 59, 0.09);
+}
+
+.birthday-search-category.active {
+  background: #a95745;
+  color: #fffaf5;
+  border-color: #a95745;
+  box-shadow: 0 7px 18px rgba(121, 76, 59, 0.17);
+}
+
+.birthday-category-icon {
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 400;
+}
+
+.birthday-search-form {
+  background: #fffaf5;
+  border: 1px solid rgba(173, 81, 64, 0.12);
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: 0 5px 18px rgba(121, 76, 59, 0.04);
+}
+
+.birthday-search-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.birthday-search-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.birthday-search-field label {
+  color: #382b27;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.birthday-search-field input,
+.birthday-search-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #e7d2c5;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #59453b;
+  font: inherit;
+  font-size: 13px;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.birthday-search-field input::placeholder {
+  color: #9a8377;
+}
+
+.birthday-search-field input:focus,
+.birthday-search-field select:focus {
+  outline: none;
+  border-color: #ad5140;
+  box-shadow: 0 0 0 3px rgba(173, 81, 64, 0.12);
+}
+
+.birthday-search-field input[aria-invalid='true'],
+.birthday-search-field select[aria-invalid='true'] {
+  border-color: #b13f35;
+}
+
+.birthday-search-error {
+  color: #a82d24;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.birthday-advanced-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding-top: 24px;
+}
+
+.birthday-search-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid #ead7cb;
+}
+
+.birthday-advanced-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #795c50;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.birthday-advanced-button:hover {
+  color: #ad5140;
+}
+
+.birthday-advanced-button span {
+  font-size: 20px;
+}
+
+.birthday-search-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 13px 25px;
+  border: 1px solid #795c50;
+  border-radius: 30px;
+  background: #795c50;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.birthday-search-submit:hover {
+  background: #5f453b;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(56, 43, 39, 0.15);
+}
+
+.birthday-availability-note {
+  margin: 18px 0 0;
+  color: #795c50;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.birthday-search-notice {
+  padding: 24px 16px;
+  text-align: center;
+  color: #795c50;
+}
+
+.birthday-search-notice > span {
+  font-size: 32px;
+  color: #ad5140;
+}
+
+.birthday-search-notice h3 {
+  margin: 12px 0;
+  color: #382b27;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.birthday-search-notice p {
+  margin: 0 auto 20px;
+  max-width: 420px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.birthday-search-notice button {
+  padding: 12px 20px;
+  border: 1px solid #795c50;
+  border-radius: 24px;
+  background: transparent;
+  color: #795c50;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    color 180ms ease;
+}
+
+.birthday-search-notice button:hover {
+  background: #795c50;
+  color: #fffaf5;
+}
+
+.birthday-search button:focus-visible {
+  outline: 2px solid #ad5140;
+  outline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+  .birthday-search-categories {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .birthday-search-fields {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .birthday-search {
+    width: calc(100% - 32px);
+    padding: 48px 0;
+  }
+
+  .birthday-search-panel {
+    padding: 14px;
+    border-radius: 20px;
+  }
+
+  .birthday-search-categories {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .birthday-search-category {
+    min-height: 78px;
+    font-size: 11px;
+  }
+
+  .birthday-category-icon {
+    font-size: 24px;
+  }
+
+  .birthday-search-form {
+    padding: 18px;
+  }
+
+  .birthday-search-fields,
+  .birthday-advanced-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .birthday-search-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .birthday-advanced-button {
+    justify-content: center;
+  }
+
+  .birthday-search-submit {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .birthday-search-category,
+  .birthday-search-submit,
+  .birthday-advanced-button,
+  .birthday-search-notice button {
+    transition: none;
+  }
+
+  .birthday-search-category:hover,
+  .birthday-search-submit:hover {
+    transform: none;
+  }
+}

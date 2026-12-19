@@ -174,7 +174,7 @@ async function getActiveBookingIntervals(
         startAt: booking.scheduledAt,
         endAt: new Date(
           booking.scheduledAt.getTime() +
-            (booking.servicePackage?.durationMinutes ??
+            (booking.serviceDurationMinutes ?? booking.servicePackage?.durationMinutes ??
               120) *
               60 *
               1000

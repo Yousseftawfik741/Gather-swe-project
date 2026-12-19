@@ -17,6 +17,7 @@ export async function createEvent(
   return db.event.create({
     data: {
       ownerId,
+      guestCount: input.guestCount ?? null,
       title: input.title,
       description: input.description ?? null,
       type: input.type,
@@ -100,6 +101,7 @@ export async function updateEvent(
               ownerId
             },
             data: {
+              ...(input.guestCount !== undefined ? { guestCount: input.guestCount } : {}),
               title: input.title,
               description: input.description ?? null,
               type: input.type,
@@ -157,7 +159,8 @@ export async function deleteEvent(
         none: {}
       },
       selections: { none: {} },
-      expenses: { none: {} }
+      expenses: { none: {} },
+      planningDetails: { is: null }
     }
   });
 }

@@ -96,6 +96,8 @@ describe("Service occasion compatibility integration", () => {
   }
 
   before(async () => {
+    process.env.JWT_SECRET = "GatherDevelopmentTestSecret123456789!";
+
     const owner = await createUser("owner", "PROVIDER");
     const other = await createUser("other", "PROVIDER");
     const pending = await createUser("pending", "PROVIDER");

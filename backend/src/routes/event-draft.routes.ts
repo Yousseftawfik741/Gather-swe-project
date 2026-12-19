@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { registerEventPlanningRoutes } from "./event-planning.routes";
 import { registerEventSelectionRoutes } from "./event-selection.routes";
 import type { Request, RequestHandler } from "express";
 
@@ -42,6 +43,7 @@ export function createEventDraftsRouter(
   });
 
   registerEventSelectionRoutes(router, "draft");
+  registerEventPlanningRoutes(router, "draft");
 
   router.post("/", async (req, res) => {
     const validation = eventDraftSchema.safeParse(req.body);

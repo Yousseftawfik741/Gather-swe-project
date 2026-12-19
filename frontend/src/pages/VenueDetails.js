@@ -1,7 +1,12 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { venues } from '../data/venues';
+import { getVenueById } from '../services/venueService';
+import {
+  isBackendVenueId,
+  normalizeBackendVenue
+} from '../services/venueAdapter';
 import './VenueDetails.css';
 
 const galleries = {
@@ -87,12 +92,110 @@ const informationCards = [
   }
 ];
 
+function VenueViewer({ label, className, onClose, children }) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const previousFocus = document.activeElement;
+
+    dialog.showModal();
+    dialog.querySelector('.venue-lightbox-close')?.focus();
+
+    return () => {
+      if (dialog.open) {
+        dialog.close();
+      }
+
+      if (previousFocus instanceof HTMLElement) {
+        previousFocus.focus();
+      }
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className={className}
+      aria-label={label}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+    >
+      <button
+        type="button"
+        className="venue-viewer-backdrop"
+        aria-label={`Dismiss ${label}`}
+        tabIndex={-1}
+        onClick={onClose}
+      />
+
+      {children}
+    </dialog>
+  );
+}
+
 function VenueDetails() {
   const { venueId } = useParams();
-  const selectedVenue = venues.find((item) => item.id === venueId);
-  const gallery = galleries[venueId] || galleries["venue-001"];
 
-  const videos = [
+  const demoVenue = venues.find((item) => item.id === venueId);
+
+  const [backendVenue, setBackendVenue] = useState(null);
+  const [detailsError, setDetailsError] = useState(null);
+
+  useEffect(() => {
+    let isActive = true;
+
+    setBackendVenue(null);
+    setDetailsError(null);
+
+    if (demoVenue || !isBackendVenueId(venueId)) {
+      return () => {
+        isActive = false;
+      };
+    }
+
+    getVenueById(venueId)
+      .then((record) => {
+        const normalized = normalizeBackendVenue(record);
+
+        if (isActive) {
+          setBackendVenue(normalized);
+        }
+      })
+      .catch((error) => {
+        if (isActive) {
+          setDetailsError({
+            venueId,
+            message: error?.status === 404
+              ? 'This venue is no longer available or could not be found.'
+              : 'Unable to load this venue. Please try again later.'
+          });
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [venueId, demoVenue]);
+
+  const selectedVenue =
+    demoVenue ||
+    (backendVenue?.id === venueId ? backendVenue : null);
+  const gallery = galleries[venueId] || (selectedVenue?.images || [])
+    .filter(Boolean)
+    .map((image, index) => ({
+      id: index + 1,
+      label: index === 0
+        ? `${selectedVenue.name} cover photo`
+        : `${selectedVenue.name} photo ${index + 1}`,
+      image
+    }));
+
+  // Video previews are shown only when a venue has a dedicated multi-photo gallery.
+  // A single cover image is not presented as several different media assets.
+  const videos = gallery.length >= 5 ? [
     {
       id: 1,
       title: 'Venue walkthrough',
@@ -111,14 +214,14 @@ function VenueDetails() {
       description: 'See inspiration for memorable celebrations.',
       image: gallery[4].image
     }
-  ];
+  ] : [];
 
   const venue = selectedVenue
     ? {
         name: selectedVenue.name,
         category: selectedVenue.type,
-        location: `${selectedVenue.address}, ${selectedVenue.city}`,
-        demoAddress: `${selectedVenue.address}, ${selectedVenue.city}`,
+        location: selectedVenue.location || [selectedVenue.address, selectedVenue.city].filter(Boolean).join(', '),
+        demoAddress: selectedVenue.location || [selectedVenue.address, selectedVenue.city].filter(Boolean).join(', '),
         description: selectedVenue.description,
         capacity: selectedVenue.capacity,
         price: selectedVenue.price,
@@ -171,10 +274,6 @@ function VenueDetails() {
     }
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setLightboxOpen(false);
-        setSelectedVideo(null);
-      }
 
       if (lightboxOpen && event.key === 'ArrowLeft') {
         setActiveImage((current) => (current - 1 + gallery.length) % gallery.length);
@@ -191,6 +290,33 @@ function VenueDetails() {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [lightboxOpen, selectedVideo, gallery.length]);
+
+  if (
+    !venue &&
+    isBackendVenueId(venueId) &&
+    detailsError?.venueId !== venueId
+  ) {
+    return (
+      <main className="venue-details-page">
+        <div className="venue-details-container">
+          <p role="status">Loading venue details...</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (detailsError?.venueId === venueId) {
+    return (
+      <main className="venue-details-page">
+        <div className="venue-details-container">
+          <p role="alert">{detailsError.message}</p>
+          <Link to="/venues" className="venue-back-link">
+            Back to venues
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   if (!venue) {
     return <Navigate to="/venues" replace />;
@@ -245,67 +371,81 @@ function VenueDetails() {
           <span>←</span> Back to venues
         </Link>
 
-        <section className="venue-details-gallery">
+        <section
+          className={`venue-details-gallery ${
+            gallery.length === 1 ? 'venue-details-gallery-single' : ''
+          }`}
+        >
+          {gallery.length > 0 ? (
+            <>
+              <button
+                type="button"
+                className="venue-gallery-main"
+                onClick={() => setLightboxOpen(true)}
+                aria-label="Open main venue photo"
+              >
+                <img
+                  src={gallery[activeImage].image}
+                  alt={gallery[activeImage].label}
+                />
 
-          <button
-            type="button"
-            className="venue-gallery-main"
-            onClick={() => setLightboxOpen(true)}
-            aria-label="Open main venue photo"
-          >
-            <img
-              src={gallery[activeImage].image}
-              alt={gallery[activeImage].label}
-            />
+                <span className="venue-gallery-open">
+                  View full photo ↗
+                </span>
 
-            <span className="venue-gallery-open">
-              View full photo ↗
-            </span>
+                <span className="venue-gallery-count">
+                  {activeImage + 1} / {gallery.length}
+                </span>
+              </button>
 
-            <span className="venue-gallery-count">
-              {activeImage + 1} / {gallery.length}
-            </span>
-          </button>
-
-          <div className="venue-gallery-side">
-            {gallery
-              .filter((image) => image.id !== gallery[activeImage].id)
-              .slice(0, 2)
-              .map((image) => (
-                <button
-                  type="button"
-                  key={image.id}
-                  className="venue-gallery-side-image"
-                  onClick={() =>
-                    setActiveImage(
-                      gallery.findIndex((item) => item.id === image.id)
-                    )
-                  }
-                >
-                  <img src={image.image} alt={image.label} />
-                  <span>{image.label}</span>
-                  <small>View photo ↗</small>
-                </button>
-              ))}
-          </div>
-
+              {gallery.length > 1 && (
+                <div className="venue-gallery-side">
+                  {gallery
+                    .filter((image) => image.id !== gallery[activeImage].id)
+                    .slice(0, 2)
+                    .map((image) => (
+                      <button
+                        type="button"
+                        key={image.id}
+                        className="venue-gallery-side-image"
+                        onClick={() =>
+                          setActiveImage(
+                            gallery.findIndex((item) => item.id === image.id)
+                          )
+                        }
+                      >
+                        <img src={image.image} alt={image.label} />
+                        <span>{image.label}</span>
+                        <small>View photo ↗</small>
+                      </button>
+                    ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="venue-gallery-empty" role="status">
+              No venue photos are available yet.
+            </div>
+          )}
         </section>
 
-        <div className="venue-gallery-thumbnails">
-          {gallery.map((image, index) => (
-            <button
-              key={image.id}
-              type="button"
-              className={activeImage === index ? 'active' : ''}
-              onClick={() => setActiveImage(index)}
-              aria-label={`View ${image.label}`}
-              aria-pressed={activeImage === index}
-            >
-              <img src={image.image} alt="" />
-              <span>{image.label}</span>
-            </button>
-          ))}
-        </div>
+        {gallery.length > 1 && (
+          <div className="venue-gallery-thumbnails">
+            {gallery.map((image, index) => (
+              <button
+                key={image.id}
+                type="button"
+                className={activeImage === index ? 'active' : ''}
+                onClick={() => setActiveImage(index)}
+                aria-label={`View ${image.label}`}
+                aria-pressed={activeImage === index}
+              >
+                <img src={image.image} alt="" />
+                <span>{image.label}</span>
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="venue-details-layout">
 
@@ -511,10 +651,11 @@ function VenueDetails() {
               </div>
             </section>
 
-            <section className="venue-media">
-              <span className="venue-details-eyebrow">
-                MOVING MOMENTS
-              </span>
+            {videos.length > 0 && (
+              <section className="venue-media">
+                <span className="venue-details-eyebrow">
+                  MOVING MOMENTS
+                </span>
 
               <h2>Venue Videos</h2>
 
@@ -549,7 +690,8 @@ function VenueDetails() {
                   </article>
                 ))}
               </div>
-            </section>
+              </section>
+            )}
 
             <section className="venue-media">
               <span className="venue-details-eyebrow">
@@ -562,22 +704,28 @@ function VenueDetails() {
                 Explore the different spaces and details of the venue.
               </p>
 
-              <div className="venue-photo-grid">
-                {gallery.map((image, index) => (
-                  <button
-                    type="button"
-                    key={image.id}
-                    className="venue-photo-card"
-                    onClick={() => {
-                      setActiveImage(index);
-                      setLightboxOpen(true);
-                    }}
-                  >
-                    <img src={image.image} alt={image.label} />
-                    <span>{image.label}</span>
-                  </button>
-                ))}
-              </div>
+              {gallery.length > 0 ? (
+                <div className="venue-photo-grid">
+                  {gallery.map((image, index) => (
+                    <button
+                      type="button"
+                      key={image.id}
+                      className="venue-photo-card"
+                      onClick={() => {
+                        setActiveImage(index);
+                        setLightboxOpen(true);
+                      }}
+                    >
+                      <img src={image.image} alt={image.label} />
+                      <span>{image.label}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="venue-decoration-intro" role="status">
+                  No venue photos are available yet.
+                </p>
+              )}
             </section>
 
           </div>
@@ -616,8 +764,8 @@ function VenueDetails() {
                 </select>
               </div>
 
-              <div className="booking-field">
-                <label>Event nature</label>
+              <fieldset className="booking-field booking-nature-field">
+                <legend>Event nature</legend>
 
                 <div className="booking-radio-group">
                   {['Professional', 'Private'].map((nature) => (
@@ -636,7 +784,7 @@ function VenueDetails() {
                     </label>
                   ))}
                 </div>
-              </div>
+              </fieldset>
 
               <div className="booking-field">
                 <label htmlFor="event-date">Event date</label>
@@ -738,7 +886,7 @@ function VenueDetails() {
                     clearEstimate();
                   }}
                 />
-                Need accommodation?
+                <span>Need accommodation?</span>
               </label>
 
               <div className="venue-booking-price">
@@ -763,32 +911,32 @@ function VenueDetails() {
               </button>
 
               {estimateRequested && (
-                <div className="booking-estimate-result" role="status">
+                <output className="booking-estimate-result">
                   <strong>Your event details are ready!</strong>
 
-                  <p>{eventType} · {eventNature}</p>
+                  <span className="booking-estimate-line">{eventType} · {eventNature}</span>
 
-                  <p>
+                  <span className="booking-estimate-line">
                     {guests} guests · {eventDate} to {endDate}
-                  </p>
+                  </span>
 
-                  <p>
+                  <span className="booking-estimate-line">
                     {startTime} – {endTime}
-                  </p>
+                  </span>
 
-                  <p>
+                  <span className="booking-estimate-line">
                     Accommodation: {accommodation ? 'Required' : 'Not required'}
-                  </p>
+                  </span>
 
-                  <p>
+                  <span className="booking-estimate-line">
                     Starting venue price: {venue.price.toLocaleString()} EGP
-                  </p>
+                  </span>
 
                   <small>
                     This is an indicative starting price, not a confirmed quote.
                     Host contact and booking are not connected yet.
                   </small>
-                </div>
+                </output>
               )}
 
               <span className="venue-booking-note">
@@ -801,14 +949,8 @@ function VenueDetails() {
         </div>
       </div>
 
-      {lightboxOpen && (
-        <div
-          className="venue-lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Venue photo viewer"
-          onClick={closeViewer}
-        >
+      {lightboxOpen && gallery.length > 0 && (
+        <VenueViewer className="venue-lightbox" label="Venue photo viewer" onClose={closeViewer}>
           <button
             type="button"
             className="venue-lightbox-close"
@@ -821,8 +963,7 @@ function VenueDetails() {
           <button
             type="button"
             className="venue-lightbox-arrow previous"
-            onClick={(event) => {
-              event.stopPropagation();
+            onClick={() => {
               setActiveImage((current) => (current - 1 + gallery.length) % gallery.length);
             }}
             aria-label="Previous photo"
@@ -832,7 +973,6 @@ function VenueDetails() {
 
           <div
             className="venue-lightbox-content"
-            onClick={(event) => event.stopPropagation()}
           >
             <img
               src={gallery[activeImage].image}
@@ -847,28 +987,20 @@ function VenueDetails() {
           <button
             type="button"
             className="venue-lightbox-arrow next"
-            onClick={(event) => {
-              event.stopPropagation();
+            onClick={() => {
               setActiveImage((current) => (current + 1) % gallery.length);
             }}
             aria-label="Next photo"
           >
             ›
           </button>
-        </div>
+        </VenueViewer>
       )}
 
       {selectedVideo && (
-        <div
-          className="venue-lightbox venue-video-message"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Video preview information"
-          onClick={closeViewer}
-        >
+        <VenueViewer className="venue-lightbox venue-video-message" label="Video preview information" onClose={closeViewer}>
           <div
             className="venue-video-message-card"
-            onClick={(event) => event.stopPropagation()}
           >
             <button
               type="button"
@@ -900,7 +1032,7 @@ function VenueDetails() {
               Close preview
             </button>
           </div>
-        </div>
+        </VenueViewer>
       )}
 
     </main>

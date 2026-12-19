@@ -59,6 +59,7 @@ const packageInclude = {
               name: true,
               category: true,
               isActive: true,
+              isModerationActive: true,
               providerId: true,
               supportedEventTypes: true
             }
@@ -81,13 +82,21 @@ function serializePackage(pkg: PackageWithServices) {
       ...inclusion,
       servicePackage: {
         ...inclusion.servicePackage,
-        price: inclusion.servicePackage.price.toFixed(2)
+        price: inclusion.servicePackage.price.toFixed(2),
+        service: {
+          id: inclusion.servicePackage.service.id,
+          name: inclusion.servicePackage.service.name,
+          category: inclusion.servicePackage.service.category,
+          isActive: inclusion.servicePackage.service.isActive,
+          providerId: inclusion.servicePackage.service.providerId,
+          supportedEventTypes: inclusion.servicePackage.service.supportedEventTypes
+        }
       }
     }))
   };
 }
 
-type VenueContext = { id: string; providerId: string; currency: string; isActive: boolean };
+type VenueContext = { id: string; providerId: string; currency: string; isActive: boolean; isModerationActive: boolean };
 
 async function requireOwnedVenue(
   tx: Prisma.TransactionClient,
@@ -103,7 +112,7 @@ async function requireOwnedVenue(
         user: { isActive: true, role: "PROVIDER" }
       }
     },
-    select: { id: true, providerId: true, currency: true, isActive: true }
+    select: { id: true, providerId: true, currency: true, isActive: true, isModerationActive: true }
   });
   if (!venue) throw new VenuePackageServiceError("Venue not found", 404);
   return venue;
@@ -122,11 +131,11 @@ async function validateInclusions(
     where: { id: { in: servicePackageIds } },
     select: {
       id: true, serviceId: true, currency: true, durationMinutes: true, isActive: true,
-      service: { select: { providerId: true, isActive: true } }
+      service: { select: { providerId: true, isActive: true, isModerationActive: true } }
     }
   });
   if (packages.length !== servicePackageIds.length || packages.some(pkg =>
-    !pkg.isActive || !pkg.service.isActive || pkg.service.providerId !== venue.providerId
+    !pkg.isActive || !pkg.service.isActive || !pkg.service.isModerationActive || pkg.service.providerId !== venue.providerId
   )) {
     throw new VenuePackageServiceError("Included service package is unavailable or not owned by this provider", 409);
   }
@@ -147,9 +156,10 @@ export async function listVenuePackages(venueId: string) {
       where: {
         id: venueId,
         isActive: true,
+        isModerationActive: true,
         provider: { status: "APPROVED", user: { isActive: true, role: "PROVIDER" } }
       },
-      select: { id: true, providerId: true, currency: true, isActive: true }
+      select: { id: true, providerId: true, currency: true, isActive: true, isModerationActive: true }
     });
     if (!venue) throw new VenuePackageServiceError("Venue not found", 404);
     const packages = await tx.venuePackage.findMany({
@@ -160,7 +170,7 @@ export async function listVenuePackages(venueId: string) {
     return packages.filter(pkg => {
       const included = pkg.services.map(item => item.servicePackage);
       return included.every(item =>
-        item.isActive && item.service.isActive &&
+        item.isActive && item.service.isActive && item.service.isModerationActive &&
         item.service.providerId === venue.providerId &&
         item.currency === venue.currency && (item.durationMinutes ?? 120) > 0
       ) && new Set(included.map(item => item.serviceId)).size === included.length;
@@ -176,6 +186,7 @@ export async function createVenuePackage(
   return transaction(async tx => {
     const venue = await requireOwnedVenue(tx, venueId, userId);
     if (!venue.isActive) throw new VenuePackageServiceError("Venue is inactive", 409);
+    if (!venue.isModerationActive) throw new VenuePackageServiceError("Venue is moderated", 409);
     await validateInclusions(tx, venue, input.servicePackageIds);
     const pkg = await tx.venuePackage.create({
       data: {
@@ -207,6 +218,7 @@ export async function updateVenuePackage(
     if (!existing) throw new VenuePackageServiceError("Venue package not found", 404);
     const active = input.isActive ?? existing.isActive;
     if (active && !venue.isActive) throw new VenuePackageServiceError("Venue is inactive", 409);
+    if (active && !venue.isModerationActive) throw new VenuePackageServiceError("Venue is moderated", 409);
     if (active && existing.currency !== venue.currency) {
       throw new VenuePackageServiceError("Package currency no longer matches the venue currency", 409);
     }

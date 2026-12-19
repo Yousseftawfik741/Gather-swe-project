@@ -195,8 +195,10 @@ export async function resolveSelectionResource(
       where: {
         id: resource.venueId,
         isActive: true,
+        isModerationActive: true,
         provider: {
-          status: "APPROVED"
+          status: "APPROVED",
+          user: { isActive: true, role: "PROVIDER" }
         }
       }
     });
@@ -236,8 +238,10 @@ export async function resolveSelectionResource(
         isActive: true,
         venue: {
           isActive: true,
+          isModerationActive: true,
           provider: {
-            status: "APPROVED"
+            status: "APPROVED",
+            user: { isActive: true, role: "PROVIDER" }
           }
         }
       },
@@ -282,6 +286,7 @@ export async function resolveSelectionResource(
         return (
           !servicePackage.isActive ||
           !service.isActive ||
+          !service.isModerationActive ||
           service.provider.status !== "APPROVED" ||
           service.providerId !== venuePackage.venue.providerId ||
           Boolean(
@@ -320,8 +325,10 @@ export async function resolveSelectionResource(
       isActive: true,
       service: {
         isActive: true,
+        isModerationActive: true,
         provider: {
-          status: "APPROVED"
+          status: "APPROVED",
+          user: { isActive: true, role: "PROVIDER" }
         }
       }
     },
