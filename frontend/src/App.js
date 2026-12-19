@@ -9,7 +9,6 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import EventCategories from './components/EventCategories';
 import Footer from './components/Footer';
-
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Venues from './pages/Venues';
@@ -25,7 +24,7 @@ import EventBuilder from './pages/EventBuilder';
 import MyEvents from './pages/MyEvents';
 import GuestManagement from './pages/GuestManagement';
 import BudgetManagement from './pages/BudgetManagement';
-
+import EventDashboard from './pages/EventDashboard';
 import { AuthProvider } from './context/AuthContext';
 import GuestRoute from './routing/GuestRoute';
 
@@ -114,6 +113,31 @@ function App() {
           />
 
           <Route
+            path="/event-builder"
+            element={<EventBuilder />}
+          />
+
+          <Route
+            path="/my-events"
+            element={<MyEvents />}
+          />
+
+          <Route
+            path="/my-events/:eventId/dashboard"
+            element={<EventDashboard />}
+          />
+
+          <Route
+            path="/my-events/:eventId/guests"
+            element={<GuestManagement />}
+          />
+
+          <Route
+            path="/my-events/:eventId/budget"
+            element={<BudgetManagement />}
+          />
+
+          <Route
             path="/services/:categoryId"
             element={<ServiceMarketplace />}
           />
@@ -141,26 +165,6 @@ function App() {
                 replace
               />
             }
-          />
-
-          <Route
-            path="/event-builder"
-            element={<EventBuilder />}
-          />
-
-          <Route
-            path="/my-events"
-            element={<MyEvents />}
-          />
-
-          <Route
-            path="/my-events/:eventId/guests"
-            element={<GuestManagement />}
-          />
-
-          <Route
-            path="/my-events/:eventId/budget"
-            element={<BudgetManagement />}
           />
 
           <Route
