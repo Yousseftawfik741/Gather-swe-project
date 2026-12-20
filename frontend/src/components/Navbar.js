@@ -253,6 +253,12 @@ function Navbar() {
               aria-hidden="true"
             />
 
+            {['CUSTOMER', 'PROVIDER'].includes(user.role) && (
+              <Link to="/provider" className="navbar-provider-link" onClick={closeMenus}>
+                {user.role === 'PROVIDER' ? 'Provider account' : 'Become a provider'}
+              </Link>
+            )}
+
             <button
               type="button"
               className="navbar-logout-button"

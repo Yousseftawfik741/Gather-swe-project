@@ -1,0 +1,107 @@
+.registered-services {
+  margin: 32px 0;
+  padding: 24px 0;
+  border-top: 1px solid #e4d5c7;
+  border-bottom: 1px solid #e4d5c7;
+}
+
+.registered-services > h3 {
+  font-size: clamp(24px, 3vw, 32px);
+  margin-bottom: 12px !important;
+}
+
+.registered-services > p {
+  margin: 12px 0 !important;
+}
+
+.registered-service-card .sm-provider-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.registered-service-card h4 {
+  font-size: 21px;
+  font-family: Georgia, serif;
+  font-weight: 500;
+  margin: 0;
+}
+
+.registered-service-price {
+  margin-top: auto !important;
+}
+
+.registered-service-details .provider-about {
+  overflow-wrap: anywhere;
+}
+
+.registered-service-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+.registered-service-controls label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.registered-service-controls select,
+.registered-service-controls button {
+  padding: 8px 12px;
+  color: #382b27;
+  background: #fffcf8;
+  border: 1px solid #e4d5c7;
+  border-radius: 6px;
+}
+
+.registered-service-reviews {
+  margin: 24px 0;
+}
+
+.registered-service-reviews article {
+  padding: 12px 0;
+  border-bottom: 1px solid #e4d5c7;
+}
+
+.registered-service-booking-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 24px 0;
+  max-width: 680px;
+}
+
+.registered-service-booking-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.registered-service-booking-fields input,
+.registered-service-booking-fields select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #e4d5c7;
+  border-radius: 6px;
+  font: inherit;
+  color: #382b27;
+  background: #fffcf8;
+}
+
+.registered-service-booking-fields button {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.registered-service-booking-fields button:disabled,
+.registered-service-planning button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

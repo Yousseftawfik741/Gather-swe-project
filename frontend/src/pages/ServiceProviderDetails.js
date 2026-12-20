@@ -13,13 +13,14 @@ import {
   createDemoProviders
 } from '../data/serviceMarketplaceProviders';
 
+import RegisteredServiceDetails from '../components/RegisteredServiceDetails';
 import './ServiceProviderDetails.css';
 
 function formatPrice(price) {
   return `EGP ${price.toLocaleString('en-US')}`;
 }
 
-function ServiceProviderDetails() {
+function DemoServiceProviderDetails() {
   const { categoryId, providerId } = useParams();
   const location = useLocation();
 
@@ -306,6 +307,15 @@ function ServiceProviderDetails() {
       <Footer />
     </div>
   );
+}
+
+function ServiceProviderDetails() {
+  const { providerId } = useParams();
+  const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+  return uuid.test(providerId || '')
+    ? <RegisteredServiceDetails key={providerId} />
+    : <DemoServiceProviderDetails />;
 }
 
 export default ServiceProviderDetails;

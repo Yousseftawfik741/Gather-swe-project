@@ -28,6 +28,8 @@ import EventDashboard from './pages/EventDashboard';
 import SeatingManagement from './pages/SeatingManagement';
 import { AuthProvider } from './context/AuthContext';
 import GuestRoute from './routing/GuestRoute';
+import ProtectedRoute from './routing/ProtectedRoute';
+import ProviderPortal from './pages/ProviderPortal';
 
 import './styles/workspacePresentation.css';
 
@@ -143,6 +145,15 @@ function App() {
           <Route
             path="/my-events/:eventId/seating"
             element={<SeatingManagement />}
+          />
+
+          <Route
+            path="/provider"
+            element={
+              <ProtectedRoute allowedRoles={['CUSTOMER', 'PROVIDER']}>
+                <ProviderPortal />
+              </ProtectedRoute>
+            }
           />
 
           <Route

@@ -14,6 +14,8 @@ import ServiceMarketplaceHero from '../components/ServiceMarketplaceHero';
 import ServiceMarketplaceFilters from '../components/ServiceMarketplaceFilters';
 import ServiceMarketplaceCard from '../components/ServiceMarketplaceCard';
 import ServiceProviderCard from '../components/ServiceProviderCard';
+import RegisteredServiceMarketplace from '../components/RegisteredServiceMarketplace';
+import OccasionServiceMarketplace from '../components/OccasionServiceMarketplace';
 
 import {
   serviceMarketplaceCategories
@@ -382,11 +384,34 @@ function MarketplaceContent({
       return;
     }
 
-    const nextDestination = providerView
-      ? `${destination}&view=providers`
-      : destination;
+    const params = new URLSearchParams(destination.split('?')[1]);
+    const current = new URLSearchParams(location.search);
 
-    void navigate(nextDestination);
+    if (current.getAll('eventId').length === 1 && current.get('eventId').trim()) {
+      params.set('eventId', current.get('eventId').trim());
+    }
+
+    if (providerView) params.set('view', 'providers');
+
+    void navigate(`/services/${category.id}?${params.toString()}`);
+  }
+
+  function categoryDestination(categoryId) {
+    const destination = buildServiceMarketplaceDestination({
+      categoryId,
+      occasion,
+      location: filters.location,
+      maxPrice: filters.maxPrice,
+      date: filters.date
+    });
+    if (!destination) return '/services/' + categoryId;
+    const params = new URLSearchParams(destination.split('?')[1]);
+    const current = new URLSearchParams(location.search);
+    if (current.getAll('eventId').length === 1 && current.get('eventId').trim()) {
+      params.set('eventId', current.get('eventId').trim());
+    }
+    if (searchMode) params.set('view', 'providers');
+    return `/services/${categoryId}?${params.toString()}`;
   }
 
   function changeCollection(collectionId) {
@@ -491,10 +516,7 @@ function MarketplaceContent({
           {serviceMarketplaceCategories.map((item) => (
             <Link
               key={item.id}
-              to={buildServiceMarketplaceDestination({
-                categoryId: item.id,
-                occasion
-              })}
+              to={categoryDestination(item.id)}
               className={[
                 'sm-category-link',
                 item.id === category.id
@@ -585,6 +607,12 @@ function MarketplaceContent({
           />
         </div>
 
+        <RegisteredServiceMarketplace
+          categoryId={category.id}
+          occasion={occasion}
+          filters={filters}
+        />
+
         <MarketplaceResults
           showProviders={showProviders}
           visibleProviders={visibleProviders}
@@ -648,7 +676,15 @@ function ServiceMarketplace() {
       <Navbar />
 
       <main>
-        {selection.isValid ? (
+        {selection.isValid && selection.occasion !== 'wedding' ? (
+          <OccasionServiceMarketplace
+            key={`${categoryId}:${location.search}`}
+            category={selection.category}
+            collection={selection.collection}
+            occasion={selection.occasion}
+            urlFilters={selection.filters}
+          />
+        ) : selection.isValid ? (
           <MarketplaceContent
             key={categoryId}
             category={selection.category}
