@@ -1,3 +1,4 @@
+
 import {
   fireEvent,
   render,
@@ -126,6 +127,15 @@ function getGuestTable() {
   );
 }
 
+function openSection(name) {
+  fireEvent.click(
+    screen.getByRole('button', {
+      name,
+      exact: true
+    })
+  );
+}
+
 describe('Guest Management', () => {
   test('displays the selected event', () => {
     renderPage();
@@ -157,14 +167,14 @@ describe('Guest Management', () => {
     ).toBeInTheDocument();
   });
 
-  test('displays the local storage privacy warning', () => {
+  test('does not display the former demonstration notice', () => {
     renderPage();
 
     expect(
-      screen.getByText(
-        /Use fictional names and email addresses only/i
+      screen.queryByText(
+        /This is a local demonstration workspace/i
       )
-    ).toBeInTheDocument();
+    ).not.toBeInTheDocument();
   });
 
   test('adds a new guest', () => {
@@ -204,6 +214,8 @@ describe('Guest Management', () => {
         )
       ).size
     ).toBe(mockRecord.guests.length);
+
+    openSection('Check-in');
 
     expect(
       screen.getByRole('button', {
@@ -342,6 +354,8 @@ describe('Guest Management', () => {
 
     expect(mockRecord.guests).toHaveLength(1);
 
+    openSection('Check-in');
+
     expect(
       screen.queryByRole('button', {
         name: 'Check in Demo Guest One'
@@ -390,16 +404,180 @@ describe('Guest Management', () => {
       })
     );
 
+    const preview = within(
+      screen.getByRole('region', {
+        name: 'Invitation preview'
+      })
+    );
+
     expect(
-      screen.getByRole('heading', {
+      preview.getByRole('heading', {
         name: 'Invitation preview'
       })
     ).toBeInTheDocument();
 
     expect(
-      screen.getByText(
+      preview.getByText(
         /No invitation has been sent/i
       )
+    ).toBeInTheDocument();
+  });
+
+  test('displays the guest list by default', () => {
+    renderPage();
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Guests',
+        exact: true
+      })
+    ).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+
+    expect(
+      screen.getByRole('table', {
+        name: 'Event guest list'
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.queryByRole('region', {
+        name: 'QR invitations'
+      })
+    ).not.toBeInTheDocument();
+
+    expect(
+      screen.queryByRole('region', {
+        name: 'Attendance'
+      })
+    ).not.toBeInTheDocument();
+  });
+
+  test('opens the invitations workspace', () => {
+    renderPage();
+
+    openSection('Invitations');
+
+    expect(
+      screen.getByRole('region', {
+        name: 'QR invitations'
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.queryByRole('table', {
+        name: 'Event guest list'
+      })
+    ).not.toBeInTheDocument();
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Invitations',
+        exact: true
+      })
+    ).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+  });
+
+  test('opens QR invitations from the guest preview', () => {
+    renderPage();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Preview invitation for Demo Guest One'
+      })
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Open QR invitations'
+      })
+    );
+
+    expect(
+      screen.getByRole('region', {
+        name: 'QR invitations'
+      })
+    ).toBeInTheDocument();
+  });
+
+  test('opens the attendance workspace', () => {
+    renderPage();
+
+    openSection('Check-in');
+
+    expect(
+      screen.getByRole('region', {
+        name: 'Attendance'
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('region', {
+        name: 'QR check-in'
+      })
+    ).toBeInTheDocument();
+  });
+
+  test('opens the import and export workspace', () => {
+    renderPage();
+
+    openSection('Import & export');
+
+    expect(
+      screen.getByRole('region', {
+        name: 'Import and export'
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Export guests'
+      })
+    ).toBeEnabled();
+
+    expect(
+      screen.queryByRole('region', {
+        name: 'Attendance'
+      })
+    ).not.toBeInTheDocument();
+  });
+
+  test('preserves attendance when changing workspaces', () => {
+    renderPage();
+
+    openSection('Check-in');
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Check in Demo Guest One'
+      })
+    );
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Undo check-in for Demo Guest One'
+      })
+    ).toBeInTheDocument();
+
+    openSection('Invitations');
+
+    expect(
+      screen.queryByRole('region', {
+        name: 'QR check-in'
+      })
+    ).not.toBeInTheDocument();
+
+    openSection('Check-in');
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Undo check-in for Demo Guest One'
+      })
     ).toBeInTheDocument();
   });
 

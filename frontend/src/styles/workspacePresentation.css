@@ -1,0 +1,72 @@
+.gather-guest-heading .gather-guest-event-name {
+  display: inline-block;
+  max-width: 100%;
+  margin: 12px 0 0;
+  padding-inline-start: 14px;
+  box-sizing: border-box;
+  border-inline-start: 3px solid #91aa96;
+  color: #315e4d;
+  font-family: Georgia, serif;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.gather-guest-page .gather-guest-field input[type="file"] {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 5px 8px;
+  box-sizing: border-box;
+  border: 1px solid #d8ded7;
+  border-radius: 9px;
+  background: #fff;
+  color: #52645a;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.gather-guest-page .gather-guest-field input[type="file"]:hover {
+  border-color: #9db3a5;
+  background: #fafbf8;
+}
+
+.gather-guest-page .gather-guest-field input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 10px 16px;
+  border: 1px solid #315e4d;
+  border-radius: 6px;
+  background: #315e4d;
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.gather-guest-page .gather-guest-field input[type="file"]:hover::file-selector-button {
+  background: #244739;
+  border-color: #244739;
+}
+
+.gather-guest-page .gather-guest-field input[type="file"]:focus-visible {
+  outline: 2px solid #3a785e;
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .gather-guest-heading .gather-guest-event-name {
+    font-size: 1.4rem;
+  }
+
+  .gather-guest-page .gather-guest-field input[type="file"]::file-selector-button {
+    padding: 10px 12px;
+    margin-right: 8px;
+  }
+}

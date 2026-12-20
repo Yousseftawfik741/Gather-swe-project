@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
@@ -842,24 +843,6 @@ function EventBuilderWorkspace({
             in one thoughtfully designed space.
           </p>
         </header>
-
-        <div
-          className="event-builder-draft-notice"
-          role="note"
-          aria-label="Demo privacy notice"
-        >
-          <strong>Demonstration only.</strong>
-
-          <p>
-            Event plans and guest information are saved in
-            this browser's local storage and are not protected
-            by individual user accounts. Anyone using the same
-            browser profile may be able to access this information.
-            Please use fictional event details and guest information.
-            Do not enter real names, email addresses, private
-            addresses or other sensitive personal information.
-          </p>
-        </div>
 
         {restoreError ? (
           <section className="event-builder-content">
