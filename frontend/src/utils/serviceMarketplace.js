@@ -4,7 +4,7 @@ import {
 } from '../data/serviceMarketplace';
 
 export const SUPPORTED_MARKETPLACE_OCCASIONS =
-  Object.freeze(['wedding']);
+  Object.freeze(['wedding', 'birthday', 'engagement', 'graduation', 'anniversary', 'private-party', 'corporate', 'conference', 'other']);
 
 const FILTER_PARAMETERS = [
   'occasion',

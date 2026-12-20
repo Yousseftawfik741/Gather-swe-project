@@ -460,3 +460,16 @@ describe('Service marketplace search filters', () => {
     expect(selection.collection).toBeNull();
   });
 });
+
+describe('Registered marketplace occasion compatibility', () => {
+  test.each([
+    'birthday', 'engagement', 'graduation', 'anniversary',
+    'private-party', 'corporate', 'conference', 'other'
+  ])('accepts the %s marketplace destination', (occasion) => {
+    const destination = buildServiceMarketplaceDestination({
+      categoryId: 'photography', occasion, location: 'Giza'
+    });
+    expect(destination).toBe(`/services/photography?occasion=${occasion}&location=Giza`);
+    expect(readServiceMarketplaceSelection('photography', destination.split('?')[1]).isValid).toBe(true);
+  });
+});
