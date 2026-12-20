@@ -27,6 +27,7 @@ import BudgetManagement from './pages/BudgetManagement';
 import EventDashboard from './pages/EventDashboard';
 import SeatingManagement from './pages/SeatingManagement';
 import { AuthProvider } from './context/AuthContext';
+import { VenueFavoritesProvider } from './context/VenueFavoritesContext';
 import GuestRoute from './routing/GuestRoute';
 
 import './styles/workspacePresentation.css';
@@ -46,7 +47,9 @@ function VenuesPage() {
   return (
     <div className="venues-layout-page">
       <Navbar />
-      <Venues />
+      <VenueFavoritesProvider>
+        <Venues />
+      </VenueFavoritesProvider>
       <Footer />
     </div>
   );
@@ -56,7 +59,9 @@ function VenueDetailsPage() {
   return (
     <div className="venue-details-layout-page">
       <Navbar />
-      <VenueDetails />
+      <VenueFavoritesProvider>
+        <VenueDetails />
+      </VenueFavoritesProvider>
       <Footer />
     </div>
   );

@@ -3,6 +3,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { venues as demoVenues } from '../data/venues';
 import { getVenues } from '../services/venueService';
 import { combineVenueSources } from '../services/venueAdapter';
+import { useVenueFavorites } from '../context/VenueFavoritesContext';
+import { VenueFavoriteButton, VenueFavoriteControls } from '../components/VenueFavoriteControls';
+import { useVenueRatings } from '../utils/useVenueRatings';
+import { venueDetailsDestination, clearVenueSearchFilters } from '../utils/venueNavigationContext';
+import '../components/VenueCustomerReviews.css';
 import './Venues.css';
 
 const venueTypes = [
@@ -125,8 +130,17 @@ async function fetchAllBackendVenues() {
 
 function Venues() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const favorites = useVenueFavorites();
+  const [favoriteOnly, setFavoriteOnly] = useState(false);
+  const favoriteFilterActive = favoriteOnly && favorites?.status === 'ready';
+  const favoriteIds = favorites?.ids;
 
   const [backendVenues, setBackendVenues] = useState([]);
+  const [minimumRating, setMinimumRating] = useState('any');
+  const ratingRequested = minimumRating !== 'any';
+  const ratingLookup = useVenueRatings(backendVenues, ratingRequested);
+  const ratingFilterActive = ratingRequested && ratingLookup.status === 'ready';
+  const customerRatings = ratingLookup.ratings;
   const [isLoadingBackend, setIsLoadingBackend] = useState(true);
   const [backendError, setBackendError] = useState(false);
 
@@ -328,7 +342,13 @@ function Venues() {
         matchesType &&
         matchesCapacity &&
         matchesRequestedGuestCount &&
-        matchesPrice
+        matchesPrice &&
+        (!favoriteFilterActive || favoriteIds.includes(venue.id.toLowerCase())) &&
+        (!ratingFilterActive || (
+          venue.source === 'backend' &&
+          customerRatings[venue.id]?.reviewCount > 0 &&
+          customerRatings[venue.id].averageRating >= Number(minimumRating)
+        ))
       );
     });
 
@@ -354,7 +374,12 @@ function Venues() {
     maxPrice,
     guestCount,
     sortBy,
-    occasion
+    occasion,
+    favoriteFilterActive,
+    favoriteIds,
+    ratingFilterActive,
+    customerRatings,
+    minimumRating
   ]);
 
   const resetFilters = () => {
@@ -366,13 +391,9 @@ function Venues() {
     setGuestCount(null);
     setEventDate('');
     setSortBy('recommended');
-    const nextParams = new URLSearchParams();
-
-    if (occasion) {
-      nextParams.set('occasion', occasion);
-    }
-
-    setSearchParams(nextParams);
+    setFavoriteOnly(false);
+    setMinimumRating('any');
+    setSearchParams(clearVenueSearchFilters(searchParams));
   };
 
   const updateFilterParameter = (key, value) => {
@@ -556,7 +577,23 @@ function Venues() {
               </span>
               <h2>Discover beautiful venues</h2>
               <p>{filteredVenues.length} venues found</p>
+              <VenueFavoriteControls
+                favoriteOnly={favoriteOnly}
+                onFavoriteOnlyChange={setFavoriteOnly}
+              />
 
+              {ratingRequested && ratingLookup.status === 'loading' && (
+                <p role="status" className="venue-rating-filter-note">Checking customer ratings. The rating filter will apply when checking is complete.</p>
+              )}
+              {ratingRequested && ratingLookup.status === 'ready' && (
+                <p className="venue-rating-filter-note">Only live venues with verified customer ratings are included. Demo and unrated venues are excluded.</p>
+              )}
+              {ratingRequested && ratingLookup.failed > 0 && (
+                <div className="venue-rating-filter-note">
+                  <p role="alert">Ratings for {ratingLookup.failed} venues could not be verified and are excluded.</p>
+                  <button type="button" className="venue-review-action" onClick={ratingLookup.retry}>Retry ratings</button>
+                </div>
+              )}
               {eventDate && (
                 <p role="status">
                   Requested event date: {eventDate}. Venue availability has not been confirmed.
@@ -578,6 +615,15 @@ function Venues() {
             </div>
 
             <div className="venues-results-controls">
+              <label className="venues-sort">
+                <span>Customer rating</span>
+                <select value={minimumRating} onChange={(event) => setMinimumRating(event.target.value)}>
+                  <option value="any">Any rating</option>
+                  <option value="4">4 or higher</option>
+                  <option value="4.5">4.5 or higher</option>
+                  <option value="5">5 stars</option>
+                </select>
+              </label>
               <label className="venues-sort">
                 <span>Sort by</span>
                 <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
@@ -628,43 +674,53 @@ function Venues() {
           ) : (
             <div className="venues-grid">
               {filteredVenues.map((venue) => (
-                <Link
-                  key={venue.id}
-                  to={`/venues/${venue.id}`}
-                  className="venue-card-link"
-                  style={{ display: 'block', color: 'inherit', textDecoration: 'none' }}
-                >
-                  <article className="venue-card">
-                    <div className="venue-image-placeholder">
-                      {venue.images?.[0] ? (
-                        <img
-                          src={venue.images[0]}
-                          alt={`${venue.name} venue`}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div
-                          role="img"
-                          aria-label={`${venue.name} image unavailable`}
-                        >
-                          Image unavailable
-                        </div>
-                      )}
-                    </div>
-                    <div className="venue-card-info">
-                      <span className="venue-card-type">{venue.type}</span>
-                      <h3>{venue.name}</h3>
-                      <p className="venue-card-location">
-                        {getVenueLocation(venue)}
-                      </p>
-                      <p className="venue-card-description">{venue.description}</p>
-                      <div className="venue-card-details">
-                        <span>{venue.capacity.toLocaleString()} guests</span>
-                        <strong>{venue.price.toLocaleString()} {venue.currency}</strong>
+                <div className="venue-favorite-card" key={venue.id}>
+                  <Link
+                    to={venueDetailsDestination(venue.id, searchParams)}
+                    className="venue-card-link"
+                    style={{ display: 'block', color: 'inherit', textDecoration: 'none' }}
+                  >
+                    <article className="venue-card">
+                      <div className="venue-image-placeholder">
+                        {venue.images?.[0] ? (
+                          <img
+                            src={venue.images[0]}
+                            alt={`${venue.name} venue`}
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div
+                            role="img"
+                            aria-label={`${venue.name} image unavailable`}
+                          >
+                            Image unavailable
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  </article>
-                </Link>
+                      <div className="venue-card-info">
+                        <span className="venue-card-type">{venue.type}</span>
+                        <h3>{venue.name}</h3>
+                        <p className="venue-card-location">
+                          {getVenueLocation(venue)}
+                        </p>
+                        <p className="venue-card-description">{venue.description}</p>
+                        {venue.provider?.businessName && (
+                          <p className="venue-favorite-provider">Provider: {venue.provider.businessName}</p>
+                        )}
+                        {ratingRequested && customerRatings[venue.id]?.reviewCount > 0 && (
+                          <p className="venue-customer-rating">
+                            {customerRatings[venue.id].averageRating.toFixed(2)}/5 ({customerRatings[venue.id].reviewCount} reviews)
+                          </p>
+                        )}
+                        <div className="venue-card-details">
+                          <span>{venue.capacity.toLocaleString()} guests</span>
+                          <strong>{venue.price.toLocaleString()} {venue.currency}</strong>
+                        </div>
+                      </div>
+                    </article>
+                  </Link>
+                  <VenueFavoriteButton venue={venue} />
+                </div>
               ))}
             </div>
           )}

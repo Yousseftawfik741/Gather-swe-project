@@ -1,0 +1,77 @@
+.venue-favorite-card {
+  min-width: 0;
+}
+
+.venue-favorite-card .venue-favorite-button {
+  margin-top: 10px;
+}
+
+.venue-favorite-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px solid #b49276;
+  border-radius: 8px;
+  background: #fff;
+  color: #62442f;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.venue-favorite-button--saved {
+  background: #62442f;
+  border-color: #62442f;
+  color: #fff;
+}
+
+.venue-favorite-button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.venue-favorite-button:focus-visible,
+.venue-favorite-filter input:focus-visible {
+  outline: 3px solid #94704f;
+  outline-offset: 3px;
+}
+
+.venue-favorite-controls {
+  margin: 10px 0;
+  color: #62442f;
+}
+
+.venue-favorite-controls p {
+  margin: 8px 0;
+}
+
+.venue-favorite-controls [role="alert"] {
+  color: #9a2929;
+}
+
+.venue-favorite-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.venue-favorite-filter input {
+  accent-color: #62442f;
+  width: 18px;
+  height: 18px;
+}
+
+.venue-favorite-provider {
+  margin-top: 6px;
+  color: #62442f;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .venue-favorite-card .venue-favorite-button {
+    width: 100%;
+  }
+}
