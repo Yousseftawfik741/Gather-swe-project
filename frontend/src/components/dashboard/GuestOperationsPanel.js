@@ -1,4 +1,8 @@
+
 import { useEffect, useRef, useState } from 'react';
+
+import GuestQrInvitation from './GuestQrInvitation';
+import GuestQrScanner from './GuestQrScanner';
 
 import {
   createGuestCsv,
@@ -8,6 +12,8 @@ import {
   markGuestPresent,
   undoGuestCheckIn
 } from '../../utils/guestOperations';
+
+import { checkInGuestQr } from '../../utils/guestQr';
 
 import './GuestOperationsPanel.css';
 
@@ -188,7 +194,6 @@ function GuestCsvTransfer({
 
     setFeedback({
       type: 'success',
-
       message:
         `${result.importedCount} imported. ` +
         `${result.skippedCount} duplicates skipped.`
@@ -209,135 +214,154 @@ function GuestCsvTransfer({
 
   return (
     <section
-      className="gather-guest-panel"
+      className="gather-guest-panel gather-csv-panel"
       aria-labelledby="gather-csv-heading"
     >
       <h2 id="gather-csv-heading">
         Import and export
       </h2>
 
-      <p className="gather-operation-description">
-        Import fictional guest information using
-        a CSV file, or download your current
-        demonstration guest list.
-      </p>
+      <div className="gather-csv-layout">
+        <div className="gather-csv-import">
+          <h3>Import guest list</h3>
 
-      <div className="gather-operation-buttons">
-        <button
-          type="button"
-          className="gather-guest-secondary"
-          onClick={() =>
-            handleExport(
-              [],
-              'gather-guest-template.csv'
-            )
-          }
-        >
-          Download template
-        </button>
+          <p className="gather-operation-description">
+            Add multiple guests at once
+            using a CSV file.
+          </p>
 
-        <button
-          type="button"
-          className="gather-guest-primary"
-          disabled={guests.length === 0}
-          onClick={() =>
-            handleExport(
-              guests,
-              'gather-guests.csv'
-            )
-          }
-        >
-          Export guests
-        </button>
-      </div>
+          <div className="gather-operation-buttons">
+            <button
+              type="button"
+              className="gather-guest-secondary"
+              onClick={() =>
+                handleExport(
+                  [],
+                  'gather-guest-template.csv'
+                )
+              }
+            >
+              Download template
+            </button>
+          </div>
 
-      <form
-        className="gather-guest-form"
-        onSubmit={handleValidate}
-      >
-        <div className="gather-guest-field">
-          <label htmlFor="gather-csv-file">
-            Choose a CSV file
-          </label>
-
-          <input
-            id="gather-csv-file"
-            type="file"
-            accept=".csv,text/csv"
-            onChange={handleFileChange}
-          />
-        </div>
-
-        {reading && (
-          <output>
-            Reading the CSV file...
-          </output>
-        )}
-
-        <div className="gather-guest-field">
-          <label htmlFor="gather-csv-text">
-            CSV guest information
-          </label>
-
-          <textarea
-            id="gather-csv-text"
-            rows={6}
-            value={csvText}
-            onChange={handleTextChange}
-            placeholder={
-              'name,email,group,status\n' +
-              'Demo Guest,guest@example.com,Family,Pending'
-            }
-          />
-        </div>
-
-        <div className="gather-operation-buttons">
-          <button
-            type="submit"
-            className="gather-guest-secondary"
-            disabled={reading}
+          <form
+            className="gather-guest-form"
+            onSubmit={handleValidate}
           >
-            Validate CSV
-          </button>
+            <div className="gather-guest-field">
+              <label htmlFor="gather-csv-file">
+                Choose a CSV file
+              </label>
+
+              <input
+                id="gather-csv-file"
+                type="file"
+                accept=".csv,text/csv"
+                onChange={handleFileChange}
+              />
+            </div>
+
+            {reading && (
+              <output>
+                Reading the CSV file...
+              </output>
+            )}
+
+            <div className="gather-guest-field">
+              <label htmlFor="gather-csv-text">
+                CSV guest information
+              </label>
+
+              <textarea
+                id="gather-csv-text"
+                rows={6}
+                value={csvText}
+                onChange={handleTextChange}
+                placeholder={
+                  'name,email,group,status\n' +
+                  'Demo Guest,guest@example.com,Family,Pending'
+                }
+              />
+            </div>
+
+            <div className="gather-operation-buttons">
+              <button
+                type="submit"
+                className="gather-guest-secondary"
+                disabled={reading}
+              >
+                Validate CSV
+              </button>
+
+              <button
+                type="button"
+                className="gather-guest-primary"
+                disabled={!preview?.success || reading}
+                onClick={handleImport}
+              >
+                Import guests
+              </button>
+            </div>
+          </form>
+
+          {preview?.success && (
+            <div className="gather-csv-preview">
+              <output>
+                {preview.guests.length}{' '}
+                {
+                  preview.guests.length === 1
+                    ? 'guest'
+                    : 'guests'
+                } ready to import.
+              </output>
+
+              <p>
+                {
+                  preview.guests
+                    .slice(0, 5)
+                    .map((guest) => guest.name)
+                    .join(', ')
+                }
+              </p>
+
+              {preview.guests.length > 5 && (
+                <p>
+                  And {preview.guests.length - 5} more.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="gather-csv-export">
+          <h3>Export guest list</h3>
+
+          <p className="gather-operation-description">
+            Download your current guest list with
+            names, emails, groups and RSVP statuses.
+          </p>
+
+          <div className="gather-csv-export-count">
+            <strong>{guests.length}</strong>
+            <span>Guests available to export</span>
+          </div>
 
           <button
             type="button"
             className="gather-guest-primary"
-            disabled={!preview?.success || reading}
-            onClick={handleImport}
+            disabled={guests.length === 0}
+            onClick={() =>
+              handleExport(
+                guests,
+                'gather-guests.csv'
+              )
+            }
           >
-            Import guests
+            Export guests
           </button>
         </div>
-      </form>
-
-      {preview?.success && (
-        <div className="gather-csv-preview">
-          <output>
-            {preview.guests.length}{' '}
-            {
-              preview.guests.length === 1
-                ? 'guest'
-                : 'guests'
-            } ready to import.
-          </output>
-
-          <p>
-            {
-              preview.guests
-                .slice(0, 5)
-                .map((guest) => guest.name)
-                .join(', ')
-            }
-          </p>
-
-          {preview.guests.length > 5 && (
-            <p>
-              And {preview.guests.length - 5} more.
-            </p>
-          )}
-        </div>
-      )}
+      </div>
 
       <OperationFeedback feedback={feedback} />
     </section>
@@ -390,7 +414,11 @@ function AttendanceGuestRow({
   );
 }
 
-function GuestAttendance({ guests }) {
+function GuestAttendance({
+  eventId,
+  guests,
+  active = true
+}) {
   const [checkedInIds, setCheckedInIds] =
     useState([]);
 
@@ -421,7 +449,7 @@ function GuestAttendance({ guests }) {
         message: result.error
       });
 
-      return;
+      return false;
     }
 
     setCheckedInIds(result.checkedInIds);
@@ -430,6 +458,8 @@ function GuestAttendance({ guests }) {
       type: 'success',
       message
     });
+
+    return true;
   }
 
   function handleCheckIn(guestId) {
@@ -442,6 +472,20 @@ function GuestAttendance({ guests }) {
     updateAttendance(
       result,
       'Guest marked as present.'
+    );
+  }
+
+  function handleQrCheckIn(payload) {
+    const result = checkInGuestQr(
+      eventId,
+      guests,
+      checkedInIds,
+      payload
+    );
+
+    return updateAttendance(
+      result,
+      `${result.guestName} checked in successfully.`
     );
   }
 
@@ -459,7 +503,7 @@ function GuestAttendance({ guests }) {
 
   return (
     <section
-      className="gather-guest-panel"
+      className="gather-guest-panel gather-attendance-panel"
       aria-labelledby="gather-attendance-heading"
     >
       <h2 id="gather-attendance-heading">
@@ -467,10 +511,8 @@ function GuestAttendance({ guests }) {
       </h2>
 
       <p className="gather-operation-description">
-        Demonstration check-ins are temporary
-        and reset when this page is reloaded.
-        QR verification requires the backend
-        check-in service.
+        Check guests in using QR invitations or manually,
+        and track arrivals during your event.
       </p>
 
       <div className="gather-attendance-statistics">
@@ -490,41 +532,53 @@ function GuestAttendance({ guests }) {
         </div>
       </div>
 
-      <div className="gather-guest-field">
-        <label htmlFor="gather-attendance-search">
-          Find a guest for check-in
-        </label>
-
-        <input
-          id="gather-attendance-search"
-          type="search"
-          value={search}
-          onChange={(event) =>
-            setSearch(event.target.value)
-          }
-          placeholder="Search guests"
-        />
-      </div>
-
       <OperationFeedback feedback={feedback} />
 
-      {visibleGuests.length > 0 ? (
-        <ul className="gather-attendance-list">
-          {visibleGuests.map((guest) => (
-            <AttendanceGuestRow
-              key={guest.id}
-              guest={guest}
-              present={
-                checkedInIds.includes(guest.id)
+      <div className="gather-attendance-layout">
+        {active && (
+          <GuestQrScanner
+            onCheckIn={handleQrCheckIn}
+          />
+        )}
+
+        <div className="gather-attendance-manual">
+          <h3>Guest attendance list</h3>
+
+          <div className="gather-guest-field">
+            <label htmlFor="gather-attendance-search">
+              Find a guest for check-in
+            </label>
+
+            <input
+              id="gather-attendance-search"
+              type="search"
+              value={search}
+              onChange={(event) =>
+                setSearch(event.target.value)
               }
-              onCheckIn={handleCheckIn}
-              onUndo={handleUndo}
+              placeholder="Search guests"
             />
-          ))}
-        </ul>
-      ) : (
-        <p>No matching guests.</p>
-      )}
+          </div>
+
+          {visibleGuests.length > 0 ? (
+            <ul className="gather-attendance-list">
+              {visibleGuests.map((guest) => (
+                <AttendanceGuestRow
+                  key={guest.id}
+                  guest={guest}
+                  present={
+                    checkedInIds.includes(guest.id)
+                  }
+                  onCheckIn={handleCheckIn}
+                  onUndo={handleUndo}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p>No matching guests.</p>
+          )}
+        </div>
+      </div>
     </section>
   );
 }
@@ -532,17 +586,65 @@ function GuestAttendance({ guests }) {
 function GuestOperationsPanel({
   eventId,
   guests,
+  activeSection = 'all',
   onGuestsUpdated
 }) {
-  return (
-    <div className="gather-guest-operations">
-      <GuestCsvTransfer
-        eventId={eventId}
-        guests={guests}
-        onGuestsUpdated={onGuestsUpdated}
-      />
+  const showAll = activeSection === 'all';
 
-      <GuestAttendance guests={guests} />
+  const invitationsVisible =
+    showAll || activeSection === 'invitations';
+
+  const transferVisible =
+    showAll || activeSection === 'transfer';
+
+  const attendanceVisible =
+    showAll || activeSection === 'attendance';
+
+  return (
+    <div
+      className={
+        showAll
+          ? 'gather-guest-operations'
+          : 'gather-guest-operations gather-guest-operations--section'
+      }
+      hidden={activeSection === 'guests'}
+    >
+      <div
+        id="gather-guest-section-invitations"
+        className="gather-guest-operation-section gather-guest-operation-section--invitations"
+        hidden={!invitationsVisible}
+      >
+        <GuestQrInvitation
+          key={`invitation-${eventId}`}
+          eventId={eventId}
+          guests={guests}
+        />
+      </div>
+
+      <div
+        id="gather-guest-section-transfer"
+        className="gather-guest-operation-section"
+        hidden={!transferVisible}
+      >
+        <GuestCsvTransfer
+          eventId={eventId}
+          guests={guests}
+          onGuestsUpdated={onGuestsUpdated}
+        />
+      </div>
+
+      <div
+        id="gather-guest-section-attendance"
+        className="gather-guest-operation-section"
+        hidden={!attendanceVisible}
+      >
+        <GuestAttendance
+          key={`attendance-${eventId}`}
+          eventId={eventId}
+          guests={guests}
+          active={attendanceVisible}
+        />
+      </div>
     </div>
   );
 }

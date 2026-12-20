@@ -244,7 +244,6 @@ describe('Dashboard statistics calculations', () => {
 
   test('ignores negative and invalid budgets', () => {
     const events = createEvents();
-
     events[0].event.plannedBudget = '-100';
     events[1].event.plannedBudget = 'invalid';
 
@@ -272,7 +271,6 @@ describe('Featured event selection', () => {
 
   test('excludes completed events', () => {
     const events = createEvents();
-
     events[2].event.startDate =
       '2027-01-01T10:00:00Z';
 
@@ -283,7 +281,6 @@ describe('Featured event selection', () => {
 
   test('excludes events with invalid dates', () => {
     const events = createEvents();
-
     events[1].event.startDate = 'invalid';
 
     expect(
@@ -293,10 +290,8 @@ describe('Featured event selection', () => {
 
   test('excludes past events', () => {
     const events = createEvents();
-
     events[0].event.startDate =
       '2026-01-01T10:00:00Z';
-
     events[1].event.startDate =
       '2026-02-01T10:00:00Z';
 
@@ -324,12 +319,12 @@ describe('My Events dashboard rendering', () => {
     ).toBeInTheDocument();
   });
 
-  test('renders the local storage privacy notice', () => {
+  test('does not render the former local storage privacy notice', () => {
     renderDashboard();
 
     expect(
-      screen.getByText('Saved on this browser.')
-    ).toBeInTheDocument();
+      screen.queryByText('Saved on this browser.')
+    ).not.toBeInTheDocument();
   });
 
   test('renders all four statistics cards', () => {
@@ -501,13 +496,10 @@ describe('Dashboard empty states', () => {
 
     events[0].event.startDate =
       '2026-01-01T10:00:00Z';
-
     events[0].event.endDate =
       '2026-01-01T18:00:00Z';
-
     events[1].event.startDate =
       '2026-02-01T10:00:00Z';
-
     events[1].event.endDate =
       '2026-02-01T18:00:00Z';
 
@@ -808,9 +800,7 @@ describe('Dashboard navigation', () => {
 
     expect(
       screen.getByTestId('current-location')
-    ).toHaveTextContent(
-      '/event-builder?eventId=event-2'
-    );
+    ).toHaveTextContent('/event-builder?eventId=event-2');
   });
 
   test('opens the event from its planning checklist', () => {
@@ -824,9 +814,7 @@ describe('Dashboard navigation', () => {
 
     expect(
       screen.getByTestId('current-location')
-    ).toHaveTextContent(
-      '/event-builder?eventId=event-2'
-    );
+    ).toHaveTextContent('/event-builder?eventId=event-2');
   });
 });
 

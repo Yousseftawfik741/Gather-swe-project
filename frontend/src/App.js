@@ -28,6 +28,8 @@ import EventDashboard from './pages/EventDashboard';
 import { AuthProvider } from './context/AuthContext';
 import GuestRoute from './routing/GuestRoute';
 
+import './styles/workspacePresentation.css';
+
 function Home() {
   return (
     <div className="home-page">

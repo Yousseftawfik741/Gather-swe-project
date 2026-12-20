@@ -1,8 +1,9 @@
+
 import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-
 import GuestOperationsPanel from
   '../components/dashboard/GuestOperationsPanel';
 
@@ -26,6 +27,42 @@ const DEFAULT_FILTERS = {
   status: 'All',
   group: ''
 };
+
+const WORKSPACE_SECTIONS = [
+  { id: 'guests', label: 'Guests' },
+  { id: 'invitations', label: 'Invitations' },
+  { id: 'attendance', label: 'Check-in' },
+  { id: 'transfer', label: 'Import & export' }
+];
+
+function GuestWorkspaceNavigation({
+  activeSection,
+  onChange
+}) {
+  return (
+    <nav
+      className="gather-guest-navigation"
+      aria-label="Guest management sections"
+    >
+      {WORKSPACE_SECTIONS.map((section) => (
+        <button
+          key={section.id}
+          type="button"
+          className={
+            activeSection === section.id
+              ? 'gather-guest-tab gather-guest-tab--active'
+              : 'gather-guest-tab'
+          }
+          aria-pressed={activeSection === section.id}
+          aria-controls={`gather-guest-section-${section.id}`}
+          onClick={() => onChange(section.id)}
+        >
+          {section.label}
+        </button>
+      ))}
+    </nav>
+  );
+}
 
 function GuestStatistics({ guests }) {
   const statistics = getGuestStatistics(guests);
@@ -114,7 +151,7 @@ function GuestForm({
 
   return (
     <section
-      className="gather-guest-panel"
+      className="gather-guest-panel gather-guest-add-panel"
       aria-labelledby="gather-guest-form-heading"
     >
       <h2 id="gather-guest-form-heading">
@@ -200,22 +237,24 @@ function GuestForm({
           </select>
         </div>
 
-        <button
-          type="submit"
-          className="gather-guest-primary"
-        >
-          {editing ? 'Save changes' : 'Add guest'}
-        </button>
-
-        {editing && (
+        <div className="gather-guest-form-actions">
           <button
-            type="button"
-            className="gather-guest-secondary"
-            onClick={onCancel}
+            type="submit"
+            className="gather-guest-primary"
           >
-            Cancel editing
+            {editing ? 'Save changes' : 'Add guest'}
           </button>
-        )}
+
+          {editing && (
+            <button
+              type="button"
+              className="gather-guest-secondary"
+              onClick={onCancel}
+            >
+              Cancel editing
+            </button>
+          )}
+        </div>
       </form>
     </section>
   );
@@ -263,7 +302,7 @@ function GuestFilters({
           value={filters.status}
           onChange={updateFilter}
         >
-          <option value="All">
+          <option value="">
             All statuses
           </option>
 
@@ -333,7 +372,7 @@ function GuestGroupManager({
 
   return (
     <section
-      className="gather-guest-panel"
+      className="gather-guest-panel gather-guest-groups-panel"
       aria-labelledby="gather-guest-groups-heading"
     >
       <h2 id="gather-guest-groups-heading">
@@ -569,7 +608,8 @@ function GuestTable({
 function InvitationPreview({
   guest,
   eventTitle,
-  onClose
+  onClose,
+  onOpenQr
 }) {
   if (!guest) {
     return null;
@@ -614,6 +654,14 @@ function InvitationPreview({
           To: {guest.email || 'No email provided'}
         </p>
       </div>
+
+      <button
+        type="button"
+        className="gather-guest-primary gather-guest-open-invitations"
+        onClick={onOpenQr}
+      >
+        Open QR invitations
+      </button>
     </section>
   );
 }
@@ -622,6 +670,9 @@ function GuestWorkspace({ eventId }) {
   const [result, setResult] = useState(
     () => getEventById(eventId)
   );
+
+  const [activeSection, setActiveSection] =
+    useState('guests');
 
   const [form, setForm] = useState({
     ...EMPTY_GUEST
@@ -637,7 +688,6 @@ function GuestWorkspace({ eventId }) {
     useState('');
 
   const [previewId, setPreviewId] = useState('');
-
   const [feedback, setFeedback] = useState(null);
 
   const inputRef = useRef(null);
@@ -664,6 +714,11 @@ function GuestWorkspace({ eventId }) {
       found: true,
       event
     });
+  }
+
+  function changeSection(section) {
+    setActiveSection(section);
+    setFeedback(null);
   }
 
   function applyResult(response, message) {
@@ -815,23 +870,49 @@ function GuestWorkspace({ eventId }) {
     <>
       <header className="gather-guest-heading">
         <h1>Guest management</h1>
-        <p>{eventTitle}</p>
-      </header>
 
-      <div className="gather-guest-privacy">
-        This is a local demonstration workspace.
-        Guest information is stored in this browser,
-        not in your Gather account. Use fictional
-        names and email addresses only.
-      </div>
+        <p
+          className="gather-guest-event-name"
+          dir="auto"
+        >
+          {eventTitle}
+        </p>
+      </header>
 
       <GuestStatistics guests={guests} />
 
+      <GuestWorkspaceNavigation
+        activeSection={activeSection}
+        onChange={changeSection}
+      />
+
       <GuestFeedback feedback={feedback} />
 
-      <div className="gather-guest-workspace">
+      <div
+        id="gather-guest-section-guests"
+        className="gather-guest-workspace"
+        hidden={activeSection !== 'guests'}
+      >
+        <div className="gather-guest-sidebar">
+          <GuestForm
+            guest={form}
+            editing={Boolean(editingId)}
+            groups={groups}
+            inputRef={inputRef}
+            onChange={setForm}
+            onSubmit={handleSubmit}
+            onCancel={resetForm}
+          />
+
+          <GuestGroupManager
+            guests={guests}
+            groups={groups}
+            onRename={handleRename}
+          />
+        </div>
+
         <section
-          className="gather-guest-panel"
+          className="gather-guest-panel gather-guest-list-panel"
           aria-labelledby="gather-guest-list-heading"
         >
           <div className="gather-guest-panel-header">
@@ -866,31 +947,17 @@ function GuestWorkspace({ eventId }) {
             guest={previewGuest}
             eventTitle={eventTitle}
             onClose={() => setPreviewId('')}
+            onOpenQr={() =>
+              changeSection('invitations')
+            }
           />
         </section>
-
-        <aside className="gather-guest-sidebar">
-          <GuestForm
-            guest={form}
-            editing={Boolean(editingId)}
-            groups={groups}
-            inputRef={inputRef}
-            onChange={setForm}
-            onSubmit={handleSubmit}
-            onCancel={resetForm}
-          />
-
-          <GuestGroupManager
-            guests={guests}
-            groups={groups}
-            onRename={handleRename}
-          />
-        </aside>
       </div>
 
       <GuestOperationsPanel
         eventId={eventId}
         guests={guests}
+        activeSection={activeSection}
         onGuestsUpdated={updateEvent}
       />
     </>

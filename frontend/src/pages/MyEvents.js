@@ -220,26 +220,6 @@ function MyEvents() {
             </button>
           </header>
 
-          <div
-            className="gather-events-warning"
-            role="note"
-            aria-label="Demo privacy notice"
-          >
-            <strong>Saved on this browser.</strong>
-            {' '}
-            Demonstration only. Your event plans and guest
-            information are saved in this browser's local
-            storage, not in your Gather account. This
-            information is not protected by individual user
-            accounts. Anyone using the same browser profile
-            may be able to access it, and saved information
-            may be lost if browser data is cleared.
-            Please use fictional event details and guest
-            information. Do not enter real names, email
-            addresses, private addresses or other sensitive
-            personal information.
-          </div>
-
           {!collection.success ? (
             <section
               className="gather-events-error"
