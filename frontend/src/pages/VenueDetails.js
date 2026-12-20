@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { venues } from '../data/venues';
 import { decorationStyles } from '../data/decorationStyles';
 import { getVenueById } from '../services/venueService';
@@ -11,6 +11,9 @@ import {
 import VenuePlanningActions from '../components/VenuePlanningActions';
 import VenueRecommendations from '../components/VenueRecommendations';
 import { buildVenuePeriod, venueEventTypes } from '../services/venuePlanningService';
+import { VenueFavoriteButton, VenueFavoriteControls } from '../components/VenueFavoriteControls';
+import VenueCustomerReviews from '../components/VenueCustomerReviews';
+import { venueBrowseDestination } from '../utils/venueNavigationContext';
 import './VenueDetails.css';
 
 const galleries = {
@@ -107,6 +110,8 @@ function VenueViewer({ label, className, onClose, children }) {
 
 function VenueDetails() {
   const { venueId } = useParams();
+  const { search } = useLocation();
+  const browseDestination = venueBrowseDestination(search);
 
   const demoVenue = venues.find((item) => item.id === venueId);
 
@@ -281,7 +286,7 @@ function VenueDetails() {
       <main className="venue-details-page">
         <div className="venue-details-container">
           <p role="alert">{detailsError.message}</p>
-          <Link to="/venues" className="venue-back-link">
+          <Link to={browseDestination} className="venue-back-link">
             Back to venues
           </Link>
         </div>
@@ -290,7 +295,7 @@ function VenueDetails() {
   }
 
   if (!venue) {
-    return <Navigate to="/venues" replace />;
+    return <Navigate to={browseDestination} replace />;
   }
 
   const clearEstimate = () => {
@@ -338,7 +343,7 @@ function VenueDetails() {
     <main className="venue-details-page">
       <div className="venue-details-container">
 
-        <Link to="/venues" className="venue-back-link">
+        <Link to={browseDestination} className="venue-back-link">
           <span>←</span> Back to venues
         </Link>
 
@@ -428,6 +433,21 @@ function VenueDetails() {
               </span>
 
               <h1>{venue.name}</h1>
+
+              {selectedVenue.provider?.businessName && (
+                <div className="venue-favorite-provider">
+                  <p>Provider: {selectedVenue.provider.businessName}</p>
+                  {selectedVenue.provider.description && <p>{selectedVenue.provider.description}</p>}
+                  {selectedVenue.provider.phone && <p>Business phone: {selectedVenue.provider.phone}</p>}
+                </div>
+              )}
+
+              {isBackendVenueId(selectedVenue.id) && (
+                <>
+                  <VenueFavoriteButton venue={selectedVenue} />
+                  <VenueFavoriteControls />
+                </>
+              )}
 
               <p className="venue-details-location">
                 <span>⌖</span> {venue.location}
@@ -571,6 +591,7 @@ function VenueDetails() {
             </section>
 
             <VenueRecommendations venue={selectedVenue} eventType={venueEventTypes[eventType]} />
+            <VenueCustomerReviews venue={selectedVenue} />
 
             <section className="venue-decorations">
               <span className="venue-details-eyebrow">
