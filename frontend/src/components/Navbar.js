@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './Navbar.css';
+import './NavbarAccountLink.css';
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -252,6 +253,36 @@ function Navbar() {
               className="navbar-account-divider"
               aria-hidden="true"
             />
+
+            {user.role === 'CUSTOMER' && (
+              <Link
+                to="/account"
+                className="navbar-account-link"
+                onClick={closeMenus}
+                aria-current={
+                  location.pathname === '/account'
+                    ? 'page'
+                    : undefined
+                }
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+                </svg>
+
+                <span>My Account</span>
+              </Link>
+            )}
 
             {['CUSTOMER', 'PROVIDER'].includes(user.role) && (
               <Link to="/provider" className="navbar-provider-link" onClick={closeMenus}>
