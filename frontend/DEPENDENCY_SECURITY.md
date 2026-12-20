@@ -1,0 +1,77 @@
+# Gather Frontend Dependency Security Assessment
+
+## Issue #73
+
+**Responsible developer:** Youssef Tawfik  
+**Assessment date:** December 20, 2026
+
+## Audit Results
+
+- Total dependencies: 1,351
+- Critical vulnerabilities: 0
+- High vulnerabilities: 0
+- Moderate vulnerabilities: 49
+- Low vulnerabilities: 0
+
+## Installed Dependency Versions
+
+| Dependency | Version |
+|---|---|
+| react-scripts | 5.0.1 |
+| css-what | 6.2.2 |
+| glob | 7.2.3 |
+| Jest | 27.5.1 |
+| workbox-build | 6.6.0 |
+
+## Security Findings
+
+The 49 affected package entries originate from four underlying security advisories.
+
+| Advisory | Risk |
+|---|---|
+| GHSA-4x64-245j-54h4 | CSS selector scope escape and injection |
+| GHSA-2xp8-p559-r942 | Stack exhaustion during CSS selector parsing |
+| GHSA-9j36-46c5-8qff | Stack exhaustion during CSS selector serialization |
+| GHSA-c6wh-w8c3-cv3g | Absolute file exclusion pattern bypass under specific path conditions |
+
+The affected dependency chains include React Scripts, Jest, ESLint, Babel, Webpack, SVGO, CSSNano and Workbox.
+
+## Risk Assessment
+
+The identified dependencies are primarily associated with frontend compilation, automated testing, linting, asset optimization and build generation.
+
+Processing untrusted CSS selectors could cause unintended selector behavior or resource exhaustion. Incorrect file exclusion behavior could result in unintended file processing or inclusion in generated artifacts.
+
+Direct production exploitability has not been established. The remaining vulnerabilities must not be considered fully resolved.
+
+## Remediation Decision
+
+The automated audit recommends a breaking downgrade from React Scripts 5.0.1 to 4.0.3 for 33 affected package entries. The remaining 16 entries indicate available fixes whose compatibility requires further verification.
+
+Following the team leader's approved approach, breaking dependency changes are deferred to preserve frontend compatibility and stability.
+
+No forced dependency changes were applied during this assessment.
+
+## Recommended Risk Controls
+
+- Use trusted source files and build inputs.
+- Review external SVG and CSS assets before inclusion.
+- Review generated production artifacts for unintended files.
+- Maintain the existing dependency lockfile.
+- Continue periodic dependency security audits.
+- Evaluate compatible dependency updates through automated regression testing.
+- Reassess outstanding vulnerabilities when compatible fixes become available.
+
+## Verification Commands
+
+- npm audit
+- npm audit --json
+- npm ls react-scripts css-what glob --all
+
+## Conclusion
+
+The dependency security assessment and residual risk documentation have been completed.
+
+The audit reports zero critical and zero high-severity vulnerabilities. The 49 moderate findings remain documented and unresolved under the approved compatibility-preserving approach.
+
+Issue #73 may be closed upon recording this assessment, without representing the outstanding vulnerabilities as remediated.
