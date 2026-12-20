@@ -737,6 +737,13 @@ function EventDashboardContent({ record }) {
                   </Link>
 
                   <Link
+                    to={`${eventPath}/seating`}
+                    className="gather-event-dashboard-secondary-button"
+                  >
+                    Manage seating
+                  </Link>
+
+                  <Link
                     to={`${eventPath}/budget`}
                     className="gather-event-dashboard-secondary-button"
                   >

@@ -6,7 +6,14 @@ import {
   normalizeVenueFields
 } from './eventDraftStorage';
 
-import { getPlanningOptionsFields } from './eventPlanningOptions';
+import {
+  getPlanningOptionsFields
+} from './eventPlanningOptions';
+
+import {
+  createEmptySeatingPlan,
+  normalizeSeatingPlan
+} from './seatingManagement';
 
 const STORAGE_KEY = 'gather.events.collection.v1';
 const STORAGE_VERSION = 1;
@@ -128,7 +135,11 @@ function normalizeEventRecord(record) {
 
   const event = normalizeEventFields(record.event);
   const venue = normalizeVenueFields(record.venue);
-  const selectedServices = normalizeServices(record.selectedServices);
+  const selectedServices = normalizeServices(
+    record.selectedServices
+  );
+
+  const guests = normalizeGuests(record.guests);
 
   return {
     id: record.id,
@@ -142,7 +153,7 @@ function normalizeEventRecord(record) {
     selectedServices,
 
     expenses: normalizeExpenses(record.expenses),
-    guests: normalizeGuests(record.guests),
+    guests,
 
     ...getPlanningOptionsFields({
       ...record,
@@ -150,6 +161,11 @@ function normalizeEventRecord(record) {
       venue,
       selectedServices
     }),
+
+    seatingPlan: normalizeSeatingPlan(
+      record.seatingPlan,
+      guests
+    ),
 
     currentStep,
     highestStep,
@@ -241,6 +257,7 @@ export function createEventRecord() {
     ...createEmptyEventDraft(),
     id: window.crypto.randomUUID(),
     status: EVENT_STATUSES.DRAFT,
+    seatingPlan: createEmptySeatingPlan(),
     createdAt: timestamp,
     updatedAt: timestamp
   };
@@ -255,7 +272,9 @@ export function loadEventCollection() {
       return includeLegacyDraft([]);
     }
 
-    const parsedCollection = JSON.parse(storedCollection);
+    const parsedCollection = JSON.parse(
+      storedCollection
+    );
 
     if (
       !isObject(parsedCollection) ||
@@ -356,6 +375,11 @@ export function saveEventRecord(record) {
 
     const normalizedRecord = normalizeEventRecord({
       ...record,
+
+      seatingPlan:
+        record.seatingPlan ??
+        existingRecord?.seatingPlan ??
+        createEmptySeatingPlan(),
 
       createdAt:
         existingRecord?.createdAt ||

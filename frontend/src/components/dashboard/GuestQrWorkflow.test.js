@@ -49,6 +49,9 @@ const GUESTS = [
 const MOCK_IMAGE =
   'data:image/png;base64,example';
 
+const MOCK_INVITATION_IMAGE =
+  'data:image/png;base64,designed-invitation';
+
 const originalMediaDevices = Object.getOwnPropertyDescriptor(
   navigator,
   'mediaDevices'
@@ -66,11 +69,7 @@ const originalRevokeObjectURL = Object.getOwnPropertyDescriptor(
 
 function restoreProperty(target, name, descriptor) {
   if (descriptor) {
-    Object.defineProperty(
-      target,
-      name,
-      descriptor
-    );
+    Object.defineProperty(target, name, descriptor);
   } else {
     Reflect.deleteProperty(target, name);
   }
@@ -107,9 +106,7 @@ function getScanner() {
 
 function selectGuest(guestId) {
   fireEvent.change(
-    getInvitations().getByLabelText(
-      'Select a guest'
-    ),
+    getInvitations().getByLabelText('Select a guest'),
     {
       target: {
         value: guestId
@@ -120,9 +117,7 @@ function selectGuest(guestId) {
 
 function submitQr(payload) {
   fireEvent.change(
-    getScanner().getByLabelText(
-      'Invitation code'
-    ),
+    getScanner().getByLabelText('Invitation code'),
     {
       target: {
         value: payload
@@ -136,6 +131,40 @@ function submitQr(payload) {
       exact: true
     })
   );
+}
+
+function mockInvitationRenderer() {
+  jest.spyOn(window, 'Image')
+    .mockImplementation(() => ({
+      naturalWidth: 320,
+      naturalHeight: 320,
+
+      set src(value) {
+        this.source = value;
+        this.onload();
+      }
+    }));
+
+  const context = {
+    fillRect: jest.fn(),
+    fillText: jest.fn(),
+    drawImage: jest.fn(),
+    measureText: jest.fn(() => ({
+      width: 350
+    }))
+  };
+
+  jest.spyOn(
+    HTMLCanvasElement.prototype,
+    'getContext'
+  ).mockReturnValue(context);
+
+  jest.spyOn(
+    HTMLCanvasElement.prototype,
+    'toDataURL'
+  ).mockReturnValue(MOCK_INVITATION_IMAGE);
+
+  return context;
 }
 
 function mockImageReader() {
@@ -185,9 +214,7 @@ function mockImageReader() {
 
 function uploadImage(file) {
   fireEvent.change(
-    getScanner().getByLabelText(
-      'Upload QR image'
-    ),
+    getScanner().getByLabelText('Upload QR image'),
     {
       target: {
         files: [file]
@@ -229,6 +256,12 @@ afterEach(() => {
 });
 
 describe('QR invitation interface', () => {
+  let invitationContext;
+
+  beforeEach(() => {
+    invitationContext = mockInvitationRenderer();
+  });
+
   test('shows an empty state when there are no guests', () => {
     renderWorkspace([]);
 
@@ -290,13 +323,97 @@ describe('QR invitation interface', () => {
 
     expect(link).toHaveAttribute(
       'href',
-      MOCK_IMAGE
+      MOCK_INVITATION_IMAGE
     );
 
     expect(link).toHaveAttribute(
       'download',
       'gather-invitation-guest-001.png'
     );
+  });
+
+  test('creates a branded invitation using the original QR image', async () => {
+    renderWorkspace();
+
+    selectGuest('guest-001');
+
+    await getInvitations().findByRole('link', {
+      name: 'Download QR code'
+    });
+
+    expect(
+      invitationContext.fillText
+    ).toHaveBeenCalledWith(
+      'Gather.',
+      72,
+      82
+    );
+
+    expect(
+      invitationContext.fillText
+    ).toHaveBeenCalledWith(
+      'Demo Guest One',
+      480,
+      392,
+      780
+    );
+
+    expect(
+      invitationContext.drawImage
+    ).toHaveBeenCalledWith(
+      expect.objectContaining({
+        source: MOCK_IMAGE
+      }),
+      160,
+      540,
+      640,
+      640
+    );
+
+    expect(
+      HTMLCanvasElement.prototype.toDataURL
+    ).toHaveBeenCalledWith('image/png');
+
+    expect(
+      invitationContext.fillText.mock.calls
+        .flat()
+    ).not.toContain('one@example.com');
+  });
+
+  test('retains the original QR when invitation export fails', async () => {
+    HTMLCanvasElement.prototype.getContext
+      .mockReturnValueOnce(null);
+
+    renderWorkspace();
+
+    selectGuest('guest-001');
+
+    expect(
+      await getInvitations().findByRole('alert')
+    ).toHaveTextContent(
+      'Unable to prepare the downloadable invitation.'
+    );
+
+    expect(
+      getInvitations().getByRole('img')
+    ).toHaveAttribute('src', MOCK_IMAGE);
+
+    expect(
+      getInvitations().getByLabelText(
+        'Invitation code'
+      )
+    ).toHaveValue(
+      createGuestQrPayload(
+        EVENT_ID,
+        'guest-001'
+      )
+    );
+
+    expect(
+      getInvitations().queryByRole('link', {
+        name: 'Download QR code'
+      })
+    ).not.toBeInTheDocument();
   });
 
   test('generates a different invitation for another guest', async () => {
@@ -321,6 +438,15 @@ describe('QR invitation interface', () => {
         EVENT_ID,
         'guest-002'
       )
+    );
+
+    expect(
+      invitationContext.fillText
+    ).toHaveBeenCalledWith(
+      'Demo Guest Two',
+      480,
+      392,
+      780
     );
   });
 
@@ -710,9 +836,9 @@ describe('QR camera access', () => {
     ).toBeInTheDocument();
 
     expect(
-      getScanner().getByRole('button', {
-        name: 'Open camera'
-      })
+      getScanner().getByLabelText(
+        'Upload QR image'
+      )
     ).toBeEnabled();
   });
 });
