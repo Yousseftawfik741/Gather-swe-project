@@ -26,6 +26,7 @@ import GuestManagement from './pages/GuestManagement';
 import BudgetManagement from './pages/BudgetManagement';
 import EventDashboard from './pages/EventDashboard';
 import SeatingManagement from './pages/SeatingManagement';
+import CustomerAccount from './pages/CustomerAccount';
 import { AuthProvider } from './context/AuthContext';
 import { VenueFavoritesProvider } from './context/VenueFavoritesContext';
 import GuestRoute from './routing/GuestRoute';
@@ -94,6 +95,15 @@ function App() {
               <GuestRoute>
                 <Register />
               </GuestRoute>
+            }
+          />
+
+          <Route
+            path="/account"
+            element={
+              <ProtectedRoute allowedRoles={['CUSTOMER']}>
+                <CustomerAccount />
+              </ProtectedRoute>
             }
           />
 

@@ -1,0 +1,291 @@
+.gather-account-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--gather-color-background, #f7f5ef);
+  color: var(--gather-color-text, #284839);
+}
+
+.gather-account-main {
+  width: calc(100% - 64px);
+  max-width: 1200px;
+  margin: 24px auto 80px;
+  flex: 1;
+}
+
+.gather-account-heading {
+  margin-bottom: 32px;
+}
+
+.gather-account-back {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #365b49;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.gather-account-back:hover {
+  text-decoration: underline;
+}
+
+.gather-account-heading h1 {
+  margin: 0 0 12px;
+  color: #274838;
+  font-family: var(--gather-font-heading, Georgia, serif);
+  font-size: clamp(34px, 5vw, 52px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.gather-account-heading p {
+  margin: 0;
+  max-width: 640px;
+  color: #647067;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.gather-account-overview {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-width: 0;
+  padding: 38px;
+  margin-bottom: 24px;
+  background: #274838;
+  border-radius: 18px;
+  color: #ffffff;
+}
+
+.gather-account-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: #eef1e9;
+  color: #274838;
+  font-family: var(--gather-font-heading, Georgia, serif);
+  font-size: 38px;
+}
+
+.gather-account-identity {
+  min-width: 0;
+}
+
+.gather-account-identity h2 {
+  margin: 0 0 8px;
+  color: #ffffff;
+  font-family: var(--gather-font-heading, Georgia, serif);
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.gather-account-identity p {
+  margin: 0 0 14px;
+  color: #e0e9df;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.gather-account-role {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid #789383;
+  border-radius: 20px;
+  background: #365b49;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.gather-account-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.gather-account-card {
+  min-width: 0;
+  padding: 30px;
+  border: 1px solid #dedfd7;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 8px 30px rgba(39, 72, 56, 0.04);
+}
+
+.gather-account-card h2 {
+  margin: 0 0 26px;
+  color: #274838;
+  font-family: var(--gather-font-heading, Georgia, serif);
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.gather-account-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+}
+
+.gather-account-details > div {
+  padding: 20px 0;
+  border-bottom: 1px solid #e7e9e2;
+}
+
+.gather-account-details > div:first-child {
+  padding-top: 0;
+}
+
+.gather-account-details > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.gather-account-details dt {
+  margin-bottom: 8px;
+  color: #647067;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gather-account-details dd {
+  margin: 0;
+  color: #283d32;
+  font-size: 17px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.gather-account-activities {
+  display: grid;
+  gap: 16px;
+}
+
+.gather-account-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #e1e5dc;
+  border-radius: 12px;
+  background: #f8f9f5;
+}
+
+.gather-account-activity h3 {
+  margin: 0 0 8px;
+  color: #274838;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.gather-account-activity p {
+  margin: 0;
+  color: #647067;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.gather-account-activity a {
+  align-self: flex-start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 16px;
+  border: 1px solid #365b49;
+  border-radius: 8px;
+  color: #365b49;
+  background: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.gather-account-activity a:hover {
+  background: #274838;
+  color: #ffffff;
+}
+
+.gather-account-main a:focus-visible {
+  outline: 2px solid #365b49;
+  outline-offset: 4px;
+}
+
+@media (max-width: 800px) {
+  .gather-account-main {
+    width: calc(100% - 40px);
+    margin-top: 12px;
+    margin-bottom: 50px;
+  }
+
+  .gather-account-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gather-account-overview {
+    padding: 28px;
+  }
+
+  .gather-account-card {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .gather-account-main {
+    width: calc(100% - 32px);
+  }
+
+  .gather-account-heading {
+    margin-bottom: 24px;
+  }
+
+  .gather-account-overview {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 24px;
+  }
+
+  .gather-account-avatar {
+    width: 76px;
+    height: 76px;
+    font-size: 30px;
+  }
+
+  .gather-account-card {
+    padding: 20px;
+  }
+
+  .gather-account-card h2 {
+    font-size: 24px;
+  }
+
+  .gather-account-activity {
+    padding: 16px;
+  }
+
+  .gather-account-activity a {
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gather-account-activity a {
+    transition: none;
+  }
+}
