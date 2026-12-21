@@ -1,0 +1,9 @@
+.admin-workspace-main .provider-workspace-metrics { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.admin-workspace-main .provider-workspace-metrics h3 { font-size: 1rem; margin-top: 0; }
+.admin-search-form { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+.admin-search-form label { min-width: 200px; }
+.admin-record-info { max-width: min(100%, 680px); overflow-wrap: anywhere; }
+.admin-category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.admin-category-grid li { margin-bottom: 10px; }
+.admin-workspace-main .provider-workspace-confirm { margin: 16px 0; border: 1px solid #c7b9a4; }
+@media (max-width: 600px) { .admin-search-form label { min-width: 0; width: 100%; } }

@@ -1,0 +1,46 @@
+.provider-workspace-page { background: #f8f7f4; min-height: 100vh; color: #292823; }
+.provider-workspace-main { width: min(1140px, calc(100% - 40px)); margin: 0 auto; padding: 40px 0 64px; }
+.provider-workspace-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+.provider-workspace-heading h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 12px 0 8px; }
+.provider-workspace-main a { color: #62523d; font-weight: 600; }
+.provider-workspace-main button { font: inherit; font-weight: 600; border: 1px solid #c7b9a4; background: white; color: #43392d; border-radius: 8px; padding: 10px 15px; cursor: pointer; }
+.provider-workspace-main button:disabled { opacity: .55; cursor: not-allowed; }
+.provider-workspace-main button:focus-visible, .provider-workspace-main select:focus-visible, .provider-workspace-main input:focus-visible, .provider-workspace-main textarea:focus-visible, .provider-workspace-main a:focus-visible { outline: 3px solid #87704d; outline-offset: 2px; }
+.provider-workspace-main .provider-workspace-primary, .provider-workspace-nav button[aria-pressed="true"] { background: #5d4b36; color: white; border-color: #5d4b36; }
+.provider-workspace-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.provider-workspace-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; margin-bottom: 18px; }
+.provider-workspace-card { background: white; border: 1px solid #e2dbcf; border-radius: 14px; padding: 24px; box-shadow: 0 2px 10px #332c2010; }
+.provider-workspace-card h2 { margin: 0 0 16px; font-size: 1.25rem; }
+.provider-workspace-card p { margin: 8px 0; line-height: 1.55; }
+.provider-workspace-number { font-size: 2.2rem; color: #5d4b36; }
+.provider-workspace-status-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.provider-workspace-status-list div { background: #f8f7f4; border-radius: 8px; padding: 12px; }
+.provider-workspace-status-list dd { font-size: 1.4rem; font-weight: 700; margin: 8px 0 0; }
+.provider-workspace-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 20px; }
+.provider-workspace-filters label, .provider-workspace-form label { display: block; font-weight: 600; }
+.provider-workspace-main select, .provider-workspace-main input, .provider-workspace-main textarea { display: block; width: 100%; font: inherit; box-sizing: border-box; padding: 10px; border: 1px solid #c7b9a4; border-radius: 8px; margin-top: 6px; background: white; color: #292823; }
+.provider-workspace-list { list-style: none; padding: 0; margin: 0; }
+.provider-workspace-list li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; border-top: 1px solid #e2dbcf; padding: 18px 0; overflow-wrap: anywhere; }
+.provider-workspace-list h3 { margin: 0; font-size: 1.1rem; }
+.provider-workspace-pill { display: inline-block; padding: 6px 10px; background: #f1ede5; color: #43392d; border-radius: 20px; }
+.provider-workspace-pagination { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-top: 18px; }
+.provider-workspace-form { display: grid; gap: 16px; max-width: 650px; }
+.provider-workspace-form button { justify-self: start; }
+.provider-workspace-main [role="alert"] { color: #9b2424; overflow-wrap: anywhere; }
+.provider-workspace-main [aria-invalid="true"] { border-color: #9b2424; }
+@media (max-width: 600px) {
+  .provider-workspace-main { width: calc(100% - 24px); padding-top: 24px; }
+  .provider-workspace-card { padding: 16px; }
+  .provider-workspace-filters > * { flex: 1 1 100%; }
+}
+
+.provider-workspace-editor { border-top: 1px solid #e2dbcf; padding-top: 20px; margin-top: 20px; }
+.provider-workspace-editor h3, .provider-workspace-editor h4 { margin: 0 0 12px; }
+.provider-workspace-actions { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+.provider-workspace-checkboxes { display: flex; gap: 12px 20px; flex-wrap: wrap; }
+.provider-workspace-checkboxes label, .provider-workspace-main .provider-workspace-inline-check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.provider-workspace-main input[type="checkbox"] { width: auto; margin: 0; }
+.provider-workspace-form fieldset { border: 1px solid #e2dbcf; border-radius: 8px; min-width: 0; padding: 12px; }
+.provider-workspace-form legend { font-weight: 600; }
+.provider-workspace-confirm { flex: 1 1 100%; background: #f8f7f4; padding: 12px; border-radius: 8px; }
+.provider-workspace-thumbnail { width: min(220px, 100%); height: 130px; object-fit: cover; border-radius: 8px; }

@@ -17,7 +17,7 @@ const emptyForm = { businessName: '', description: '', phone: '', address: '' };
 
 const statusContent = {
   PENDING: { label: 'Pending approval', detail: 'Your application is under review. Listing creation and publication require administrator approval.' },
-  APPROVED: { label: 'Approved', detail: 'Your provider account is approved. Provider listing and booking management can be accessed when those interfaces are available.' },
+  APPROVED: { label: 'Approved', detail: 'Your provider account is approved. Open your dashboard to manage your business and listings.' },
   REJECTED: { label: 'Rejected', detail: 'Your application was not approved. Contact the Gather team about next steps. Only an administrator can reopen a rejected application.' },
   SUSPENDED: { label: 'Suspended', detail: 'Your provider account is suspended. Contact the Gather team. Listing management remains restricted.' }
 };
@@ -163,6 +163,7 @@ function ApplicationStatus({ userId }) {
             <strong>{statusContent[provider.status].label}</strong>
             <p>{statusContent[provider.status].detail}</p>
           </div>
+          {provider.status === 'APPROVED' && <Link className="provider-portal-action" to="/provider/dashboard">Open Provider Dashboard</Link>}
           <dl className="provider-portal-profile">
             <dt>Business name</dt><dd>{provider.businessName}</dd>
             <dt>Description</dt><dd>{provider.description || 'Not provided'}</dd>

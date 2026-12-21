@@ -32,6 +32,8 @@ import { VenueFavoritesProvider } from './context/VenueFavoritesContext';
 import GuestRoute from './routing/GuestRoute';
 import ProtectedRoute from './routing/ProtectedRoute';
 import ProviderPortal from './pages/ProviderPortal';
+import ProviderDashboard from './pages/ProviderDashboard';
+import AdminDashboard from './pages/AdminDashboard';
 
 import './styles/workspacePresentation.css';
 
@@ -167,6 +169,24 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['CUSTOMER', 'PROVIDER']}>
                 <ProviderPortal />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/provider/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['PROVIDER']}>
+                <ProviderDashboard />
               </ProtectedRoute>
             }
           />

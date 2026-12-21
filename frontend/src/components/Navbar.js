@@ -116,6 +116,17 @@ function SignedInAccountActions({
         </Link>
       )}
 
+      {user.role === 'ADMIN' && (
+        <Link
+          to="/admin"
+          className="navbar-account-link"
+          onClick={closeMenus}
+          aria-current={currentPath === '/admin' ? 'page' : undefined}
+        >
+          Admin Dashboard
+        </Link>
+      )}
+
       <button
         type="button"
         className="navbar-logout-button"
