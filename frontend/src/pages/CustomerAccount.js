@@ -58,6 +58,7 @@ function CustomerAccount() {
           <div className="gather-account-identity">
             <h2>{displayName}</h2>
             <p>{user.email}</p>
+
             <span className="gather-account-role">
               Customer
             </span>
@@ -116,6 +117,21 @@ function CustomerAccount() {
 
                 <Link to="/my-events">
                   View events →
+                </Link>
+              </div>
+
+              <div className="gather-account-activity">
+                <div>
+                  <h3>My bookings</h3>
+
+                  <p>
+                    Manage reservations, payments and
+                    cancellation requests.
+                  </p>
+                </div>
+
+                <Link to="/bookings">
+                  View bookings →
                 </Link>
               </div>
 
