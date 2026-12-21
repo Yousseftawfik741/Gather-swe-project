@@ -7,7 +7,6 @@ import {
 } from '@testing-library/react';
 
 import userEvent from '@testing-library/user-event';
-
 import App from './App';
 
 import {
@@ -54,10 +53,7 @@ beforeEach(() => {
   window.history.replaceState({}, '', '/');
 
   getCurrentUser.mockRejectedValue(
-    new AuthApiError(
-      'Authentication required',
-      401
-    )
+    new AuthApiError('Authentication required', 401)
   );
 
   loginUser.mockResolvedValue(userResponse);
@@ -67,13 +63,23 @@ beforeEach(() => {
 async function renderApp(path = '/') {
   window.history.replaceState({}, '', path);
 
-  let renderedApp;
+  const renderedApp = render(<App />);
 
-  await act(async () => {
-    renderedApp = render(<App />);
+  await waitFor(() => {
+    expect(screen.queryAllByText('Checking session...')).toHaveLength(0);
   });
 
   return renderedApp;
+}
+
+function openGuestAccount() {
+  const guestButton = screen.getByRole('button', {
+    name: 'Guest account'
+  });
+
+  if (guestButton.getAttribute('aria-expanded') === 'false') {
+    userEvent.click(guestButton);
+  }
 }
 
 function fillRegistrationForm() {
@@ -93,25 +99,19 @@ function fillRegistrationForm() {
   );
 
   userEvent.type(
-    screen.getByLabelText('Password', {
-      exact: true
-    }),
+    screen.getByLabelText('Password', { exact: true }),
     registrationData.password
   );
 
   userEvent.type(
-    screen.getByLabelText('Confirm password', {
-      exact: true
-    }),
+    screen.getByLabelText('Confirm password', { exact: true }),
     registrationData.password
   );
 }
 
 function submitRegistration() {
   userEvent.click(
-    screen.getByRole('button', {
-      name: 'Create account'
-    })
+    screen.getByRole('button', { name: 'Create account' })
   );
 }
 
@@ -120,18 +120,12 @@ async function expectHomepageAfterRegistration() {
     expect(window.location.pathname).toBe('/');
   });
 
-  expect(
-    await screen.findByRole('banner')
-  ).toBeInTheDocument();
+  expect(await screen.findByRole('banner')).toBeInTheDocument();
+
+  expect(await screen.findByRole('contentinfo')).toBeInTheDocument();
 
   expect(
-    await screen.findByRole('contentinfo')
-  ).toBeInTheDocument();
-
-  expect(
-    screen.queryByRole('heading', {
-      name: 'Create an account'
-    })
+    screen.queryByRole('heading', { name: 'Create an account' })
   ).not.toBeInTheDocument();
 
   expect(loginUser).not.toHaveBeenCalled();
@@ -141,14 +135,10 @@ describe('Gather homepage', () => {
   test('renders the homepage components', async () => {
     await renderApp();
 
-    expect(
-      screen.getByRole('banner')
-    ).toBeInTheDocument();
+    expect(screen.getByRole('banner')).toBeInTheDocument();
 
     expect(
-      screen.getByRole('navigation', {
-        name: 'Main navigation'
-      })
+      screen.getByRole('navigation', { name: 'Main navigation' })
     ).toBeInTheDocument();
 
     expect(
@@ -157,9 +147,7 @@ describe('Gather homepage', () => {
       })
     ).toBeInTheDocument();
 
-    expect(
-      screen.getByRole('contentinfo')
-    ).toBeInTheDocument();
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
   });
 
   test('all internal navigation links point to existing sections', async () => {
@@ -176,77 +164,47 @@ describe('Gather homepage', () => {
     });
   });
 
-test('navigation contains implemented destinations', async () => {
-  await renderApp();
+  test('navigation contains implemented destinations', async () => {
+    await renderApp();
 
-  const navigation = screen.getByRole(
-    'navigation',
-    {
+    const navigation = screen.getByRole('navigation', {
       name: 'Main navigation'
-    }
-  );
+    });
 
-  expect(
-    within(navigation).getByRole('link', {
-      name: 'Home'
-    })
-  ).toHaveAttribute('href', '/');
+    expect(within(navigation).getByRole('link', { name: 'Home' }))
+      .toHaveAttribute('href', '/');
 
-  expect(
-    within(navigation).getByRole('link', {
-      name: 'Events'
-    })
-  ).toHaveAttribute('href', '/#events');
+    expect(within(navigation).getByRole('link', { name: 'Events' }))
+      .toHaveAttribute('href', '/#events');
 
-  expect(
-    within(navigation).getByRole('link', {
-      name: 'Venues'
-    })
-  ).toHaveAttribute('href', '/venues');
+    expect(within(navigation).getByRole('link', { name: 'Venues' }))
+      .toHaveAttribute('href', '/venues');
 
-  expect(
-    within(navigation).getByRole('link', {
-      name: 'My Events'
-    })
-  ).toHaveAttribute('href', '/my-events');
+    expect(within(navigation).getByRole('link', { name: 'My Events' }))
+      .toHaveAttribute('href', '/my-events');
 
-  expect(
-    within(navigation).getByRole('link', {
-      name: 'Log In'
-    })
-  ).toHaveAttribute('href', '/login');
+    openGuestAccount();
 
-  expect(
-    within(navigation).getByRole('link', {
-      name: 'Sign Up'
-    })
-  ).toHaveAttribute('href', '/register');
+    expect(within(navigation).getByRole('link', { name: 'Log In' }))
+      .toHaveAttribute('href', '/login');
 
-  ['Services', 'Packages'].forEach(
-    (label) => {
-      expect(
-        within(navigation).queryByRole('link', {
-          name: label
-        })
-      ).not.toBeInTheDocument();
-    }
-  );
-});
+    expect(within(navigation).getByRole('link', { name: 'Sign Up' }))
+      .toHaveAttribute('href', '/register');
+
+    ['Services', 'Packages'].forEach((label) => {
+      expect(within(navigation).queryByRole('link', { name: label }))
+        .not.toBeInTheDocument();
+    });
+  });
 
   test('Hero buttons navigate to the existing events section', async () => {
     await renderApp();
 
-    expect(
-      screen.getByRole('link', {
-        name: /explore occasions/i
-      })
-    ).toHaveAttribute('href', '#events');
+    expect(screen.getByRole('link', { name: /explore occasions/i }))
+      .toHaveAttribute('href', '#events');
 
-    expect(
-      screen.getByRole('link', {
-        name: /discover events/i
-      })
-    ).toHaveAttribute('href', '#events');
+    expect(screen.getByRole('link', { name: /discover events/i }))
+      .toHaveAttribute('href', '#events');
   });
 
   test('Footer links navigate to existing homepage sections', async () => {
@@ -254,19 +212,14 @@ test('navigation contains implemented destinations', async () => {
 
     const footer = screen.getByRole('contentinfo');
 
-    within(footer).getAllByRole('link').forEach(
-      (link) => {
-        const href = link.getAttribute('href');
+    within(footer).getAllByRole('link').forEach((link) => {
+      const href = link.getAttribute('href');
 
-        if (href && href.startsWith('#')) {
-          expect(
-            document.getElementById(
-              href.substring(1)
-            )
-          ).toBeInTheDocument();
-        }
+      if (href && href.startsWith('#')) {
+        expect(document.getElementById(href.substring(1)))
+          .toBeInTheDocument();
       }
-    );
+    });
   });
 
   test('renders all event categories', async () => {
@@ -279,11 +232,8 @@ test('navigation contains implemented destinations', async () => {
       'Corporate Events',
       'Live Entertainment'
     ].forEach((category) => {
-      expect(
-        screen.getByRole('heading', {
-          name: category
-        })
-      ).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: category }))
+        .toBeInTheDocument();
     });
   });
 });
@@ -292,37 +242,23 @@ describe('Mobile navigation menu', () => {
   test('opens when the menu button is clicked', async () => {
     await renderApp();
 
-    const menuButton = screen.getByRole(
-      'button',
-      {
-        name: 'Open navigation menu'
-      }
-    );
+    const menuButton = screen.getByRole('button', {
+      name: 'Open navigation menu'
+    });
 
-    const navigation = screen.getByRole(
-      'navigation',
-      {
-        name: 'Main navigation'
-      }
-    );
+    const navigation = screen.getByRole('navigation', {
+      name: 'Main navigation'
+    });
 
-    expect(menuButton).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    );
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
 
     expect(navigation).not.toHaveClass('active');
 
     userEvent.click(menuButton);
 
     expect(
-      screen.getByRole('button', {
-        name: 'Close navigation menu'
-      })
-    ).toHaveAttribute(
-      'aria-expanded',
-      'true'
-    );
+      screen.getByRole('button', { name: 'Close navigation menu' })
+    ).toHaveAttribute('aria-expanded', 'true');
 
     expect(navigation).toHaveClass('active');
   });
@@ -331,30 +267,19 @@ describe('Mobile navigation menu', () => {
     await renderApp();
 
     userEvent.click(
-      screen.getByRole('button', {
-        name: 'Open navigation menu'
-      })
+      screen.getByRole('button', { name: 'Open navigation menu' })
     );
 
     userEvent.click(
-      screen.getByRole('button', {
-        name: 'Close navigation menu'
-      })
+      screen.getByRole('button', { name: 'Close navigation menu' })
     );
 
     expect(
-      screen.getByRole('button', {
-        name: 'Open navigation menu'
-      })
-    ).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    );
+      screen.getByRole('button', { name: 'Open navigation menu' })
+    ).toHaveAttribute('aria-expanded', 'false');
 
     expect(
-      screen.getByRole('navigation', {
-        name: 'Main navigation'
-      })
+      screen.getByRole('navigation', { name: 'Main navigation' })
     ).not.toHaveClass('active');
   });
 
@@ -362,65 +287,44 @@ describe('Mobile navigation menu', () => {
     await renderApp();
 
     userEvent.click(
-      screen.getByRole('button', {
-        name: 'Open navigation menu'
-      })
+      screen.getByRole('button', { name: 'Open navigation menu' })
     );
 
-    const navigation = screen.getByRole(
-      'navigation',
-      {
-        name: 'Main navigation'
-      }
-    );
+    const navigation = screen.getByRole('navigation', {
+      name: 'Main navigation'
+    });
 
     userEvent.click(
-      within(navigation).getByRole('link', {
-        name: 'Events'
-      })
+      within(navigation).getByRole('link', { name: 'Events' })
     );
 
     expect(
-      screen.getByRole('button', {
-        name: 'Open navigation menu'
-      })
-    ).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    );
+      screen.getByRole('button', { name: 'Open navigation menu' })
+    ).toHaveAttribute('aria-expanded', 'false');
 
     expect(navigation).not.toHaveClass('active');
   });
 
-  test('contains authentication links when opened', async () => {
+  test('contains authentication links when the guest dropdown is opened', async () => {
     await renderApp();
 
     userEvent.click(
-      screen.getByRole('button', {
-        name: 'Open navigation menu'
-      })
+      screen.getByRole('button', { name: 'Open navigation menu' })
     );
 
-    const navigation = screen.getByRole(
-      'navigation',
-      {
-        name: 'Main navigation'
-      }
-    );
+    const navigation = screen.getByRole('navigation', {
+      name: 'Main navigation'
+    });
 
     expect(navigation).toHaveClass('active');
 
-    expect(
-      within(navigation).getByRole('link', {
-        name: 'Log In'
-      })
-    ).toBeInTheDocument();
+    openGuestAccount();
 
-    expect(
-      within(navigation).getByRole('link', {
-        name: 'Sign Up'
-      })
-    ).toBeInTheDocument();
+    expect(within(navigation).getByRole('link', { name: 'Log In' }))
+      .toBeInTheDocument();
+
+    expect(within(navigation).getByRole('link', { name: 'Sign Up' }))
+      .toBeInTheDocument();
   });
 });
 
@@ -428,38 +332,31 @@ describe('Authentication navigation', () => {
   test('Log In opens the login page', async () => {
     await renderApp();
 
+    openGuestAccount();
+
     userEvent.click(
-      screen.getByRole('link', {
-        name: 'Log In'
-      })
+      screen.getByRole('link', { name: 'Log In' })
     );
 
     expect(window.location.pathname).toBe('/login');
 
-    expect(
-      screen.getByRole('heading', {
-        name: 'Welcome back'
-      })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Welcome back' }))
+      .toBeInTheDocument();
   });
 
   test('Sign Up opens the registration page', async () => {
     await renderApp();
 
+    openGuestAccount();
+
     userEvent.click(
-      screen.getByRole('link', {
-        name: 'Sign Up'
-      })
+      screen.getByRole('link', { name: 'Sign Up' })
     );
 
-    expect(window.location.pathname).toBe(
-      '/register'
-    );
+    expect(window.location.pathname).toBe('/register');
 
     expect(
-      screen.getByRole('heading', {
-        name: /create an account/i
-      })
+      screen.getByRole('heading', { name: /create an account/i })
     ).toBeInTheDocument();
   });
 
@@ -467,19 +364,13 @@ describe('Authentication navigation', () => {
     await renderApp('/login');
 
     userEvent.click(
-      screen.getByRole('link', {
-        name: 'Create an account'
-      })
+      screen.getByRole('link', { name: 'Create an account' })
     );
 
-    expect(window.location.pathname).toBe(
-      '/register'
-    );
+    expect(window.location.pathname).toBe('/register');
 
     expect(
-      screen.getByRole('heading', {
-        name: /create an account/i
-      })
+      screen.getByRole('heading', { name: /create an account/i })
     ).toBeInTheDocument();
   });
 
@@ -487,50 +378,37 @@ describe('Authentication navigation', () => {
     await renderApp('/register');
 
     userEvent.click(
-      screen.getByRole('link', {
-        name: 'Sign in'
-      })
+      screen.getByRole('link', { name: 'Sign in' })
     );
 
     expect(window.location.pathname).toBe('/login');
 
-    expect(
-      screen.getByRole('heading', {
-        name: 'Welcome back'
-      })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Welcome back' }))
+      .toBeInTheDocument();
   });
 
   test('returns from login to the homepage', async () => {
     await renderApp('/login');
 
     userEvent.click(
-      screen.getByRole('link', {
-        name: /back to home/i
-      })
+      screen.getByRole('link', { name: /back to home/i })
     );
 
     expect(window.location.pathname).toBe('/');
 
-    expect(
-      screen.getByRole('banner')
-    ).toBeInTheDocument();
+    expect(screen.getByRole('banner')).toBeInTheDocument();
   });
 
   test('returns from registration to the homepage', async () => {
     await renderApp('/register');
 
     userEvent.click(
-      screen.getByRole('link', {
-        name: /back to home/i
-      })
+      screen.getByRole('link', { name: /back to home/i })
     );
 
     expect(window.location.pathname).toBe('/');
 
-    expect(
-      screen.getByRole('banner')
-    ).toBeInTheDocument();
+    expect(screen.getByRole('banner')).toBeInTheDocument();
   });
 });
 
@@ -540,15 +418,11 @@ describe('Application authentication integration', () => {
 
     expect(getCurrentUser).toHaveBeenCalledTimes(1);
 
-    expect(
-      screen.getByRole('banner')
-    ).toBeInTheDocument();
+    expect(screen.getByRole('banner')).toBeInTheDocument();
   });
 
   test('redirects an authenticated user from login to the homepage', async () => {
-    getCurrentUser.mockResolvedValueOnce(
-      userResponse
-    );
+    getCurrentUser.mockResolvedValueOnce(userResponse);
 
     await renderApp('/login');
 
@@ -556,23 +430,16 @@ describe('Application authentication integration', () => {
       expect(window.location.pathname).toBe('/');
     });
 
-    expect(
-      await screen.findByRole('banner')
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('banner')).toBeInTheDocument();
 
-    expect(
-      screen.queryByRole('heading', {
-        name: 'Welcome back'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Welcome back' }))
+      .not.toBeInTheDocument();
 
     expect(loginUser).not.toHaveBeenCalled();
   });
 
   test('redirects an authenticated user from registration to the homepage', async () => {
-    getCurrentUser.mockResolvedValueOnce(
-      userResponse
-    );
+    getCurrentUser.mockResolvedValueOnce(userResponse);
 
     await renderApp('/register');
 
@@ -580,15 +447,10 @@ describe('Application authentication integration', () => {
       expect(window.location.pathname).toBe('/');
     });
 
-    expect(
-      await screen.findByRole('banner')
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('banner')).toBeInTheDocument();
 
-    expect(
-      screen.queryByRole('heading', {
-        name: 'Create an account'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Create an account' }))
+      .not.toBeInTheDocument();
   });
 
   test('redirects to the homepage after successful login', async () => {
@@ -600,25 +462,19 @@ describe('Application authentication integration', () => {
     );
 
     userEvent.type(
-      screen.getByLabelText('Password', {
-        exact: true
-      }),
+      screen.getByLabelText('Password', { exact: true }),
       'TestPassword123!'
     );
 
     userEvent.click(
-      screen.getByRole('button', {
-        name: 'Sign in'
-      })
+      screen.getByRole('button', { name: 'Sign in' })
     );
 
     await waitFor(() => {
       expect(window.location.pathname).toBe('/');
     });
 
-    expect(
-      await screen.findByRole('banner')
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('banner')).toBeInTheDocument();
 
     expect(loginUser).toHaveBeenCalledTimes(1);
 
@@ -627,28 +483,20 @@ describe('Application authentication integration', () => {
       password: 'TestPassword123!'
     });
 
-    expect(
-      screen.queryByRole('heading', {
-        name: 'Welcome back'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Welcome back' }))
+      .not.toBeInTheDocument();
   });
 
   test('keeps the homepage accessible when session restoration fails', async () => {
     getCurrentUser.mockRejectedValueOnce(
-      new AuthApiError(
-        'Connection unavailable',
-        0
-      )
+      new AuthApiError('Connection unavailable', 0)
     );
 
     await renderApp();
 
     expect(window.location.pathname).toBe('/');
 
-    expect(
-      screen.getByRole('banner')
-    ).toBeInTheDocument();
+    expect(screen.getByRole('banner')).toBeInTheDocument();
 
     expect(
       screen.getByRole('heading', {
@@ -656,9 +504,7 @@ describe('Application authentication integration', () => {
       })
     ).toBeInTheDocument();
 
-    expect(
-      screen.getByRole('contentinfo')
-    ).toBeInTheDocument();
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
 
     expect(
       screen.queryByRole('heading', {
@@ -669,10 +515,7 @@ describe('Application authentication integration', () => {
 
   test('blocks login until failed session verification is resolved', async () => {
     getCurrentUser.mockRejectedValueOnce(
-      new AuthApiError(
-        'Session verification unavailable',
-        0
-      )
+      new AuthApiError('Session verification unavailable', 0)
     );
 
     await renderApp('/login');
@@ -683,39 +526,25 @@ describe('Application authentication integration', () => {
       })
     ).toBeInTheDocument();
 
-    expect(
-      screen.getByRole('alert')
-    ).toHaveTextContent(
-      'Session verification unavailable'
-    );
+    expect(screen.getByRole('alert'))
+      .toHaveTextContent('Session verification unavailable');
 
-    expect(
-      screen.queryByRole('heading', {
-        name: 'Welcome back'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Welcome back' }))
+      .not.toBeInTheDocument();
 
     userEvent.click(
-      screen.getByRole('button', {
-        name: 'Try again'
-      })
+      screen.getByRole('button', { name: 'Try again' })
     );
 
     await waitFor(() => {
-      expect(
-        screen.getByRole('button', {
-          name: 'Sign in'
-        })
-      ).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Sign in' }))
+        .toBeEnabled();
     });
 
     expect(window.location.pathname).toBe('/login');
 
-    expect(
-      screen.getByRole('heading', {
-        name: 'Welcome back'
-      })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Welcome back' }))
+      .toBeInTheDocument();
 
     expect(getCurrentUser).toHaveBeenCalledTimes(2);
     expect(loginUser).not.toHaveBeenCalled();
@@ -723,10 +552,7 @@ describe('Application authentication integration', () => {
 
   test('blocks registration until failed session verification is resolved', async () => {
     getCurrentUser.mockRejectedValueOnce(
-      new AuthApiError(
-        'Session verification unavailable',
-        0
-      )
+      new AuthApiError('Session verification unavailable', 0)
     );
 
     await renderApp('/register');
@@ -737,35 +563,22 @@ describe('Application authentication integration', () => {
       })
     ).toBeInTheDocument();
 
-    expect(
-      screen.queryByRole('heading', {
-        name: 'Create an account'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Create an account' }))
+      .not.toBeInTheDocument();
 
     userEvent.click(
-      screen.getByRole('button', {
-        name: 'Try again'
-      })
+      screen.getByRole('button', { name: 'Try again' })
     );
 
     await waitFor(() => {
-      expect(
-        screen.getByRole('button', {
-          name: 'Create account'
-        })
-      ).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Create account' }))
+        .toBeEnabled();
     });
 
-    expect(window.location.pathname).toBe(
-      '/register'
-    );
+    expect(window.location.pathname).toBe('/register');
 
-    expect(
-      screen.getByRole('heading', {
-        name: 'Create an account'
-      })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Create an account' }))
+      .toBeInTheDocument();
 
     expect(getCurrentUser).toHaveBeenCalledTimes(2);
   });
@@ -776,34 +589,22 @@ describe('Application authentication integration', () => {
     expect(getCurrentUser).toHaveBeenCalledTimes(1);
 
     userEvent.click(
-      screen.getByRole('link', {
-        name: 'Create an account'
-      })
+      screen.getByRole('link', { name: 'Create an account' })
     );
 
-    expect(window.location.pathname).toBe(
-      '/register'
-    );
+    expect(window.location.pathname).toBe('/register');
 
-    expect(
-      screen.getByRole('button', {
-        name: 'Create account'
-      })
-    ).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Create account' }))
+      .toBeEnabled();
 
     userEvent.click(
-      screen.getByRole('link', {
-        name: 'Sign in'
-      })
+      screen.getByRole('link', { name: 'Sign in' })
     );
 
     expect(window.location.pathname).toBe('/login');
 
-    expect(
-      screen.getByRole('button', {
-        name: 'Sign in'
-      })
-    ).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Sign in' }))
+      .toBeEnabled();
 
     expect(getCurrentUser).toHaveBeenCalledTimes(1);
     expect(loginUser).not.toHaveBeenCalled();
@@ -821,9 +622,7 @@ describe('Application registration integration', () => {
 
     expect(registerUser).toHaveBeenCalledTimes(1);
 
-    expect(registerUser).toHaveBeenCalledWith(
-      registrationData
-    );
+    expect(registerUser).toHaveBeenCalledWith(registrationData);
 
     expect(getCurrentUser).toHaveBeenCalledTimes(1);
   });
@@ -848,11 +647,8 @@ describe('Application registration integration', () => {
       expect(window.location.pathname).toBe('/');
     });
 
-    expect(
-      screen.queryByRole('heading', {
-        name: 'Welcome back'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Welcome back' }))
+      .not.toBeInTheDocument();
 
     await act(async () => {
       window.history.pushState({}, '', '/register');
@@ -871,10 +667,7 @@ describe('Application registration integration', () => {
 
   test('keeps the registration page accessible when the email is already registered', async () => {
     registerUser.mockRejectedValueOnce(
-      new AuthApiError(
-        'Email is already registered',
-        409
-      )
+      new AuthApiError('Email is already registered', 409)
     );
 
     await renderApp('/register');
@@ -882,34 +675,19 @@ describe('Application registration integration', () => {
     fillRegistrationForm();
     submitRegistration();
 
-    expect(
-      await screen.findByRole('alert')
-    ).toHaveTextContent(
-      'Email is already registered'
-    );
+    expect(await screen.findByRole('alert'))
+      .toHaveTextContent('Email is already registered');
 
-    expect(window.location.pathname).toBe(
-      '/register'
-    );
+    expect(window.location.pathname).toBe('/register');
 
-    expect(
-      screen.getByRole('heading', {
-        name: 'Create an account'
-      })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Create an account' }))
+      .toBeInTheDocument();
 
-    expect(
-      screen.getByLabelText('Email address')
-    ).toHaveAttribute(
-      'aria-invalid',
-      'true'
-    );
+    expect(screen.getByLabelText('Email address'))
+      .toHaveAttribute('aria-invalid', 'true');
 
-    expect(
-      screen.getByRole('button', {
-        name: 'Create account'
-      })
-    ).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Create account' }))
+      .toBeEnabled();
 
     expect(registerUser).toHaveBeenCalledTimes(1);
     expect(loginUser).not.toHaveBeenCalled();
@@ -917,10 +695,7 @@ describe('Application registration integration', () => {
 
   test('recovers an authenticated session after uncertain registration without submitting again', async () => {
     registerUser.mockRejectedValueOnce(
-      new AuthApiError(
-        'Registration connection unavailable',
-        0
-      )
+      new AuthApiError('Registration connection unavailable', 0)
     );
 
     await renderApp('/register');
@@ -928,26 +703,16 @@ describe('Application registration integration', () => {
     fillRegistrationForm();
     submitRegistration();
 
-    const verifyButton = await screen.findByRole(
-      'button',
-      {
-        name: 'Verify session'
-      }
-    );
+    const verifyButton = await screen.findByRole('button', {
+      name: 'Verify session'
+    });
 
-    expect(window.location.pathname).toBe(
-      '/register'
-    );
+    expect(window.location.pathname).toBe('/register');
 
-    expect(
-      screen.getByText(
-        'Registration connection unavailable'
-      )
-    ).toBeInTheDocument();
+    expect(screen.getByText('Registration connection unavailable'))
+      .toBeInTheDocument();
 
-    getCurrentUser.mockResolvedValueOnce(
-      userResponse
-    );
+    getCurrentUser.mockResolvedValueOnce(userResponse);
 
     userEvent.click(verifyButton);
 
@@ -959,10 +724,7 @@ describe('Application registration integration', () => {
 
   test('verifies a guest session before allowing another registration submission', async () => {
     registerUser.mockRejectedValueOnce(
-      new AuthApiError(
-        'Registration connection unavailable',
-        0
-      )
+      new AuthApiError('Registration connection unavailable', 0)
     );
 
     await renderApp('/register');
@@ -970,52 +732,35 @@ describe('Application registration integration', () => {
     fillRegistrationForm();
     submitRegistration();
 
-    const verifyButton = await screen.findByRole(
-      'button',
-      {
-        name: 'Verify session'
-      }
-    );
+    const verifyButton = await screen.findByRole('button', {
+      name: 'Verify session'
+    });
 
     expect(registerUser).toHaveBeenCalledTimes(1);
 
     userEvent.click(verifyButton);
 
     await waitFor(() => {
-      expect(
-        screen.getByRole('button', {
-          name: 'Create account'
-        })
-      ).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Create account' }))
+        .toBeEnabled();
     });
 
-    expect(window.location.pathname).toBe(
-      '/register'
-    );
+    expect(window.location.pathname).toBe('/register');
 
-    expect(
-      screen.getByLabelText('First name')
-    ).toHaveValue(registrationData.firstName);
+    expect(screen.getByLabelText('First name'))
+      .toHaveValue(registrationData.firstName);
 
-    expect(
-      screen.getByLabelText('Last name')
-    ).toHaveValue(registrationData.lastName);
+    expect(screen.getByLabelText('Last name'))
+      .toHaveValue(registrationData.lastName);
 
-    expect(
-      screen.getByLabelText('Email address')
-    ).toHaveValue(registrationData.email);
+    expect(screen.getByLabelText('Email address'))
+      .toHaveValue(registrationData.email);
 
-    expect(
-      screen.getByLabelText('Password', {
-        exact: true
-      })
-    ).toHaveValue(registrationData.password);
+    expect(screen.getByLabelText('Password', { exact: true }))
+      .toHaveValue(registrationData.password);
 
-    expect(
-      screen.getByLabelText('Confirm password', {
-        exact: true
-      })
-    ).toHaveValue(registrationData.password);
+    expect(screen.getByLabelText('Confirm password', { exact: true }))
+      .toHaveValue(registrationData.password);
 
     expect(getCurrentUser).toHaveBeenCalledTimes(2);
     expect(registerUser).toHaveBeenCalledTimes(1);
@@ -1045,9 +790,7 @@ describe('Application registration integration', () => {
 
     unmount();
 
-    getCurrentUser.mockResolvedValueOnce(
-      userResponse
-    );
+    getCurrentUser.mockResolvedValueOnce(userResponse);
 
     await renderApp('/register');
 
@@ -1080,20 +823,14 @@ describe('Application logout integration', () => {
   }
 
   async function renderAuthenticatedApp(path = '/') {
-    getCurrentUser.mockResolvedValueOnce(
-      userResponse
-    );
+    getCurrentUser.mockResolvedValueOnce(userResponse);
 
-    logoutUser.mockResolvedValue(
-      logoutResponse
-    );
+    logoutUser.mockResolvedValue(logoutResponse);
 
     const renderedApp = await renderApp(path);
 
     await waitFor(() => {
-      expect(
-        getAccountButton()
-      ).toBeInTheDocument();
+      expect(getAccountButton()).toBeInTheDocument();
     });
 
     return renderedApp;
@@ -1115,12 +852,10 @@ describe('Application logout integration', () => {
     let resolve;
     let reject;
 
-    const promise = new Promise(
-      (resolvePromise, rejectPromise) => {
-        resolve = resolvePromise;
-        reject = rejectPromise;
-      }
-    );
+    const promise = new Promise((resolvePromise, rejectPromise) => {
+      resolve = resolvePromise;
+      reject = rejectPromise;
+    });
 
     logoutUser.mockReturnValueOnce(promise);
 
@@ -1131,58 +866,54 @@ describe('Application logout integration', () => {
   }
 
   async function expectGuestNavigation() {
-    await waitFor(() => {
-      expect(
-        getNavigation().getByRole('link', {
-          name: 'Log In'
-        })
-      ).toBeInTheDocument();
-
-      expect(
-        getNavigation().getByRole('link', {
-          name: 'Sign Up'
-        })
-      ).toBeInTheDocument();
-
-      expect(
-        getNavigation().queryByRole('button', {
-          name: /account for/i
-        })
-      ).not.toBeInTheDocument();
+    const guestButton = await getNavigation().findByRole('button', {
+      name: 'Guest account'
     });
+
+    expect(guestButton).toHaveAttribute('aria-expanded', 'false');
+
+    expect(getNavigation().queryByRole('link', { name: 'Log In' }))
+      .not.toBeInTheDocument();
+
+    expect(getNavigation().queryByRole('link', { name: 'Sign Up' }))
+      .not.toBeInTheDocument();
+
+    expect(getNavigation().queryByRole('button', { name: /account for/i }))
+      .not.toBeInTheDocument();
+
+    openGuestAccount();
+
+    expect(getNavigation().getByRole('link', { name: 'Log In' }))
+      .toHaveAttribute('href', '/login');
+
+    expect(getNavigation().getByRole('link', { name: 'Sign Up' }))
+      .toHaveAttribute('href', '/register');
+
+    userEvent.click(guestButton);
+
+    expect(guestButton).toHaveAttribute('aria-expanded', 'false');
   }
 
   async function expectUncertainLogout() {
-    const verifyButton = await getNavigation().findByRole(
-      'button',
-      {
-        name: 'Verify session'
-      }
-    );
+    const verifyButton = await getNavigation().findByRole('button', {
+      name: 'Verify session'
+    });
 
-    expect(
-      getNavigation().getByRole('status')
-    ).toHaveTextContent(
+    expect(getNavigation().getByRole('status')).toHaveTextContent(
       'Unable to confirm that you have signed out. Please verify your session.'
     );
 
-    expect(
-      getNavigation().queryByRole('link', {
-        name: 'Log In'
-      })
-    ).not.toBeInTheDocument();
+    expect(getNavigation().queryByRole('button', { name: 'Guest account' }))
+      .not.toBeInTheDocument();
 
-    expect(
-      getNavigation().queryByRole('link', {
-        name: 'Sign Up'
-      })
-    ).not.toBeInTheDocument();
+    expect(getNavigation().queryByRole('link', { name: 'Log In' }))
+      .not.toBeInTheDocument();
 
-    expect(
-      getNavigation().queryByRole('button', {
-        name: /account for/i
-      })
-    ).not.toBeInTheDocument();
+    expect(getNavigation().queryByRole('link', { name: 'Sign Up' }))
+      .not.toBeInTheDocument();
+
+    expect(getNavigation().queryByRole('button', { name: /account for/i }))
+      .not.toBeInTheDocument();
 
     return verifyButton;
   }
@@ -1206,13 +937,9 @@ describe('Application logout integration', () => {
 
       expect(getCurrentUser).toHaveBeenCalledTimes(1);
 
-      expect(
-        screen.getByRole('banner')
-      ).toBeInTheDocument();
+      expect(screen.getByRole('banner')).toBeInTheDocument();
 
-      expect(
-        screen.getByRole('contentinfo')
-      ).toBeInTheDocument();
+      expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     }
   );
 
@@ -1223,21 +950,17 @@ describe('Application logout integration', () => {
 
     submitLogout();
 
-    expect(
-      getNavigation().getByText('Signing out...')
-    ).toBeInTheDocument();
+    expect(getNavigation().getByText('Signing out...'))
+      .toBeInTheDocument();
 
-    expect(
-      getNavigation().queryByRole('link', {
-        name: 'Log In'
-      })
-    ).not.toBeInTheDocument();
+    expect(getNavigation().queryByRole('button', { name: 'Guest account' }))
+      .not.toBeInTheDocument();
 
-    expect(
-      getNavigation().queryByRole('link', {
-        name: 'Sign Up'
-      })
-    ).not.toBeInTheDocument();
+    expect(getNavigation().queryByRole('link', { name: 'Log In' }))
+      .not.toBeInTheDocument();
+
+    expect(getNavigation().queryByRole('link', { name: 'Sign Up' }))
+      .not.toBeInTheDocument();
 
     await act(async () => {
       pendingLogout.resolve(logoutResponse);
@@ -1245,9 +968,8 @@ describe('Application logout integration', () => {
 
     await expectGuestNavigation();
 
-    expect(
-      getNavigation().queryByText('Signing out...')
-    ).not.toBeInTheDocument();
+    expect(getNavigation().queryByText('Signing out...'))
+      .not.toBeInTheDocument();
   });
 
   test('prevents duplicate logout requests while logout is pending', async () => {
@@ -1261,11 +983,8 @@ describe('Application logout integration', () => {
 
     expect(logoutUser).toHaveBeenCalledTimes(1);
 
-    expect(
-      getNavigation().queryByRole('button', {
-        name: 'Log out'
-      })
-    ).not.toBeInTheDocument();
+    expect(getNavigation().queryByRole('button', { name: 'Log out' }))
+      .not.toBeInTheDocument();
 
     await act(async () => {
       pendingLogout.resolve(logoutResponse);
@@ -1280,21 +999,15 @@ describe('Application logout integration', () => {
     await renderAuthenticatedApp();
 
     logoutUser.mockRejectedValueOnce(
-      new AuthApiError(
-        'Authentication required',
-        401
-      )
+      new AuthApiError('Authentication required', 401)
     );
 
     submitLogout();
 
     await expectGuestNavigation();
 
-    expect(
-      getNavigation().queryByRole('button', {
-        name: 'Verify session'
-      })
-    ).not.toBeInTheDocument();
+    expect(getNavigation().queryByRole('button', { name: 'Verify session' }))
+      .not.toBeInTheDocument();
 
     expect(window.location.pathname).toBe('/');
 
@@ -1310,10 +1023,7 @@ describe('Application logout integration', () => {
       await renderAuthenticatedApp();
 
       logoutUser.mockRejectedValueOnce(
-        new AuthApiError(
-          'Unable to confirm logout',
-          statusCode
-        )
+        new AuthApiError('Unable to confirm logout', statusCode)
       );
 
       submitLogout();
@@ -1322,13 +1032,9 @@ describe('Application logout integration', () => {
 
       expect(window.location.pathname).toBe('/');
 
-      expect(
-        screen.getByRole('banner')
-      ).toBeInTheDocument();
+      expect(screen.getByRole('banner')).toBeInTheDocument();
 
-      expect(
-        screen.getByRole('contentinfo')
-      ).toBeInTheDocument();
+      expect(screen.getByRole('contentinfo')).toBeInTheDocument();
 
       expect(logoutUser).toHaveBeenCalledTimes(1);
     }
@@ -1338,10 +1044,7 @@ describe('Application logout integration', () => {
     await renderAuthenticatedApp();
 
     logoutUser.mockRejectedValueOnce(
-      new AuthApiError(
-        'Logout connection unavailable',
-        0
-      )
+      new AuthApiError('Logout connection unavailable', 0)
     );
 
     submitLogout();
@@ -1361,33 +1064,26 @@ describe('Application logout integration', () => {
     await renderAuthenticatedApp();
 
     logoutUser.mockRejectedValueOnce(
-      new AuthApiError(
-        'Logout connection unavailable',
-        0
-      )
+      new AuthApiError('Logout connection unavailable', 0)
     );
 
     submitLogout();
 
     const verifyButton = await expectUncertainLogout();
 
-    getCurrentUser.mockResolvedValueOnce(
-      userResponse
-    );
+    getCurrentUser.mockResolvedValueOnce(userResponse);
 
     userEvent.click(verifyButton);
 
     await waitFor(() => {
-      expect(
-        getAccountButton()
-      ).toBeInTheDocument();
+      expect(getAccountButton()).toBeInTheDocument();
     });
 
-    expect(
-      getNavigation().queryByRole('link', {
-        name: 'Log In'
-      })
-    ).not.toBeInTheDocument();
+    expect(getNavigation().queryByRole('button', { name: 'Guest account' }))
+      .not.toBeInTheDocument();
+
+    expect(getNavigation().queryByRole('link', { name: 'Log In' }))
+      .not.toBeInTheDocument();
 
     expect(getCurrentUser).toHaveBeenCalledTimes(2);
 
@@ -1404,36 +1100,25 @@ describe('Application logout integration', () => {
     submitLogout();
 
     userEvent.click(
-      getNavigation().getByRole('link', {
-        name: 'Venues'
-      })
+      getNavigation().getByRole('link', { name: 'Venues' })
     );
 
     expect(window.location.pathname).toBe('/venues');
 
-    expect(
-      getNavigation().queryByRole('link', {
-        name: 'Log In'
-      })
-    ).not.toBeInTheDocument();
+    expect(getNavigation().queryByRole('button', { name: 'Guest account' }))
+      .not.toBeInTheDocument();
 
-    expect(
-      getNavigation().queryByRole('link', {
-        name: 'Sign Up'
-      })
-    ).not.toBeInTheDocument();
+    expect(getNavigation().queryByRole('link', { name: 'Log In' }))
+      .not.toBeInTheDocument();
 
-    expect(
-      getNavigation().queryByRole('button', {
-        name: /account for/i
-      })
-    ).not.toBeInTheDocument();
+    expect(getNavigation().queryByRole('link', { name: 'Sign Up' }))
+      .not.toBeInTheDocument();
 
-    expect(
-      getNavigation().getByRole('status')
-    ).toHaveTextContent(
-      /Signing out|Checking session/
-    );
+    expect(getNavigation().queryByRole('button', { name: /account for/i }))
+      .not.toBeInTheDocument();
+
+    expect(getNavigation().getByRole('status'))
+      .toHaveTextContent(/Signing out|Checking session/);
 
     expect(logoutUser).toHaveBeenCalledTimes(1);
 
@@ -1475,10 +1160,10 @@ describe('Application logout integration', () => {
 
     await expectGuestNavigation();
 
+    openGuestAccount();
+
     userEvent.click(
-      getNavigation().getByRole('link', {
-        name: 'Log In'
-      })
+      getNavigation().getByRole('link', { name: 'Log In' })
     );
 
     expect(window.location.pathname).toBe('/login');
@@ -1489,24 +1174,18 @@ describe('Application logout integration', () => {
     );
 
     userEvent.type(
-      screen.getByLabelText('Password', {
-        exact: true
-      }),
+      screen.getByLabelText('Password', { exact: true }),
       registrationData.password
     );
 
     userEvent.click(
-      screen.getByRole('button', {
-        name: 'Sign in'
-      })
+      screen.getByRole('button', { name: 'Sign in' })
     );
 
     await waitFor(() => {
       expect(window.location.pathname).toBe('/');
 
-      expect(
-        getAccountButton()
-      ).toBeInTheDocument();
+      expect(getAccountButton()).toBeInTheDocument();
     });
 
     expect(loginUser).toHaveBeenCalledTimes(1);
@@ -1523,15 +1202,11 @@ describe('Application logout integration', () => {
     await renderAuthenticatedApp();
 
     userEvent.click(
-      screen.getByRole('button', {
-        name: 'Open navigation menu'
-      })
+      screen.getByRole('button', { name: 'Open navigation menu' })
     );
 
     expect(
-      screen.getByRole('navigation', {
-        name: 'Main navigation'
-      })
+      screen.getByRole('navigation', { name: 'Main navigation' })
     ).toHaveClass('active');
 
     submitLogout();
@@ -1542,16 +1217,11 @@ describe('Application logout integration', () => {
 
     expect(window.location.pathname).toBe('/');
 
-    expect(
-      getNavigation().queryByRole('button', {
-        name: 'Log out'
-      })
-    ).not.toBeInTheDocument();
+    expect(getNavigation().queryByRole('button', { name: 'Log out' }))
+      .not.toBeInTheDocument();
 
     expect(
-      screen.getByRole('navigation', {
-        name: 'Main navigation'
-      })
+      screen.getByRole('navigation', { name: 'Main navigation' })
     ).toHaveClass('active');
   });
 });

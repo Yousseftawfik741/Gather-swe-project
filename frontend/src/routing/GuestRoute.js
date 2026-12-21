@@ -6,26 +6,19 @@ import {
 
 import { useAuth } from '../context/AuthContext';
 import { getSafeReturnPath } from './returnPath';
+import { getAuthReturnPath } from './accountType';
 
 function GuestRoute({ children }) {
   const location = useLocation();
 
   const {
+    user,
     status,
     isAuthenticated,
     authError,
     errorSource,
     restoreSession
   } = useAuth();
-
-  if (isAuthenticated) {
-    return (
-      <Navigate
-        to={getSafeReturnPath(location.state?.from)}
-        replace
-      />
-    );
-  }
 
   const isLoginRoute = Boolean(
     matchPath('/login', location.pathname)
@@ -34,6 +27,20 @@ function GuestRoute({ children }) {
   const isRegisterRoute = Boolean(
     matchPath('/register', location.pathname)
   );
+
+  if (isAuthenticated) {
+    const destination =
+      isLoginRoute || isRegisterRoute
+        ? getAuthReturnPath(location, user)
+        : getSafeReturnPath(location.state?.from);
+
+    return (
+      <Navigate
+        to={destination}
+        replace
+      />
+    );
+  }
 
   const isLoginSubmissionError =
     errorSource === 'login' && isLoginRoute;

@@ -1,10 +1,18 @@
 import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+
 import AuthInput from '../components/AuthInput';
 import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/AuthContext';
 import { AuthApiError } from '../services/authService';
 import { isValidEmail } from '../utils/validation';
+
+import {
+  getAccountType,
+  getAuthEntryPath,
+  getAuthReturnPath
+} from '../routing/accountType';
+
 import './Auth.css';
 
 function validateEmail(email) {
@@ -40,7 +48,9 @@ function validateLogin(email, password) {
   };
 
   return Object.fromEntries(
-    Object.entries(errors).filter(([, message]) => Boolean(message))
+    Object.entries(errors).filter(
+      ([, message]) => Boolean(message)
+    )
   );
 }
 
@@ -72,7 +82,15 @@ function getSubmitButtonText(isSubmitting, isLoggedIn) {
 
 function Login() {
   const location = useLocation();
-  const { login, isLoading, isAuthenticated } = useAuth();
+
+  const {
+    user,
+    login,
+    isLoading,
+    isAuthenticated
+  } = useAuth();
+
+  const accountType = getAccountType(location);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -80,6 +98,7 @@ function Login() {
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
   const submissionLock = useRef(false);
 
   function handleLoginError(error) {
@@ -119,6 +138,7 @@ function Login() {
 
     try {
       await login({ email, password });
+
       setMessage('You have signed in successfully.');
       setMessageType('success');
       setPassword('');
@@ -170,7 +190,12 @@ function Login() {
           <div className="auth-form-content">
             <div className="auth-heading">
               <h1>Welcome back</h1>
-              <p>Sign in to continue planning.</p>
+
+              <p>
+                {accountType === 'provider'
+                  ? 'Sign in to continue to your provider account.'
+                  : 'Sign in to continue planning.'}
+              </p>
             </div>
 
             <form
@@ -230,14 +255,17 @@ function Login() {
             </form>
 
             {isAuthenticated ? (
-              <Link to="/" className="auth-success-link">
+              <Link
+                to={getAuthReturnPath(location, user)}
+                className="auth-success-link"
+              >
                 Continue to Gather
               </Link>
             ) : (
               <p className="auth-switch">
                 New to Gather?{' '}
                 <Link
-                  to="/register"
+                  to={getAuthEntryPath('/register', location)}
                   state={location.state}
                 >
                   Create an account
