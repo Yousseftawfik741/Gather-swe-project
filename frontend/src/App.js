@@ -27,6 +27,7 @@ import BudgetManagement from './pages/BudgetManagement';
 import EventDashboard from './pages/EventDashboard';
 import SeatingManagement from './pages/SeatingManagement';
 import CustomerAccount from './pages/CustomerAccount';
+import CustomerBookings from './pages/CustomerBookings';
 import { AuthProvider } from './context/AuthContext';
 import { VenueFavoritesProvider } from './context/VenueFavoritesContext';
 import GuestRoute from './routing/GuestRoute';
@@ -105,6 +106,24 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['CUSTOMER']}>
                 <CustomerAccount />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/bookings"
+            element={
+              <ProtectedRoute allowedRoles={['CUSTOMER']}>
+                <CustomerBookings />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/bookings/:bookingId"
+            element={
+              <ProtectedRoute allowedRoles={['CUSTOMER']}>
+                <CustomerBookings />
               </ProtectedRoute>
             }
           />
