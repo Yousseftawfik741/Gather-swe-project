@@ -67,6 +67,16 @@ function getAccountButton() {
   });
 }
 
+function getGuestButton() {
+  return screen.getByRole('button', {
+    name: 'Guest account'
+  });
+}
+
+function openGuestPanel() {
+  fireEvent.click(getGuestButton());
+}
+
 function getNavigation() {
   return screen.getByRole('navigation', {
     name: 'Main navigation'
@@ -85,49 +95,116 @@ describe('Navbar guest navigation', () => {
 
     const navigation = getNavigation();
 
-    expect(
-      within(navigation).getByRole('link', {
-        name: 'Home'
-      })
-    ).toHaveAttribute('href', '/');
+    expect(within(navigation).getByRole('link', { name: 'Home' }))
+      .toHaveAttribute('href', '/');
 
-    expect(
-      within(navigation).getByRole('link', {
-        name: 'Events'
-      })
-    ).toHaveAttribute('href', '/#events');
+    expect(within(navigation).getByRole('link', { name: 'Events' }))
+      .toHaveAttribute('href', '/#events');
 
-    expect(
-      within(navigation).getByRole('link', {
-        name: 'Venues'
-      })
-    ).toHaveAttribute('href', '/venues');
+    expect(within(navigation).getByRole('link', { name: 'Venues' }))
+      .toHaveAttribute('href', '/venues');
   });
 
-  test('displays login and registration links for guests', () => {
+  test('displays login and registration links in the guest dropdown', () => {
     renderNavbar();
 
-    expect(
-      screen.getByRole('link', {
-        name: 'Log In'
-      })
-    ).toHaveAttribute('href', '/login');
+    expect(getGuestButton()).toHaveAttribute('aria-expanded', 'false');
+    expect(getGuestButton()).toHaveTextContent('Guest');
 
-    expect(
-      screen.getByRole('link', {
-        name: 'Sign Up'
-      })
-    ).toHaveAttribute('href', '/register');
+    expect(screen.queryByRole('link', { name: 'Log In' }))
+      .not.toBeInTheDocument();
+
+    expect(screen.queryByRole('link', { name: 'Sign Up' }))
+      .not.toBeInTheDocument();
+
+    openGuestPanel();
+
+    expect(getGuestButton()).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Welcome to Gather')).toBeVisible();
+
+    expect(screen.getByRole('link', { name: 'Log In' }))
+      .toHaveAttribute('href', '/login');
+
+    expect(screen.getByRole('link', { name: 'Sign Up' }))
+      .toHaveAttribute('href', '/register');
   });
 
-  test('does not display an account button for guests', () => {
+  test('does not display an authenticated account button for guests', () => {
     renderNavbar();
 
-    expect(
-      screen.queryByRole('button', {
-        name: /^Account for/
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Account for/ }))
+      .not.toBeInTheDocument();
+  });
+
+  test('closes the guest dropdown when its button is clicked again', () => {
+    renderNavbar();
+    openGuestPanel();
+    fireEvent.click(getGuestButton());
+
+    expect(getGuestButton()).toHaveAttribute('aria-expanded', 'false');
+
+    expect(screen.queryByRole('link', { name: 'Log In' }))
+      .not.toBeInTheDocument();
+  });
+
+  test('closes the guest dropdown on an outside pointer event', () => {
+    renderNavbar();
+    openGuestPanel();
+
+    fireEvent.pointerDown(
+      screen.getByRole('heading', { name: 'Gather homepage' })
+    );
+
+    expect(getGuestButton()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('closes the guest dropdown with Escape and restores focus', () => {
+    renderNavbar();
+    openGuestPanel();
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(getGuestButton()).toHaveAttribute('aria-expanded', 'false');
+    expect(getGuestButton()).toHaveFocus();
+  });
+
+  test.each([
+    ['Log In', '/login'],
+    ['Sign Up', '/register']
+  ])('closes both mobile menus after selecting %s', (label, destination) => {
+    renderNavbar();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Open navigation menu' })
+    );
+
+    openGuestPanel();
+
+    const link = within(getNavigation()).getByRole('link', {
+      name: label
+    });
+
+    expect(link).toHaveAttribute('href', destination);
+    fireEvent.click(link);
+
+    expect(getGuestButton()).toHaveAttribute('aria-expanded', 'false');
+    expect(getNavigation()).not.toHaveClass('active');
+  });
+
+  test('closes the guest dropdown when authentication is established', () => {
+    const { rerender } = renderNavbar();
+
+    openGuestPanel();
+
+    mockAuthenticatedUser();
+    rerender(<NavbarTestApp />);
+
+    expect(screen.queryByRole('button', { name: 'Guest account' }))
+      .not.toBeInTheDocument();
+
+    expect(getAccountButton()).toHaveAttribute('aria-expanded', 'false');
+
+    expect(screen.queryByRole('link', { name: 'Log In' }))
+      .not.toBeInTheDocument();
   });
 });
 
@@ -141,35 +218,27 @@ describe('Navbar authenticated navigation', () => {
 
     expect(getAccountButton()).toBeInTheDocument();
 
-    expect(getAccountButton()).toHaveTextContent(
-      testUser.firstName
-    );
+    expect(screen.queryByRole('button', { name: 'Guest account' }))
+      .not.toBeInTheDocument();
+
+    expect(getAccountButton()).toHaveTextContent(testUser.firstName);
   });
 
   test('displays the correct avatar initial', () => {
     renderNavbar();
 
-    expect(
-      within(getAccountButton()).getByText('G', {
-        exact: true
-      })
-    ).toBeInTheDocument();
+    expect(within(getAccountButton()).getByText('G', { exact: true }))
+      .toBeInTheDocument();
   });
 
   test('hides guest authentication links', () => {
     renderNavbar();
 
-    expect(
-      screen.queryByRole('link', {
-        name: 'Log In'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Log In' }))
+      .not.toBeInTheDocument();
 
-    expect(
-      screen.queryByRole('link', {
-        name: 'Sign Up'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Sign Up' }))
+      .not.toBeInTheDocument();
   });
 
   test('keeps the public navigation links available', () => {
@@ -178,44 +247,34 @@ describe('Navbar authenticated navigation', () => {
     const navigation = getNavigation();
 
     ['Home', 'Events', 'Venues'].forEach((name) => {
-      expect(
-        within(navigation).getByRole('link', {
-          name
-        })
-      ).toBeInTheDocument();
+      expect(within(navigation).getByRole('link', { name }))
+        .toBeInTheDocument();
     });
   });
 
   test('keeps the account panel closed initially', () => {
     renderNavbar();
 
-    expect(getAccountButton()).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    );
+    expect(getAccountButton()).toHaveAttribute('aria-expanded', 'false');
 
-    expect(
-      document.getElementById('navbar-account-panel')
-    ).not.toBeVisible();
+    expect(document.getElementById('navbar-account-panel'))
+      .not.toBeVisible();
   });
 
   test('opens the account panel and displays the user identity', () => {
     renderNavbar();
 
+    expect(screen.queryByText(testUser.email)).not.toBeInTheDocument();
+
     fireEvent.click(getAccountButton());
 
-    expect(getAccountButton()).toHaveAttribute(
-      'aria-expanded',
-      'true'
-    );
+    expect(screen.getByText(testUser.email)).toBeVisible();
 
-    expect(
-      screen.getByText('Gather Tester')
-    ).toBeVisible();
+    expect(getAccountButton()).toHaveAttribute('aria-expanded', 'true');
 
-    expect(
-      screen.getByText('Customer')
-    ).toBeVisible();
+    expect(screen.getByText('Gather Tester')).toBeVisible();
+
+    expect(screen.getByText('Customer')).toBeVisible();
   });
 
   test('closes the account panel when the button is clicked again', () => {
@@ -224,14 +283,10 @@ describe('Navbar authenticated navigation', () => {
     fireEvent.click(getAccountButton());
     fireEvent.click(getAccountButton());
 
-    expect(getAccountButton()).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    );
+    expect(getAccountButton()).toHaveAttribute('aria-expanded', 'false');
 
-    expect(
-      document.getElementById('navbar-account-panel')
-    ).not.toBeVisible();
+    expect(document.getElementById('navbar-account-panel'))
+      .not.toBeVisible();
   });
 
   test('closes the account panel when clicking outside', () => {
@@ -240,15 +295,10 @@ describe('Navbar authenticated navigation', () => {
     fireEvent.click(getAccountButton());
 
     fireEvent.pointerDown(
-      screen.getByRole('heading', {
-        name: 'Gather homepage'
-      })
+      screen.getByRole('heading', { name: 'Gather homepage' })
     );
 
-    expect(getAccountButton()).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    );
+    expect(getAccountButton()).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('keeps the account panel open when clicking inside it', () => {
@@ -260,10 +310,7 @@ describe('Navbar authenticated navigation', () => {
       screen.getByText('Gather Tester')
     );
 
-    expect(getAccountButton()).toHaveAttribute(
-      'aria-expanded',
-      'true'
-    );
+    expect(getAccountButton()).toHaveAttribute('aria-expanded', 'true');
   });
 
   test('closes the account panel with Escape and restores focus', () => {
@@ -273,14 +320,9 @@ describe('Navbar authenticated navigation', () => {
 
     fireEvent.click(accountButton);
 
-    fireEvent.keyDown(document, {
-      key: 'Escape'
-    });
+    fireEvent.keyDown(document, { key: 'Escape' });
 
-    expect(accountButton).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    );
+    expect(accountButton).toHaveAttribute('aria-expanded', 'false');
 
     expect(accountButton).toHaveFocus();
   });
@@ -291,15 +333,10 @@ describe('Navbar authenticated navigation', () => {
     fireEvent.click(getAccountButton());
 
     fireEvent.click(
-      within(getNavigation()).getByRole('link', {
-        name: 'Venues'
-      })
+      within(getNavigation()).getByRole('link', { name: 'Venues' })
     );
 
-    expect(getAccountButton()).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    );
+    expect(getAccountButton()).toHaveAttribute('aria-expanded', 'false');
   });
 
   test.each([
@@ -318,11 +355,63 @@ describe('Navbar authenticated navigation', () => {
 
     fireEvent.click(getAccountButton());
 
+    expect(screen.getByText(label, { exact: true })).toBeVisible();
+  });
+
+  test('preserves customer account and provider application navigation', () => {
+    renderNavbar();
+    fireEvent.click(getAccountButton());
+
+    expect(screen.getByRole('link', { name: 'My Account' }))
+      .toHaveAttribute('href', '/account');
+
+    expect(screen.getByRole('link', { name: 'Become a provider' }))
+      .toHaveAttribute('href', '/provider');
+  });
+
+  test('preserves provider account navigation for providers', () => {
+    mockAuthenticatedUser({
+      user: {
+        ...testUser,
+        role: 'PROVIDER'
+      }
+    });
+
+    renderNavbar();
+    fireEvent.click(getAccountButton());
+
+    expect(screen.getByRole('link', { name: 'Provider account' }))
+      .toHaveAttribute('href', '/provider');
+
+    expect(screen.queryByRole('link', { name: 'My Account' }))
+      .not.toBeInTheDocument();
+
+    expect(screen.queryByRole('link', { name: 'Become a provider' }))
+      .not.toBeInTheDocument();
+  });
+
+  test('does not display customer or provider actions for administrators', () => {
+    mockAuthenticatedUser({
+      user: {
+        ...testUser,
+        role: 'ADMIN'
+      }
+    });
+
+    renderNavbar();
+    fireEvent.click(getAccountButton());
+
+    expect(screen.queryByRole('link', { name: 'My Account' }))
+      .not.toBeInTheDocument();
+
     expect(
-      screen.getByText(label, {
-        exact: true
+      screen.queryByRole('link', {
+        name: /provider account|become a provider/i
       })
-    ).toBeVisible();
+    ).not.toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: 'Log out' }))
+      .toBeVisible();
   });
 
   test('displays a different user dynamically', () => {
@@ -342,17 +431,12 @@ describe('Navbar authenticated navigation', () => {
 
     expect(accountButton).toHaveTextContent('Youssef');
 
-    expect(
-      within(accountButton).getByText('Y', {
-        exact: true
-      })
-    ).toBeInTheDocument();
+    expect(within(accountButton).getByText('Y', { exact: true }))
+      .toBeInTheDocument();
 
     fireEvent.click(accountButton);
 
-    expect(
-      screen.getByText('Youssef Tawfik')
-    ).toBeVisible();
+    expect(screen.getByText('Youssef Tawfik')).toBeVisible();
   });
 });
 
@@ -365,9 +449,8 @@ describe('Navbar session verification', () => {
 
     renderNavbar();
 
-    expect(
-      screen.getByRole('status')
-    ).toHaveTextContent('Checking session...');
+    expect(screen.getByRole('status'))
+      .toHaveTextContent('Checking session...');
   });
 
   test('hides authentication controls while checking the session', () => {
@@ -378,23 +461,17 @@ describe('Navbar session verification', () => {
 
     renderNavbar();
 
-    expect(
-      screen.queryByRole('link', {
-        name: 'Log In'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Guest account' }))
+      .not.toBeInTheDocument();
 
-    expect(
-      screen.queryByRole('link', {
-        name: 'Sign Up'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Log In' }))
+      .not.toBeInTheDocument();
 
-    expect(
-      screen.queryByRole('button', {
-        name: /^Account for/
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Sign Up' }))
+      .not.toBeInTheDocument();
+
+    expect(screen.queryByRole('button', { name: /^Account for/ }))
+      .not.toBeInTheDocument();
   });
 
   test('displays the session verification error and retry button', () => {
@@ -405,17 +482,11 @@ describe('Navbar session verification', () => {
 
     renderNavbar();
 
-    expect(
-      screen.getByRole('status')
-    ).toHaveTextContent(
-      'Session verification unavailable'
-    );
+    expect(screen.getByRole('status'))
+      .toHaveTextContent('Session verification unavailable');
 
-    expect(
-      screen.getByRole('button', {
-        name: 'Verify session'
-      })
-    ).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Verify session' }))
+      .toBeEnabled();
   });
 
   test('displays a fallback session error message', () => {
@@ -425,11 +496,8 @@ describe('Navbar session verification', () => {
 
     renderNavbar();
 
-    expect(
-      screen.getByRole('status')
-    ).toHaveTextContent(
-      'Unable to verify your session.'
-    );
+    expect(screen.getByRole('status'))
+      .toHaveTextContent('Unable to verify your session.');
   });
 
   test('does not display guest links during an uncertain session', () => {
@@ -439,23 +507,17 @@ describe('Navbar session verification', () => {
 
     renderNavbar();
 
-    expect(
-      screen.queryByRole('link', {
-        name: 'Log In'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Guest account' }))
+      .not.toBeInTheDocument();
 
-    expect(
-      screen.queryByRole('link', {
-        name: 'Sign Up'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Log In' }))
+      .not.toBeInTheDocument();
 
-    expect(
-      screen.queryByRole('button', {
-        name: /^Account for/
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Sign Up' }))
+      .not.toBeInTheDocument();
+
+    expect(screen.queryByRole('button', { name: /^Account for/ }))
+      .not.toBeInTheDocument();
   });
 
   test('allows the user to retry session verification', () => {
@@ -466,9 +528,7 @@ describe('Navbar session verification', () => {
     renderNavbar();
 
     fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Verify session'
-      })
+      screen.getByRole('button', { name: 'Verify session' })
     );
 
     expect(restoreSession).toHaveBeenCalledTimes(1);
@@ -486,21 +546,18 @@ describe('Navbar session verification', () => {
 
     rerender(<NavbarTestApp />);
 
-    expect(
-      screen.getByRole('link', {
-        name: 'Log In'
-      })
-    ).toBeInTheDocument();
+    expect(getGuestButton()).toHaveAttribute('aria-expanded', 'false');
 
-    expect(
-      screen.getByRole('link', {
-        name: 'Sign Up'
-      })
-    ).toBeInTheDocument();
+    openGuestPanel();
 
-    expect(
-      screen.queryByText('Checking session...')
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Log In' }))
+      .toBeInTheDocument();
+
+    expect(screen.getByRole('link', { name: 'Sign Up' }))
+      .toBeInTheDocument();
+
+    expect(screen.queryByText('Checking session...'))
+      .not.toBeInTheDocument();
   });
 
   test('displays the account after session restoration confirms authentication', () => {
@@ -517,9 +574,8 @@ describe('Navbar session verification', () => {
 
     expect(getAccountButton()).toBeInTheDocument();
 
-    expect(
-      screen.queryByText('Checking session...')
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Checking session...'))
+      .not.toBeInTheDocument();
   });
 
   test('clears the account panel when authentication is lost', () => {
@@ -533,30 +589,24 @@ describe('Navbar session verification', () => {
 
     rerender(<NavbarTestApp />);
 
-    expect(
-      screen.queryByRole('button', {
-        name: /^Account for/
-      })
-    ).not.toBeInTheDocument();
+    expect(getGuestButton()).toHaveAttribute('aria-expanded', 'false');
 
-    expect(
-      screen.queryByText('Gather Tester')
-    ).not.toBeInTheDocument();
+    openGuestPanel();
 
-    expect(
-      screen.getByRole('link', {
-        name: 'Log In'
-      })
-    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Account for/ }))
+      .not.toBeInTheDocument();
+
+    expect(screen.queryByText('Gather Tester'))
+      .not.toBeInTheDocument();
+
+    expect(screen.getByRole('link', { name: 'Log In' }))
+      .toBeInTheDocument();
 
     mockAuthenticatedUser();
 
     rerender(<NavbarTestApp />);
 
-    expect(getAccountButton()).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    );
+    expect(getAccountButton()).toHaveAttribute('aria-expanded', 'false');
   });
 });
 
@@ -565,15 +615,11 @@ describe('Navbar mobile menu behavior', () => {
     renderNavbar();
 
     fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Open navigation menu'
-      })
+      screen.getByRole('button', { name: 'Open navigation menu' })
     );
 
     expect(
-      screen.getByRole('button', {
-        name: 'Close navigation menu'
-      })
+      screen.getByRole('button', { name: 'Close navigation menu' })
     ).toHaveAttribute('aria-expanded', 'true');
 
     expect(getNavigation()).toHaveClass('active');
@@ -583,21 +629,15 @@ describe('Navbar mobile menu behavior', () => {
     renderNavbar();
 
     fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Open navigation menu'
-      })
+      screen.getByRole('button', { name: 'Open navigation menu' })
     );
 
     fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Close navigation menu'
-      })
+      screen.getByRole('button', { name: 'Close navigation menu' })
     );
 
     expect(
-      screen.getByRole('button', {
-        name: 'Open navigation menu'
-      })
+      screen.getByRole('button', { name: 'Open navigation menu' })
     ).toHaveAttribute('aria-expanded', 'false');
 
     expect(getNavigation()).not.toHaveClass('active');
@@ -609,9 +649,7 @@ describe('Navbar mobile menu behavior', () => {
     renderNavbar();
 
     fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Open navigation menu'
-      })
+      screen.getByRole('button', { name: 'Open navigation menu' })
     );
 
     expect(
@@ -633,28 +671,18 @@ describe('Navbar mobile menu behavior', () => {
     renderNavbar();
 
     fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Open navigation menu'
-      })
+      screen.getByRole('button', { name: 'Open navigation menu' })
     );
 
     fireEvent.click(getAccountButton());
 
-    expect(getAccountButton()).toHaveAttribute(
-      'aria-expanded',
-      'true'
-    );
+    expect(getAccountButton()).toHaveAttribute('aria-expanded', 'true');
 
     fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Close navigation menu'
-      })
+      screen.getByRole('button', { name: 'Close navigation menu' })
     );
 
-    expect(getAccountButton()).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    );
+    expect(getAccountButton()).toHaveAttribute('aria-expanded', 'false');
 
     expect(getNavigation()).not.toHaveClass('active');
   });
@@ -665,25 +693,18 @@ describe('Navbar mobile menu behavior', () => {
     renderNavbar();
 
     fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Open navigation menu'
-      })
+      screen.getByRole('button', { name: 'Open navigation menu' })
     );
 
     fireEvent.click(getAccountButton());
 
     fireEvent.click(
-      within(getNavigation()).getByRole('link', {
-        name: 'Venues'
-      })
+      within(getNavigation()).getByRole('link', { name: 'Venues' })
     );
 
     expect(getNavigation()).not.toHaveClass('active');
 
-    expect(getAccountButton()).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    );
+    expect(getAccountButton()).toHaveAttribute('aria-expanded', 'false');
   });
 });
 
@@ -728,11 +749,8 @@ describe('Navbar logout behavior', () => {
 
     renderNavbar();
 
-    expect(
-      screen.queryByRole('button', {
-        name: 'Log out'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Log out' }))
+      .not.toBeInTheDocument();
 
     expect(logout).not.toHaveBeenCalled();
   });
@@ -742,11 +760,8 @@ describe('Navbar logout behavior', () => {
 
     renderNavbar();
 
-    expect(
-      screen.queryByRole('button', {
-        name: 'Log out'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Log out' }))
+      .not.toBeInTheDocument();
 
     expect(
       within(
@@ -766,11 +781,8 @@ describe('Navbar logout behavior', () => {
       'navbar-account-panel'
     );
 
-    expect(
-      within(panel).getByRole('button', {
-        name: 'Log out'
-      })
-    ).toBeVisible();
+    expect(within(panel).getByRole('button', { name: 'Log out' }))
+      .toBeVisible();
 
     expect(getLogoutButton()).toBeEnabled();
   });
@@ -782,8 +794,10 @@ describe('Navbar logout behavior', () => {
 
     openAccountPanel();
 
-    await act(async () => {
-      fireEvent.click(getLogoutButton());
+    fireEvent.click(getLogoutButton());
+
+    await screen.findByRole('button', {
+      name: 'Account for Gather Tester'
     });
 
     expect(logout).toHaveBeenCalledTimes(1);
@@ -802,27 +816,20 @@ describe('Navbar logout behavior', () => {
 
     fireEvent.click(getLogoutButton());
 
-    expect(
-      screen.getByRole('status')
-    ).toHaveTextContent('Signing out...');
+    expect(screen.getByRole('status'))
+      .toHaveTextContent('Signing out...');
 
-    expect(
-      screen.queryByRole('button', {
-        name: 'Log out'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Log out' }))
+      .not.toBeInTheDocument();
 
-    expect(
-      screen.queryByRole('link', {
-        name: 'Log In'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Guest account' }))
+      .not.toBeInTheDocument();
 
-    expect(
-      screen.queryByRole('link', {
-        name: 'Sign Up'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Log In' }))
+      .not.toBeInTheDocument();
+
+    expect(screen.queryByRole('link', { name: 'Sign Up' }))
+      .not.toBeInTheDocument();
 
     await act(async () => {
       request.resolve({
@@ -852,9 +859,8 @@ describe('Navbar logout behavior', () => {
 
     expect(logout).toHaveBeenCalledTimes(1);
 
-    expect(
-      screen.getByRole('status')
-    ).toHaveTextContent('Signing out...');
+    expect(screen.getByRole('status'))
+      .toHaveTextContent('Signing out...');
 
     await act(async () => {
       request.resolve({
@@ -872,8 +878,10 @@ describe('Navbar logout behavior', () => {
 
     openAccountPanel();
 
-    await act(async () => {
-      fireEvent.click(getLogoutButton());
+    fireEvent.click(getLogoutButton());
+
+    await screen.findByRole('button', {
+      name: 'Account for Gather Tester'
     });
 
     await waitFor(() => {
@@ -883,9 +891,8 @@ describe('Navbar logout behavior', () => {
       );
     });
 
-    expect(
-      document.getElementById('navbar-account-panel')
-    ).not.toBeVisible();
+    expect(document.getElementById('navbar-account-panel'))
+      .not.toBeVisible();
   });
 
   test('displays guest navigation after the authentication state becomes unauthenticated', async () => {
@@ -895,37 +902,31 @@ describe('Navbar logout behavior', () => {
 
     openAccountPanel();
 
-    await act(async () => {
-      fireEvent.click(getLogoutButton());
+    fireEvent.click(getLogoutButton());
+
+    await screen.findByRole('button', {
+      name: 'Account for Gather Tester'
     });
 
     mockAuth({ logout });
 
     rerender(<NavbarTestApp />);
 
-    expect(
-      screen.getByRole('link', {
-        name: 'Log In'
-      })
-    ).toBeVisible();
+    expect(getGuestButton()).toHaveAttribute('aria-expanded', 'false');
 
-    expect(
-      screen.getByRole('link', {
-        name: 'Sign Up'
-      })
-    ).toBeVisible();
+    openGuestPanel();
 
-    expect(
-      screen.queryByRole('button', {
-        name: /^Account for/
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Log In' }))
+      .toBeVisible();
 
-    expect(
-      screen.queryByRole('button', {
-        name: 'Log out'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sign Up' }))
+      .toBeVisible();
+
+    expect(screen.queryByRole('button', { name: /^Account for/ }))
+      .not.toBeInTheDocument();
+
+    expect(screen.queryByRole('button', { name: 'Log out' }))
+      .not.toBeInTheDocument();
   });
 
   test('displays a verification error after an uncertain logout', async () => {
@@ -939,8 +940,10 @@ describe('Navbar logout behavior', () => {
 
     openAccountPanel();
 
-    await act(async () => {
-      fireEvent.click(getLogoutButton());
+    fireEvent.click(getLogoutButton());
+
+    await screen.findByRole('button', {
+      name: 'Account for Gather Tester'
     });
 
     mockAuth({
@@ -952,29 +955,21 @@ describe('Navbar logout behavior', () => {
 
     rerender(<NavbarTestApp />);
 
-    expect(
-      screen.getByRole('status')
-    ).toHaveTextContent(
+    expect(screen.getByRole('status')).toHaveTextContent(
       'Unable to confirm that you have signed out. Please verify your session.'
     );
 
-    expect(
-      screen.getByRole('button', {
-        name: 'Verify session'
-      })
-    ).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Verify session' }))
+      .toBeEnabled();
 
-    expect(
-      screen.queryByRole('link', {
-        name: 'Log In'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Guest account' }))
+      .not.toBeInTheDocument();
 
-    expect(
-      screen.queryByRole('link', {
-        name: 'Sign Up'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Log In' }))
+      .not.toBeInTheDocument();
+
+    expect(screen.queryByRole('link', { name: 'Sign Up' }))
+      .not.toBeInTheDocument();
   });
 
   test('allows session verification after an uncertain logout', () => {
@@ -987,9 +982,7 @@ describe('Navbar logout behavior', () => {
     renderNavbar();
 
     fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Verify session'
-      })
+      screen.getByRole('button', { name: 'Verify session' })
     );
 
     expect(restoreSession).toHaveBeenCalledTimes(1);
@@ -1007,9 +1000,7 @@ describe('Navbar logout behavior', () => {
     const { rerender } = renderNavbar();
 
     fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Verify session'
-      })
+      screen.getByRole('button', { name: 'Verify session' })
     );
 
     mockAuthenticatedUser({ logout });
@@ -1018,16 +1009,10 @@ describe('Navbar logout behavior', () => {
 
     expect(getAccountButton()).toBeVisible();
 
-    expect(getAccountButton()).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    );
+    expect(getAccountButton()).toHaveAttribute('aria-expanded', 'false');
 
-    expect(
-      screen.queryByRole('button', {
-        name: 'Verify session'
-      })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Verify session' }))
+      .not.toBeInTheDocument();
 
     openAccountPanel();
 
@@ -1040,21 +1025,21 @@ describe('Navbar logout behavior', () => {
     const { rerender } = renderNavbar();
 
     fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Open navigation menu'
-      })
+      screen.getByRole('button', { name: 'Open navigation menu' })
     );
 
     expect(getNavigation()).toHaveClass('active');
 
     openAccountPanel();
 
-    await act(async () => {
-      fireEvent.click(
-        within(getNavigation()).getByRole('button', {
-          name: 'Log out'
-        })
-      );
+    fireEvent.click(
+      within(getNavigation()).getByRole('button', {
+        name: 'Log out'
+      })
+    );
+
+    await screen.findByRole('button', {
+      name: 'Account for Gather Tester'
     });
 
     expect(logout).toHaveBeenCalledTimes(1);
@@ -1062,6 +1047,10 @@ describe('Navbar logout behavior', () => {
     mockAuth({ logout });
 
     rerender(<NavbarTestApp />);
+
+    expect(getGuestButton()).toHaveAttribute('aria-expanded', 'false');
+
+    openGuestPanel();
 
     expect(
       within(getNavigation()).getByRole('link', {

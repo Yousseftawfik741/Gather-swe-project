@@ -1,0 +1,139 @@
+.auth-account-types {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.auth-account-types legend {
+  margin-bottom: 12px;
+  padding: 0;
+  color: #382b27;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.auth-account-type-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.auth-account-type-option {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  min-height: 100px;
+  box-sizing: border-box;
+  padding: 16px 12px;
+  border: 1px solid #decec1;
+  border-radius: 14px;
+  background: #fffdf9;
+  color: #382b27;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.auth-account-type-option:hover {
+  border-color: #795c50;
+  background: #f6f1eb;
+}
+
+.auth-account-type-option[data-selected="true"] {
+  border-color: #365b49;
+  background: #edf2ec;
+  color: #274838;
+  box-shadow: 0 0 0 1px #365b49;
+}
+
+.auth-account-type-option input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  accent-color: #365b49;
+  cursor: pointer;
+}
+
+.auth-account-type-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.auth-account-type-label {
+  color: #382b27;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.auth-account-type-label::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  content: "";
+}
+
+.auth-account-type-option[data-selected="true"]
+.auth-account-type-label {
+  color: #274838;
+}
+
+.auth-account-type-content small {
+  color: #65534b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.auth-account-type-option[data-selected="true"]
+.auth-account-type-content small {
+  color: #365b49;
+}
+
+.auth-account-type-option:focus-within {
+  outline: 2px solid #365b49;
+  outline-offset: 3px;
+}
+
+.auth-account-types:disabled
+.auth-account-type-option {
+  opacity: 0.75;
+}
+
+.auth-account-types:disabled
+.auth-account-type-option input,
+.auth-account-types:disabled
+.auth-account-type-label {
+  cursor: not-allowed;
+}
+
+.auth-account-type-help {
+  margin: 12px 0 0;
+  color: #365b49;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 440px) {
+  .auth-account-type-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-account-type-option {
+    min-height: 76px;
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-account-type-option {
+    transition: none;
+  }
+}

@@ -1,5 +1,9 @@
 import { useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import {
+  Link,
+  useLocation,
+  useSearchParams
+} from 'react-router-dom';
 
 import AuthInput from '../components/AuthInput';
 import PasswordInput from '../components/PasswordInput';
@@ -7,7 +11,14 @@ import { useAuth } from '../context/AuthContext';
 import { AuthApiError } from '../services/authService';
 import { isValidEmail } from '../utils/validation';
 
+import {
+  getAccountType,
+  getAuthEntryPath,
+  getAuthReturnPath
+} from '../routing/accountType';
+
 import './Auth.css';
+import './AccountTypeSelection.css';
 
 function validateName(value, label) {
   const name = value.trim();
@@ -82,7 +93,9 @@ function validateRegistration(values) {
   };
 
   return Object.fromEntries(
-    Object.entries(errors).filter(([, message]) => Boolean(message))
+    Object.entries(errors).filter(
+      ([, message]) => Boolean(message)
+    )
   );
 }
 
@@ -110,7 +123,8 @@ function getSubmitButtonText(
   isSubmitting,
   isAuthenticated,
   isLoading,
-  requiresVerification
+  requiresVerification,
+  accountType
 ) {
   if (isSubmitting) {
     return 'Creating account...';
@@ -128,13 +142,18 @@ function getSubmitButtonText(
     return 'Verify session';
   }
 
-  return 'Create account';
+  return accountType === 'provider'
+    ? 'Continue to application'
+    : 'Create account';
 }
 
 function Register() {
   const location = useLocation();
 
+  const [, setSearchParams] = useSearchParams();
+
   const {
+    user,
     register,
     restoreSession,
     status,
@@ -142,6 +161,8 @@ function Register() {
     isLoading,
     isAuthenticated
   } = useAuth();
+
+  const accountType = getAccountType(location);
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -157,6 +178,37 @@ function Register() {
 
   const requiresVerification =
     status === 'error' && errorSource === 'register';
+
+  const fieldsDisabled =
+    isSubmitting || isLoading || isAuthenticated;
+
+  function handleAccountTypeChange(event) {
+    if (
+      fieldsDisabled ||
+      requiresVerification ||
+      submissionLock.current
+    ) {
+      return;
+    }
+
+    const selectedType = event.target.value;
+
+    if (
+      selectedType !== 'customer' &&
+      selectedType !== 'provider'
+    ) {
+      return;
+    }
+
+    const params = new URLSearchParams(location.search);
+
+    params.set('accountType', selectedType);
+
+    setSearchParams(params, {
+      replace: true,
+      state: location.state
+    });
+  }
 
   function handleRegistrationError(error) {
     if (error instanceof AuthApiError) {
@@ -233,9 +285,6 @@ function Register() {
     }
   }
 
-  const fieldsDisabled =
-    isSubmitting || isLoading || isAuthenticated;
-
   return (
     <main className="auth-page">
       <div className="auth-container">
@@ -267,14 +316,19 @@ function Register() {
 
         <section className="auth-form-panel">
           <Link to="/" className="auth-back-link">
-            <span aria-hidden="true">&lsaquo;</span>
+            <span aria-hidden="true">&lsaquo;</span>{' '}
             Back to home
           </Link>
 
           <div className="auth-form-content">
             <div className="auth-heading">
               <h1>Create an account</h1>
-              <p>Start planning your unforgettable moments.</p>
+
+              <p>
+                {accountType === 'provider'
+                  ? 'Join Gather and offer your venues or services.'
+                  : 'Start planning your unforgettable moments.'}
+              </p>
             </div>
 
             <form
@@ -283,6 +337,79 @@ function Register() {
               aria-busy={isSubmitting || isLoading}
               noValidate
             >
+              <fieldset
+                className="auth-account-types"
+                disabled={fieldsDisabled || requiresVerification}
+              >
+                <legend>Account type</legend>
+
+                <div className="auth-account-type-options">
+                  <div
+                    className="auth-account-type-option"
+                    data-selected={accountType === 'customer'}
+                  >
+                    <input
+                      id="register-customer-account"
+                      type="radio"
+                      name="accountType"
+                      value="customer"
+                      checked={accountType === 'customer'}
+                      onChange={handleAccountTypeChange}
+                      aria-describedby="register-customer-description"
+                    />
+
+                    <div className="auth-account-type-content">
+                      <label
+                        htmlFor="register-customer-account"
+                        className="auth-account-type-label"
+                      >
+                        Customer account
+                      </label>
+
+                      <small id="register-customer-description">
+                        Plan events and book services.
+                      </small>
+                    </div>
+                  </div>
+
+                  <div
+                    className="auth-account-type-option"
+                    data-selected={accountType === 'provider'}
+                  >
+                    <input
+                      id="register-provider-account"
+                      type="radio"
+                      name="accountType"
+                      value="provider"
+                      checked={accountType === 'provider'}
+                      onChange={handleAccountTypeChange}
+                      aria-describedby="register-provider-description"
+                    />
+
+                    <div className="auth-account-type-content">
+                      <label
+                        htmlFor="register-provider-account"
+                        className="auth-account-type-label"
+                      >
+                        Provider account
+                      </label>
+
+                      <small id="register-provider-description">
+                        Offer venues and services.
+                      </small>
+                    </div>
+                  </div>
+                </div>
+
+                {accountType === 'provider' && (
+                  <p className="auth-account-type-help">
+                    Create your sign-in details first.
+                    You will then continue to the provider
+                    application for approval.
+                  </p>
+                )}
+              </fieldset>
+
               <AuthInput
                 id="register-first-name"
                 label="First name"
@@ -355,7 +482,8 @@ function Register() {
                   isSubmitting,
                   isAuthenticated,
                   isLoading,
-                  requiresVerification
+                  requiresVerification,
+                  accountType
                 )}
               </button>
 
@@ -376,7 +504,10 @@ function Register() {
               )}
 
               {isAuthenticated && (
-                <Link to="/" className="auth-submit">
+                <Link
+                  to={getAuthReturnPath(location, user)}
+                  className="auth-submit"
+                >
                   Continue to Gather
                 </Link>
               )}
@@ -386,7 +517,7 @@ function Register() {
               <p className="auth-switch">
                 Already have an account?{' '}
                 <Link
-                  to="/login"
+                  to={getAuthEntryPath('/login', location)}
                   state={location.state}
                 >
                   Sign in
