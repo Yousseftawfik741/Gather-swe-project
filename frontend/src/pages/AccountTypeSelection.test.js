@@ -110,6 +110,15 @@ function renderFlow(entry = '/register') {
           />
 
           <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <h1>Admin dashboard area</h1>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
             path="/account"
             element={
               <ProtectedRoute allowedRoles={['CUSTOMER']}>
@@ -257,6 +266,7 @@ describe('Customer and provider account selection', () => {
 
     expect(getCustomerOption()).toBeChecked();
     expect(getProviderOption()).not.toBeChecked();
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
   });
 
   test('displays the provider continuation action when selected', async () => {
@@ -651,7 +661,7 @@ describe('Customer and provider account selection', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: 'Gather homepage'
+        name: 'Admin dashboard area'
       })
     ).toBeInTheDocument();
 

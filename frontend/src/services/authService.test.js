@@ -46,7 +46,8 @@ test('registers a user with normalized registration data', async () => {
     firstName: '  Test  ',
     lastName: '  User  ',
     email: '  TEST@EXAMPLE.COM  ',
-    password: 'Test1234 '
+    password: 'Test1234 ',
+    role: 'ADMIN'
   });
 
   expect(global.fetch).toHaveBeenCalledTimes(1);

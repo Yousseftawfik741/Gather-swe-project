@@ -343,7 +343,7 @@ function Navbar() {
       label: 'My Events',
       href: '/my-events'
     }
-  ];
+  ].filter((link) => !(signedIn && user.role === 'ADMIN' && link.href === '/my-events'));
 
   const renderAccountDropdown = () => (
     <div
