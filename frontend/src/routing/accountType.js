@@ -48,6 +48,10 @@ export function getAuthEntryPath(path, location) {
 }
 
 export function getAuthReturnPath(location, user) {
+  if (user?.role === 'ADMIN') {
+    return '/admin';
+  }
+
   const destination = getSafeReturnPath(
     location.state?.from
   );

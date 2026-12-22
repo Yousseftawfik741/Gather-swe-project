@@ -410,6 +410,12 @@ describe('Navbar authenticated navigation', () => {
       })
     ).not.toBeInTheDocument();
 
+    expect(screen.getByRole('link', { name: 'Admin Dashboard' }))
+      .toHaveAttribute('href', '/admin');
+
+    expect(screen.queryByRole('link', { name: 'My Events' }))
+      .not.toBeInTheDocument();
+
     expect(screen.getByRole('button', { name: 'Log out' }))
       .toBeVisible();
   });
