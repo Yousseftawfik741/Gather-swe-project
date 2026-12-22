@@ -1,9 +1,8 @@
 name: Frontend CI
 
 on:
-  pull_request:
-    branches:
-      - main
+  # Called by ci-cd.yml on pull requests and pushes to main.
+  workflow_call:
 
 permissions:
   contents: read
