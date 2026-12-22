@@ -1,8 +1,6 @@
 name: CI/CD
 
-# Pull requests and pushes to main (or devops/ci-cd): test and build the frontend and backend.
-# Pushes to main: also deploy the backend to Vercel and the frontend to Netlify,
-# once the variable DEPLOY_ENABLED is "true" and the secrets below are added.
+
 on:
   pull_request:
     branches: [main]
@@ -75,7 +73,6 @@ jobs:
           DATABASE_URL="$MAIN_DB" npx prisma migrate deploy --config prisma7.config.ts
           DATABASE_URL="$BUILDER_DB" npx prisma migrate deploy --config prisma7.config.ts
 
-      # Each test file only accepts one of the two databases, so run them in two groups.
       - name: Run tests (main database)
         run: |
           mapfile -t files < <(grep -L gather_event_builder_test src/tests/*.test.ts)
@@ -149,7 +146,6 @@ jobs:
           REACT_APP_API_URL: /api
         run: npm run build
 
-      # Serving the API from the site's own address keeps the login cookie first-party.
       - name: Add API proxy and page routing
         env:
           BACKEND_URL: ${{ vars.BACKEND_URL }}
