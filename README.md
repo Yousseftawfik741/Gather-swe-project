@@ -109,6 +109,7 @@ backend/
 frontend/
   src/             Components, services, routing, utilities
 .github/workflows/ CI
+Deployed with GitHub Actions
 ```
 
 ## More documentation
