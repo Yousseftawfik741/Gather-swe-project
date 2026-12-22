@@ -1,8 +1,8 @@
 name: CI/CD
 
 # Pull requests and pushes to main (or devops/ci-cd): test and build the frontend and backend.
-# Pushes to main: also deploy to Vercel, once the repository variable
-# DEPLOY_ENABLED is set to "true" and the Vercel secrets are added.
+# Pushes to main: also deploy the backend to Vercel and the frontend to Netlify,
+# once the variable DEPLOY_ENABLED is "true" and the secrets below are added.
 on:
   pull_request:
     branches: [main]
@@ -87,24 +87,14 @@ jobs:
           mapfile -t files < <(grep -l gather_event_builder_test src/tests/*.test.ts)
           DATABASE_URL="$BUILDER_DB" node --import tsx --test --test-concurrency=1 "${files[@]}"
 
-  deploy:
-    name: Deploy ${{ matrix.app }}
+  deploy-backend:
+    name: Deploy backend to Vercel
     needs: [frontend, backend]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
-      group: deploy-${{ matrix.app }}
-    strategy:
-      # Backend first, then the frontend that depends on it.
-      max-parallel: 1
-      matrix:
-        include:
-          - app: backend
-            project_secret: VERCEL_BACKEND_PROJECT_ID
-          - app: frontend
-            project_secret: VERCEL_FRONTEND_PROJECT_ID
-
+      group: deploy-backend
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -117,9 +107,57 @@ jobs:
           node-version: "24"
           package-manager-cache: false
 
-      - name: Deploy to Vercel
+      - name: Deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets[matrix.project_secret] }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: npx --yes vercel@69.7.0 deploy --prod --yes --token="$VERCEL_TOKEN"
+
+      - name: Check that the API answers
+        env:
+          BACKEND_URL: ${{ vars.BACKEND_URL }}
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 5 "$BACKEND_URL/api/health"
+
+  deploy-frontend:
+    name: Deploy frontend to Netlify
+    needs: deploy-backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-frontend
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22"
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        env:
+          REACT_APP_API_URL: /api
+        run: npm run build
+
+      # Serving the API from the site's own address keeps the login cookie first-party.
+      - name: Add API proxy and page routing
+        env:
+          BACKEND_URL: ${{ vars.BACKEND_URL }}
+        run: |
+          printf '%s\n' "/api/* $BACKEND_URL/api/:splat 200" "/* /index.html 200" > build/_redirects
+
+      - name: Deploy
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: npx --yes netlify-cli@27.33.0 deploy --prod --no-build --dir=build
