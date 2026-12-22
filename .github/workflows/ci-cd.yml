@@ -1,9 +1,6 @@
 name: CI/CD
 
-# Pull requests and pushes to main (or devops/ci-cd): test and build the frontend and backend.
-# Pushes to main: also deploy the backend to Vercel, once the variable
-# DEPLOY_ENABLED is "true" and the VERCEL_* secrets are added.
-# Netlify deploys the frontend itself, using frontend/netlify.toml.
+
 on:
   pull_request:
     branches: [main]
@@ -76,7 +73,6 @@ jobs:
           DATABASE_URL="$MAIN_DB" npx prisma migrate deploy --config prisma7.config.ts
           DATABASE_URL="$BUILDER_DB" npx prisma migrate deploy --config prisma7.config.ts
 
-      # Each test file only accepts one of the two databases, so run them in two groups.
       - name: Run tests (main database)
         run: |
           mapfile -t files < <(grep -L gather_event_builder_test src/tests/*.test.ts)
