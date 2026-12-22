@@ -56,7 +56,7 @@ describe("Admin moderation integration", () => {
     const databaseUrl = new URL(process.env.DATABASE_URL ?? "");
 
     assert.equal(databaseUrl.hostname, "localhost");
-    assert.equal(databaseUrl.pathname, "/gather_pr16_test");
+    assert.equal(databaseUrl.pathname, "/gather_event_builder_test");
 
     databaseVerified = true;
 
