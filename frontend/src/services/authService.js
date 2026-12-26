@@ -76,18 +76,23 @@ export function registerUser({
   firstName,
   lastName,
   email,
-  password
+  password,
+  accountType,
+  businessName,
+  phone,
+  address
 }) {
-  return authRequest('register', {
+  return authRequest(accountType === 'provider' ? 'partner/register' : 'register', {
     firstName: firstName.trim(),
     lastName: lastName.trim(),
     email: email.trim().toLowerCase(),
-    password
+    password,
+    ...(accountType === 'provider' ? { accountType, businessName, phone, address } : {})
   }, 'POST');
 }
 
-export function loginUser({ email, password }) {
-  return authRequest('login', {
+export function loginUser({ email, password, accountType }) {
+  return authRequest(accountType === 'provider' ? 'partner/login' : accountType === 'admin' ? 'admin/login' : 'login', {
     email: email.trim().toLowerCase(),
     password
   }, 'POST');

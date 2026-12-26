@@ -213,3 +213,21 @@
     transition: none;
   }
 }
+
+.footer-portal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer-portal-links a {
+  color: var(--gather-color-footer-text);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.footer-portal-links a:hover,
+.footer-portal-links a:focus-visible {
+  color: var(--gather-color-footer-accent);
+  text-decoration: underline;
+}

@@ -67,7 +67,7 @@ function ProtectedRoute({ children, allowedRoles }) {
   if (status !== 'authenticated' || !isAuthenticated || !user) {
     return (
       <Navigate
-        to="/login"
+        to={allowedRoles?.length === 1 && allowedRoles[0] === 'ADMIN' ? '/admin/login' : allowedRoles?.length === 1 && allowedRoles[0] === 'PROVIDER' ? '/partner/login' : '/login'}
         replace
         state={{
           from: {

@@ -21,11 +21,11 @@ function GuestRoute({ children }) {
   } = useAuth();
 
   const isLoginRoute = Boolean(
-    matchPath('/login', location.pathname)
+    ['/login', '/partner/login', '/admin/login'].some(path => matchPath(path, location.pathname))
   );
 
   const isRegisterRoute = Boolean(
-    matchPath('/register', location.pathname)
+    ['/register', '/partner/register'].some(path => matchPath(path, location.pathname))
   );
 
   if (isAuthenticated) {

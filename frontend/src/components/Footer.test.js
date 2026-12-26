@@ -286,3 +286,11 @@ describe('Footer navigation', () => {
     });
   });
 });
+
+test.each([
+  ['Gather Partners', '/partner/login'],
+  ['Staff Access', '/admin/login']
+])('links %s to its separate login portal', (name, destination) => {
+  renderNavigation();
+  expect(getFooterLink(name)).toHaveAttribute('href', destination);
+});

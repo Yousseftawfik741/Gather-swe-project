@@ -96,6 +96,10 @@ function App() {
             }
           />
 
+          <Route path="/partner" element={<Navigate to="/partner/login" replace />} />
+          <Route path="/partner/login" element={<GuestRoute><Login /></GuestRoute>} />
+          <Route path="/partner/register" element={<GuestRoute><Register /></GuestRoute>} />
+          <Route path="/admin/login" element={<GuestRoute><Login /></GuestRoute>} />
           <Route
             path="/account"
             element={
@@ -183,7 +187,7 @@ function App() {
           <Route
             path="/provider"
             element={
-              <ProtectedRoute allowedRoles={['CUSTOMER', 'PROVIDER']}>
+              <ProtectedRoute allowedRoles={['PROVIDER']}>
                 <ProviderPortal />
               </ProtectedRoute>
             }

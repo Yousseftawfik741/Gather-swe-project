@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
 import {
   Link,
-  useLocation,
-  useSearchParams
+  useLocation
 } from 'react-router-dom';
 
 import AuthInput from '../components/AuthInput';
@@ -18,7 +17,6 @@ import {
 } from '../routing/accountType';
 
 import './Auth.css';
-import './AccountTypeSelection.css';
 
 function validateName(value, label) {
   const name = value.trim();
@@ -102,7 +100,7 @@ function validateRegistration(values) {
 function getServerErrors(error) {
   const errors = {};
 
-  ['firstName', 'lastName', 'email', 'password'].forEach(
+  ['firstName', 'lastName', 'email', 'password', 'businessName', 'phone', 'address'].forEach(
     (field) => {
       const messages = error.errors?.[field];
 
@@ -143,14 +141,13 @@ function getSubmitButtonText(
   }
 
   return accountType === 'provider'
-    ? 'Continue to application'
+    ? 'Create provider account'
     : 'Create account';
 }
 
 function Register() {
   const location = useLocation();
 
-  const [, setSearchParams] = useSearchParams();
 
   const {
     user,
@@ -164,6 +161,9 @@ function Register() {
 
   const accountType = getAccountType(location);
 
+  const [businessName, setBusinessName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -181,34 +181,6 @@ function Register() {
 
   const fieldsDisabled =
     isSubmitting || isLoading || isAuthenticated;
-
-  function handleAccountTypeChange(event) {
-    if (
-      fieldsDisabled ||
-      requiresVerification ||
-      submissionLock.current
-    ) {
-      return;
-    }
-
-    const selectedType = event.target.value;
-
-    if (
-      selectedType !== 'customer' &&
-      selectedType !== 'provider'
-    ) {
-      return;
-    }
-
-    const params = new URLSearchParams(location.search);
-
-    params.set('accountType', selectedType);
-
-    setSearchParams(params, {
-      replace: true,
-      state: location.state
-    });
-  }
 
   function handleRegistrationError(error) {
     if (error instanceof AuthApiError) {
@@ -254,6 +226,11 @@ function Register() {
       confirmPassword
     });
 
+    if (accountType === 'provider') {
+      if (businessName.trim().length < 2) validationErrors.businessName = 'Enter your business name.';
+      if (phone.trim().length < 5) validationErrors.phone = 'Enter your business phone.';
+      if (address.trim().length < 3) validationErrors.address = 'Enter your business address.';
+    }
     setErrors(validationErrors);
     setMessage('');
     setMessageType('');
@@ -270,7 +247,8 @@ function Register() {
         firstName,
         lastName,
         email,
-        password
+        password,
+        ...(accountType === 'provider' ? { accountType, businessName, phone, address } : {})
       });
 
       setPassword('');
@@ -322,7 +300,7 @@ function Register() {
 
           <div className="auth-form-content">
             <div className="auth-heading">
-              <h1>Create an account</h1>
+              <h1>{accountType === 'provider' ? 'Register your business' : 'Create an account'}</h1>
 
               <p>
                 {accountType === 'provider'
@@ -337,79 +315,13 @@ function Register() {
               aria-busy={isSubmitting || isLoading}
               noValidate
             >
-              <fieldset
-                className="auth-account-types"
-                disabled={fieldsDisabled || requiresVerification}
-              >
-                <legend>Account type</legend>
-
-                <div className="auth-account-type-options">
-                  <div
-                    className="auth-account-type-option"
-                    data-selected={accountType === 'customer'}
-                  >
-                    <input
-                      id="register-customer-account"
-                      type="radio"
-                      name="accountType"
-                      value="customer"
-                      checked={accountType === 'customer'}
-                      onChange={handleAccountTypeChange}
-                      aria-describedby="register-customer-description"
-                    />
-
-                    <div className="auth-account-type-content">
-                      <label
-                        htmlFor="register-customer-account"
-                        className="auth-account-type-label"
-                      >
-                        Customer account
-                      </label>
-
-                      <small id="register-customer-description">
-                        Plan events and book services.
-                      </small>
-                    </div>
-                  </div>
-
-                  <div
-                    className="auth-account-type-option"
-                    data-selected={accountType === 'provider'}
-                  >
-                    <input
-                      id="register-provider-account"
-                      type="radio"
-                      name="accountType"
-                      value="provider"
-                      checked={accountType === 'provider'}
-                      onChange={handleAccountTypeChange}
-                      aria-describedby="register-provider-description"
-                    />
-
-                    <div className="auth-account-type-content">
-                      <label
-                        htmlFor="register-provider-account"
-                        className="auth-account-type-label"
-                      >
-                        Provider account
-                      </label>
-
-                      <small id="register-provider-description">
-                        Offer venues and services.
-                      </small>
-                    </div>
-                  </div>
-                </div>
-
-                {accountType === 'provider' && (
-                  <p className="auth-account-type-help">
-                    Create your sign-in details first.
-                    You will then continue to the provider
-                    application for approval.
-                  </p>
-                )}
-              </fieldset>
-
+              {accountType === 'provider' && [
+                ['businessName', 'Business name', businessName, setBusinessName, 150],
+                ['phone', 'Business phone', phone, setPhone, 30],
+                ['address', 'Business address', address, setAddress, 500]
+              ].map(([name, label, value, setter, maxLength]) => (
+                <AuthInput key={name} id={`register-${name}`} name={name} label={label} type="text" value={value} onChange={(event) => setter(event.target.value.slice(0, maxLength))} error={errors[name]} disabled={fieldsDisabled} />
+              ))}
               <AuthInput
                 id="register-first-name"
                 label="First name"

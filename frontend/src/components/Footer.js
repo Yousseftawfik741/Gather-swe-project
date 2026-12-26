@@ -115,6 +115,15 @@ function Footer() {
           © {new Date().getFullYear()} Gather. All rights reserved.
         </p>
 
+        <nav className="footer-portal-links" aria-label="Business and staff access">
+          <Link to="/partner/login" onClick={() => window.scrollTo(0, 0)}>
+            Gather Partners
+          </Link>
+          <Link to="/admin/login" onClick={() => window.scrollTo(0, 0)}>
+            Staff Access
+          </Link>
+        </nav>
+
         <span>
           Made for your special moments.
         </span>

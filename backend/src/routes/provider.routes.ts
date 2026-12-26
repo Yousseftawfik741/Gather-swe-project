@@ -1,7 +1,6 @@
 
 import { Router } from "express";
 import {
-  createProviderProfile,
   getMyProviderProfile,
   updateMyProviderProfile,
   listPendingProviders,
@@ -16,11 +15,9 @@ import { requireRole } from "../middleware/marketplace.middleware";
 
 const router = Router();
 
-router.post(
-  "/",
-  authenticateToken,
-  createProviderProfile,
-);
+router.post("/", authenticateToken, (_req, res) => {
+  res.status(403).json({ success: false, message: "Provider accounts must be created through separate registration" });
+});
 
 router.get(
   "/me",

@@ -109,12 +109,12 @@ function Workspace({ userId, runProtectedRequest }) {
   const approved = data?.provider.status === 'APPROVED';
   return <main className="provider-workspace-main">
     <header className="provider-workspace-heading">
-      <div><Link to="/provider">Application status</Link><h1>Provider Dashboard</h1>{approved && <p>{data.provider.businessName}</p>}</div>
+      <div><Link to="/provider">Business profile</Link><h1>Provider Dashboard</h1>{approved && <p>{data.provider.businessName}</p>}</div>
       <button type="button" onClick={() => setAttempt((old) => old + 1)}>Refresh dashboard</button>
     </header>
     {!data && !error && <p role="status">Loading provider dashboard...</p>}
     {error && <p role="alert">{error}</p>}
-    {data && !approved && <section className="provider-workspace-card"><h2>Dashboard unavailable</h2><p>Your provider status is {data.provider.status.toLowerCase()}. Approved provider access is required.</p><Link to="/provider">Check application status</Link></section>}
+    {data && !approved && <section className="provider-workspace-card"><h2>Dashboard unavailable</h2><p>Your provider status is {data.provider.status.toLowerCase()}. An active business account is required.</p><Link to="/provider">Check business status</Link></section>}
     {approved && <>
       <nav className="provider-workspace-nav" aria-label="Provider workspace">
         {[['overview', 'Overview'], ['listings', 'My Listings'], ['bookings', 'Bookings'], ['notifications', 'Notifications'], ['profile', 'Business profile']].map(([id, label]) => <button key={id} type="button" aria-pressed={section === id} onClick={() => openSection(id)}>{label}</button>)}

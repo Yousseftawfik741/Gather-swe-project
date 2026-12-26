@@ -25,7 +25,12 @@ export async function register(
       return;
     }
 
-    const { firstName, lastName, email, password } = result.data;
+    const { firstName, lastName, email, password, businessName, phone, address } = result.data;
+    const isPartner = req.path === "/partner/register";
+    if (isPartner ? (!businessName || !phone || !address) : (result.data.accountType === "provider" || businessName || phone || address)) {
+      res.status(400).json({ success: false, message: "Invalid registration portal or business information" });
+      return;
+    }
 
     const existingUser = await prisma.user.findUnique({
       where: { email },
@@ -47,6 +52,8 @@ export async function register(
         lastName,
         email,
         passwordHash,
+        role: isPartner ? "PROVIDER" : "CUSTOMER",
+        ...(isPartner ? { provider: { create: { businessName: businessName!, phone: phone!, address: address!, status: "APPROVED" as const } } } : {}),
       },
       select: {
         id: true,
@@ -107,7 +114,8 @@ export async function login(
       where: { email },
     });
 
-    if (!user || !user.isActive) {
+    const expectedRole = req.path === "/partner/login" ? "PROVIDER" : req.path === "/admin/login" ? "ADMIN" : "CUSTOMER";
+    if (!user || !user.isActive || user.role !== expectedRole) {
       res.status(401).json({
         success: false,
         message: "Invalid email or password",

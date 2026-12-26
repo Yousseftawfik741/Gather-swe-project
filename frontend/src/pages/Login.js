@@ -137,7 +137,7 @@ function Login() {
     setIsSubmitting(true);
 
     try {
-      await login({ email, password });
+      await login({ email, password, accountType });
 
       setMessage('You have signed in successfully.');
       setMessageType('success');
@@ -189,12 +189,12 @@ function Login() {
 
           <div className="auth-form-content">
             <div className="auth-heading">
-              <h1>Welcome back</h1>
+              <h1>{accountType === 'admin' ? 'Administrator login' : accountType === 'provider' ? 'Gather Partners login' : 'Welcome back'}</h1>
 
               <p>
                 {accountType === 'provider'
                   ? 'Sign in to continue to your provider account.'
-                  : 'Sign in to continue planning.'}
+                  : accountType === 'admin' ? 'Sign in to manage Gather.' : 'Sign in to continue planning.'}
               </p>
             </div>
 
@@ -261,7 +261,7 @@ function Login() {
               >
                 Continue to Gather
               </Link>
-            ) : (
+            ) : accountType !== 'admin' ? (
               <p className="auth-switch">
                 New to Gather?{' '}
                 <Link
@@ -271,7 +271,7 @@ function Login() {
                   Create an account
                 </Link>
               </p>
-            )}
+            ) : null}
           </div>
         </section>
       </div>

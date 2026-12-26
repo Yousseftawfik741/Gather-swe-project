@@ -3,7 +3,6 @@ import { prisma } from "../config/database";
 import type { Prisma } from "../generated/prisma/client";
 import type { AuthenticatedRequest } from "../middleware/auth.middleware";
 import {
-  createProviderSchema,
   updateProviderSchema,
   updateProviderStatusSchema,
   providerIdSchema,
@@ -35,103 +34,6 @@ function pagination(page: number, limit: number, total: number) {
     total,
     totalPages: Math.ceil(total / limit),
   };
-}
-
-export async function createProviderProfile(
-  req: AuthenticatedRequest,
-  res: Response,
-  next: NextFunction,
-): Promise<void> {
-  try {
-    if (!req.userId) {
-      res.status(401).json({
-        success: false,
-        message: "Authentication required",
-      });
-      return;
-    }
-
-    const parsed = createProviderSchema.safeParse(req.body);
-
-    if (!parsed.success) {
-      res.status(400).json({
-        success: false,
-        message: "Invalid provider data",
-        errors: parsed.error.flatten().fieldErrors,
-      });
-      return;
-    }
-
-    const userId = req.userId;
-
-    const provider = await prisma.$transaction(async (tx) => {
-      const updated = await tx.user.updateMany({
-        where: {
-          id: userId,
-          role: "CUSTOMER",
-          isActive: true,
-        },
-        data: {
-          role: "PROVIDER",
-        },
-      });
-
-      if (updated.count !== 1) {
-        return null;
-      }
-
-      return tx.provider.create({
-        data: {
-          userId,
-          ...parsed.data,
-          status: "PENDING",
-        },
-      });
-    });
-
-    if (!provider) {
-      const user = await prisma.user.findUnique({
-        where: {
-          id: userId,
-        },
-        select: {
-          isActive: true,
-        },
-      });
-
-      if (!user || !user.isActive) {
-        res.status(401).json({
-          success: false,
-          message: "User account is unavailable",
-        });
-        return;
-      }
-
-      res.status(409).json({
-        success: false,
-        message: "This account cannot create another provider profile",
-      });
-      return;
-    }
-
-    res.status(201).json({
-      success: true,
-      message: "Provider profile submitted for approval",
-      data: {
-        provider,
-      },
-    });
-  } catch (error) {
-    if (hasErrorCode(error, "P2002")) {
-      res.status(409).json({
-        success: false,
-        message: "Provider profile already exists",
-      });
-      return;
-    }
-
-    next(error);
-  }
 }
 
 export async function getMyProviderProfile(

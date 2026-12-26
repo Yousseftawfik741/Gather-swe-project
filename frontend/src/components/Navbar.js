@@ -104,15 +104,13 @@ function SignedInAccountActions({
         </Link>
       )}
 
-      {(isCustomer || isProvider) && (
+      {isProvider && (
         <Link
           to="/provider"
           className="navbar-provider-link"
           onClick={closeMenus}
         >
-          {isProvider
-            ? 'Provider account'
-            : 'Become a provider'}
+          Provider account
         </Link>
       )}
 
