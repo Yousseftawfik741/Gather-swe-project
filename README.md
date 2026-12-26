@@ -2,12 +2,10 @@
 
 Gather brings event customers, independent service providers, venue owners, and administrators together. Customers can discover published listings, plan events, request bookings, manage guests and budgets, and pay through Paymob's test integration.
 
-- [Live frontend](https://gather-swe-project.netlify.app)
-- [Backend health endpoint](https://gather-backend-seven.vercel.app/api/health)
 - [GitHub project board](https://github.com/users/Yousseftawfik741/projects/1)
 - [Milestones](https://github.com/Yousseftawfik741/Gather-swe-project/milestones)
 
-These are the team's configured deployment addresses, not confirmation that this revised source has been deployed. The revised source requires a separate acceptance test before release.
+Deployment is currently paused pending GitHub Student Developer Pack approval, hosting selection and final acceptance testing.
 
 ## Team and responsibilities
 
@@ -20,11 +18,11 @@ These are the team's configured deployment addresses, not confirmation that this
 
 ## Architecture
 
-React (Create React App), React Router, Express, TypeScript, PostgreSQL, Prisma, JWT authentication, Argon2 password hashing and Paymob. The frontend authenticates using HTTP-only cookies. Netlify proxies `/api/*` to Express on Vercel; Neon hosts PostgreSQL. Marketplace records are supplied by the backend database. No sample catalog is seeded.
+React (Create React App), React Router, Express, TypeScript, PostgreSQL, Prisma, JWT authentication, Argon2 password hashing and Paymob. The frontend authenticates using HTTP-only cookies. The frontend communicates with the Express REST API, backed by PostgreSQL. Production hosting is pending selection. Marketplace records are supplied by the backend database. No sample catalog is seeded.
 
 ## Local installation
 
-Install Node.js 24, npm and PostgreSQL 17. Clone the repository and check out the reviewed feature branch. On Windows, use PowerShell:
+Install Node.js 22, npm and PostgreSQL 17. Clone the repository and check out the latest reviewed main branch. On Windows, use PowerShell:
 
 ```powershell
 cd backend
@@ -53,24 +51,26 @@ Open [localhost:3000](http://localhost:3000). The API default is `http://localho
 
 ## Accounts and real data
 
-Register a customer and a provider through the application. An administrator approves the provider; the provider owns and manages their listings and packages. **Customers must never be able to turn themselves into administrators.** Use the authorized bootstrap script on the intended local database:
+Customers register and sign in through /register and /login. Providers use /partner/register and /partner/login. Provider accounts are approved upon registration and can publish their listings immediately. Administrators sign in through /admin/login and are created exclusively through authorized provisioning. **Customers must never be able to turn themselves into administrators.** Use the authorized bootstrap script on the intended local database:
 
 ```powershell
 cd backend
 $env:GATHER_ADMIN_CONFIRM = "CREATE_NEW_ADMIN"
+$env:GATHER_ADMIN_FIRST_NAME = Read-Host "First name"
+$env:GATHER_ADMIN_LAST_NAME = Read-Host "Last name"
 $env:GATHER_ADMIN_EMAIL = Read-Host "New administrator email"
 $env:GATHER_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host "New administrator password (16+ characters)" -AsSecureString)).Password
 npm run admin:create
 Remove-Item Env:GATHER_ADMIN_PASSWORD, Env:GATHER_ADMIN_EMAIL, Env:GATHER_ADMIN_CONFIRM
 ```
 
-Use a new email and a strong password. If the email exists the script refuses to elevate the existing user. The admin can approve/suspend providers, moderate listings and reviews, and inspect bookings/reports; providers create listings.
+Use a new email and a strong password. If the email exists the script refuses to elevate the existing user. The admin can moderate/suspend providers, moderate listings and reviews, and inspect bookings/reports; providers create listings.
 
 To inspect row counts and user-role counts without changing the configured database: `cd backend; node scripts/inspect-database.cjs`. Confirm which database the command targets. No data is removed.
 
 ## Testing
 
-Backend database tests require **two disposable localhost databases**: `gather_pr16_test` and `gather_event_builder_test`. Create both, use the same credentials, and apply every migration to each separately. Never run integration tests against Neon production. From the backend directory:
+Backend database tests require **two disposable localhost databases**: `gather_pr16_test` and `gather_event_builder_test`. Create both, use the same credentials, and apply every migration to each separately. Never run integration tests against production or any database containing accounts or records that must be preserved. If gather_pr16_test contains application data, do not run the backend test suite until an isolated test environment has been prepared. From the backend directory:
 
 ```powershell
 $env:TEST_DATABASE_URL = "postgresql://postgres:YOUR_LOCAL_PASSWORD@localhost:5432/gather_pr16_test?schema=public"
@@ -101,7 +101,9 @@ Historical tests that assert removed sample listings require revision. Live-only
 
 - [Backend API guides](backend/README.md)
 - [Frontend guide](frontend/README.md)
-- [Dependency audit notes](frontend/DEPENDENCY_SECURITY.md)
+- [Dependency audit notes](docs/security/DEPENDENCY_SECURITY.md)
+- [Security notes](docs/security/SECURITY-NOTES.md)
+- [API documentation](docs/api/)
 
 ## Repository and workflow
 

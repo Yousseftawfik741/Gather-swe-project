@@ -75,3 +75,26 @@ The dependency security assessment and residual risk documentation have been com
 The audit reports zero critical and zero high-severity vulnerabilities. The 49 moderate findings remain documented and unresolved under the approved compatibility-preserving approach.
 
 Issue #73 may be closed upon recording this assessment, without representing the outstanding vulnerabilities as remediated.
+
+## Updated Security Assessment — December 26, 2026
+
+The latest production-dependency audit reported:
+
+| Component | High | Moderate |
+|---|---:|---:|
+| Backend | 2 | 0 |
+| Frontend | 4 | 11 |
+
+Backend findings involve mysql2 through Prisma. Gather uses PostgreSQL, but the dependency findings remain unresolved.
+
+Frontend findings involve css-what, domutils and related build-tool dependencies.
+
+Direct production exploitability has not been established.
+
+Forced audit fixes would introduce breaking Prisma or React Scripts downgrades. No forced dependency changes have been applied.
+
+Backend typechecking, Prisma Client generation, backend compilation and frontend production compilation completed without reported errors.
+
+Compatible remediation and isolated regression testing remain pending before final release.
+
+This assessment supersedes the earlier vulnerability counts.

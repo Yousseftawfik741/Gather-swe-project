@@ -99,9 +99,9 @@ The server connects to PostgreSQL before starting Express and disconnects Prisma
 
 | Documentation | Description |
 |---|---|
-| [Events API](EVENTS_API.md) | Event creation, retrieval, updating, deletion and external venue information |
-| [Event Draft API](EVENT_DRAFT_API.md) | Partial event planning, draft persistence and transactional completion |
-| [Booking API](BOOKING_API.md) | Venue bookings, independent service bookings, provider decisions and cancellations |
+| [Events API](../docs/api/EVENTS_API.md) | Event creation, retrieval, updating, deletion and external venue information |
+| [Event Draft API](../docs/api/EVENT_DRAFT_API.md) | Partial event planning, draft persistence and transactional completion |
+| [Booking API](../docs/api/BOOKING_API.md) | Venue bookings, independent service bookings, provider decisions and cancellations |
 
 ## External Venue Support
 
