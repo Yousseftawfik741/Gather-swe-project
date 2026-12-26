@@ -20,7 +20,7 @@ These are the team's configured deployment addresses, not confirmation that this
 
 ## Architecture
 
-React (Create React App), React Router, Express, TypeScript, PostgreSQL, Prisma, JWT authentication, Argon2 password hashing and Paymob. The frontend authenticates using HTTP-only cookies. Netlify proxies `/api/*` to Express on Vercel; Neon hosts PostgreSQL. Browser-only fixtures cannot be booked. Explicitly imported academic sample records are database-backed and intended only for sandbox demonstrations.
+React (Create React App), React Router, Express, TypeScript, PostgreSQL, Prisma, JWT authentication, Argon2 password hashing and Paymob. The frontend authenticates using HTTP-only cookies. Netlify proxies `/api/*` to Express on Vercel; Neon hosts PostgreSQL. Marketplace records are supplied by the backend database. No sample catalog is seeded.
 
 ## Local installation
 
@@ -89,15 +89,13 @@ Frontend:
 ```powershell
 cd frontend
 $env:CI = "true"
-$env:REACT_APP_ENABLE_DEMO_LISTINGS = "true"
 npm test -- --watchAll=false --runInBand
-$env:REACT_APP_ENABLE_DEMO_LISTINGS = "false"
 npm test -- --watchAll=false --runInBand --runTestsByPath src/services/eventWorkspaceApi.test.js src/pages/LiveWorkspace.test.js
 npm run build
-Remove-Item Env:CI, Env:REACT_APP_ENABLE_DEMO_LISTINGS
+Remove-Item Env:CI
 ```
 
-The first run also includes historical demonstration and legacy component tests; the second checks new live-only screens and backend contracts using mocks. Neither substitutes for real database acceptance testing.
+Historical tests that assert removed sample listings require revision. Live-only tests use mocked API responses and do not substitute for real database acceptance testing.
 
 ## API and development guides
 
@@ -107,9 +105,11 @@ The first run also includes historical demonstration and legacy component tests;
 
 ## Repository and workflow
 
-`frontend/src` holds routes, components and API clients; `backend/src` holds route handlers, services, validators and tests; `backend/prisma` holds the schema and migration history; `.github/workflows` holds CI/CD. Create one feature branch per issue, commit individually, open a PR linked to the issue, run CI, and review the finished feature before merging into main. Do not rewrite history, delete existing branches/issues or edit applied migrations.
+`frontend/src` holds routes, components and API clients; `backend/src` holds route handlers, services, validators and tests; `backend/prisma` holds the schema and migration history; `.github/paused-workflows` holds paused CI/CD definitions. Create one feature branch per issue, commit individually, open a PR linked to the issue, run CI, and review the finished feature before merging into main. Do not rewrite history, delete existing branches/issues or edit applied migrations.
 
 
-## Database-backed academic sample catalog
+## Paused CI/CD and empty catalog
 
-A newly migrated database is intentionally empty. For an authorized academic sandbox demonstration only, the backend command `npm run catalog:seed` imports the ten original illustrative venue records as PostgreSQL rows with real UUIDs, images and a dedicated approved sample provider. It requires a verified database target, `GATHER_SEED_CONFIRM=SEED_SAMPLE_CATALOG`, `GATHER_SEED_TARGET` (hostname plus database pathname), `GATHER_SEED_PROVIDER_EMAIL` (new dedicated provider address), `GATHER_SEED_PROVIDER_PASSWORD` (16+ characters), and `GATHER_CATALOG_IMAGE_ORIGIN` (the frontend HTTPS origin). Provide secrets through the process environment, not Git. Repeat runs preserve existing records and never reset the database or change existing account passwords. No sample data is created automatically on startup or in a public API request. Use actual provider-authored listings for a real production marketplace.
+CI/CD definitions are archived outside `.github/workflows`. Do not restore them until the team authorizes CI/CD. Disable Actions in repository settings and cancel existing runs separately. External hosting auto-deploy settings are independent.
+
+New listings must be created through the backend provider workflow. To preview database records, run `npm run data:clear` in backend. To permanently remove ALL application records (including accounts, bookings and payments), first back up the intended database, stop application traffic, verify the preview, then run `npm run data:clear -- --execute` and enter the exact confirmation. This does not remove schema or Prisma migration history. Never run against a database you do not intend to erase.

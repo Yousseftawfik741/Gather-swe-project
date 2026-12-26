@@ -13,10 +13,10 @@ describe('demo listing isolation', () => {
     jest.resetModules();
     expect(require('./demoListings').demoListingsEnabled).toBe(false);
   });
-  test('explicit test fixtures can still run', () => {
+  test('demo listings cannot be enabled even in tests', () => {
     process.env.NODE_ENV = 'test';
     process.env.REACT_APP_ENABLE_DEMO_LISTINGS = 'true';
     jest.resetModules();
-    expect(require('./demoListings').demoListingsEnabled).toBe(true);
+    expect(require('./demoListings').demoListingsEnabled).toBe(false);
   });
 });

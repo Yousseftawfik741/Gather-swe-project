@@ -40,7 +40,6 @@ export const birthdayServices = [
       {
         id: 'birthday-portraits',
         title: 'Birthday portraits',
-        providerName: 'Happy Frame Studio',
         specialty: 'Creative birthday photography',
         description:
           'Beautiful portraits that capture your personality and the joy of your special day.',
@@ -49,7 +48,6 @@ export const birthdayServices = [
       {
         id: 'party-photography',
         title: 'Party photography',
-        providerName: 'Golden Memories',
         specialty: 'Candid party photography',
         description:
           'Natural smiles, spontaneous laughter and unforgettable moments captured beautifully.',
@@ -58,7 +56,6 @@ export const birthdayServices = [
       {
         id: 'birthday-films',
         title: 'Birthday films',
-        providerName: 'The Celebration',
         specialty: 'Birthday films and highlights',
         description:
           'Relive the excitement of your celebration through creative cinematic storytelling.',
@@ -87,7 +84,6 @@ export const birthdayServices = [
       {
         id: 'balloon-installations',
         title: 'Balloon installations',
-        providerName: 'Pop & Party',
         specialty: 'Creative balloon installations',
         description:
           'Playful balloon arrangements and statement installations filled with personality.',
@@ -96,7 +92,6 @@ export const birthdayServices = [
       {
         id: 'themed-parties',
         title: 'Themed celebrations',
-        providerName: 'Colorful Moments',
         specialty: 'Themed birthday decoration',
         description:
           'Creative birthday themes brought to life through beautiful colors and personalized details.',
@@ -105,7 +100,6 @@ export const birthdayServices = [
       {
         id: 'birthday-tables',
         title: 'Birthday tablescapes',
-        providerName: 'The Party Atelier',
         specialty: 'Personalized party styling',
         description:
           'Thoughtfully styled tables, elegant decorations and beautiful finishing touches.',
@@ -114,7 +108,6 @@ export const birthdayServices = [
       {
         id: 'personalized-decor',
         title: 'Personalized decorations',
-        providerName: 'The Party Atelier',
         specialty: 'Personalized decorations',
         description:
           'Unique decorative details designed around your personality.',
@@ -144,7 +137,6 @@ export const birthdayServices = [
       {
         id: 'birthday-cakes',
         title: 'Birthday cakes',
-        providerName: 'Sweet Celebration',
         specialty: 'Custom birthday cakes',
         description:
           'Beautiful birthday cakes created to match your celebration and personal taste.',
@@ -153,7 +145,6 @@ export const birthdayServices = [
       {
         id: 'dessert-tables',
         title: 'Dessert tables',
-        providerName: 'Sugar & Dreams',
         specialty: 'Dessert tables and sweet treats',
         description:
           'Irresistible sweet treats presented in beautifully styled dessert displays.',
@@ -162,7 +153,6 @@ export const birthdayServices = [
       {
         id: 'party-menus',
         title: 'Party menus',
-        providerName: 'The Party Kitchen',
         specialty: 'Birthday catering',
         description:
           'Delicious party menus designed for intimate gatherings and bigger celebrations.',
@@ -191,7 +181,6 @@ export const birthdayServices = [
       {
         id: 'birthday-djs',
         title: 'DJs & music',
-        providerName: 'Party Sound',
         specialty: 'DJs and birthday music',
         description:
           'Create the perfect party atmosphere with music that keeps everyone dancing.',
@@ -200,7 +189,6 @@ export const birthdayServices = [
       {
         id: 'live-performers',
         title: 'Live performers',
-        providerName: 'Live & Laugh',
         specialty: 'Live performances and shows',
         description:
           'Exciting performances and special surprises that make your birthday memorable.',
@@ -209,7 +197,6 @@ export const birthdayServices = [
       {
         id: 'party-games',
         title: 'Games & activities',
-        providerName: 'Fun Factory',
         specialty: 'Birthday games and activities',
         description:
           'Interactive games and entertaining activities for celebrations of all ages.',
@@ -238,7 +225,6 @@ export const birthdayServices = [
       {
         id: 'party-concepts',
         title: 'Party concepts',
-        providerName: 'Perfect Party Planners',
         specialty: 'Complete birthday planning',
         description:
           'Bring your ideas together into a thoughtful and beautifully organized celebration.',
@@ -247,7 +233,6 @@ export const birthdayServices = [
       {
         id: 'event-coordination',
         title: 'Event coordination',
-        providerName: 'The Celebration Studio',
         specialty: 'Party concepts and coordination',
         description:
           'Keep every detail organized so you can enjoy every moment of your birthday.',
@@ -256,7 +241,6 @@ export const birthdayServices = [
       {
         id: 'personalized-experiences',
         title: 'Personalized experiences',
-        providerName: 'Little Details Events',
         specialty: 'Personalized birthday experiences',
         description:
           'Create meaningful experiences and thoughtful details that make your birthday truly yours.',
