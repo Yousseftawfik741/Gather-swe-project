@@ -1,3 +1,4 @@
+import ReviewReportButton from './ReviewReportButton';
 import { useRef, useState } from 'react';
 import { getVenueReviews } from '../services/venueReviewService';
 import { isBackendVenueId } from '../services/venueAdapter';
@@ -49,6 +50,7 @@ function LiveVenueReviews({ venueId }) {
               <strong>{review.user?.firstName || 'Gather customer'}</strong>
               <span>{review.rating}/5</span>
               {review.comment && <p>{review.comment}</p>}
+              <ReviewReportButton reviewId={review.id} />
             </article>
           ))}
           {data.pagination.totalPages > 1 && (

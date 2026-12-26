@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { venues } from '../data/venues';
 import './WeddingVenues.css';
+import { demoListingsEnabled } from '../utils/demoListings';
+import { getVenues } from '../services/venueService';
+import { normalizeBackendVenue } from '../services/venueAdapter';
 
 const featuredVenues = venues.slice(0, 3);
 
@@ -234,4 +237,27 @@ function WeddingVenues() {
   );
 }
 
-export default WeddingVenues;
+function LiveWeddingVenues() {
+  const [state, setState] = useState({ loading: true, venues: [], error: false });
+  useEffect(() => {
+    let active = true;
+    getVenues({ supportedEventType: 'WEDDING', page: 1, limit: 6 })
+      .then(data => { if (active) setState({ loading: false, venues: data.venues.map(normalizeBackendVenue), error: false }); })
+      .catch(() => { if (active) setState({ loading: false, venues: [], error: true }); });
+    return () => { active = false; };
+  }, []);
+  return <section className="wedding-venues" id="wedding-venues">
+    <div className="venues-heading"><div><h2>Wedding venues</h2><p>Browse venues published by approved Gather providers.</p></div><Link className="venues-view-all" to="/venues?occasion=wedding">Explore all venues ↗</Link></div>
+    {state.loading && <p role="status">Loading venues…</p>}
+    {state.error && <p role="alert">Unable to load wedding venues. Please try again later.</p>}
+    {!state.loading && !state.error && !state.venues.length && <p>No wedding venues have been published yet.</p>}
+    <div className="venues-horizontal-list">{state.venues.map(venue => <article className="venue-card" key={venue.id}>
+      {venue.images[0] && <div className="venue-card-image"><img src={venue.images[0]} alt={venue.name} loading="lazy" /></div>}
+      <div className="venue-card-content"><h3>{venue.name}</h3><p>{formatLocation(venue)}</p><p>Capacity: {venue.capacity} guests</p><strong>{formatPrice(venue)}</strong><p><Link to={'/venues/' + venue.id}>View venue ↗</Link></p></div>
+    </article>)}</div>
+  </section>;
+}
+
+export default function WeddingVenuesPage() {
+  return demoListingsEnabled ? <WeddingVenues /> : <LiveWeddingVenues />;
+}

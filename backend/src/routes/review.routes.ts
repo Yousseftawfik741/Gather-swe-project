@@ -1,3 +1,4 @@
+import { reportReview } from "../controllers/admin-oversight.controller";
 import { Router } from "express";
 import {
   createReview,
@@ -14,6 +15,8 @@ const router = Router();
 
 router.get("/venues/:venueId", getVenueReviews);
 router.get("/services/:serviceId", getServiceReviews);
+
+router.post("/:reviewId/report", authenticateToken, reportReview);
 
 router.use(authenticateToken, requireRole("CUSTOMER"));
 

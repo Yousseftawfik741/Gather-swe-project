@@ -212,6 +212,7 @@ async function listListingReviews(
   where: Prisma.ReviewWhereInput,
   input: ReviewListInput,
 ) {
+  where = { ...where, isModerationActive: true };
   const [reviews, total, ratingRows] = await prisma.$transaction([
     prisma.review.findMany({
       where,
@@ -274,7 +275,7 @@ export async function listServiceReviews(
 
 export async function getVenueRatingStatistics(venueId: string) {
   const rows = await prisma.review.findMany({
-    where: { booking: { is: { venueId } } },
+    where: { isModerationActive: true, booking: { is: { venueId } } },
     select: { rating: true },
   });
 
@@ -290,6 +291,7 @@ export async function getVenueRatingStatistics(venueId: string) {
 export async function getServiceRatingStatistics(serviceId: string) {
   const rows = await prisma.review.findMany({
     where: {
+      isModerationActive: true,
       booking: {
         is: {
           servicePackage: { is: { serviceId } },

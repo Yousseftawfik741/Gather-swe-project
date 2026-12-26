@@ -1,3 +1,4 @@
+import ReviewReportButton from './ReviewReportButton';
 import { useEffect, useState } from 'react';
 import { getServiceReviews, getPublicServiceProvider } from '../services/serviceCustomerApi';
 
@@ -52,6 +53,7 @@ export default function RegisteredServiceReviews({ serviceId, providerId }) {
               <strong>{review.user?.firstName || 'Customer'}</strong>
               <p>{review.rating} / 5</p>
               {review.comment && <p>{review.comment}</p>}
+              <ReviewReportButton reviewId={review.id} />
             </article>
           ))}
           {data.pagination?.totalPages > 1 && (

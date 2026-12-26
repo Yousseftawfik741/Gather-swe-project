@@ -9,7 +9,9 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test src/tests/*.test.ts"
+    "test": "node scripts/test-all.cjs",
+    "prebuild": "prisma generate --config prisma7.config.ts",
+    "admin:create": "node --import tsx scripts/provision-admin.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
@@ -41,7 +43,8 @@
   "allowScripts": {
     "esbuild@0.28.2": true,
     "prisma@7.10.1": true,
-    "@prisma/engines@7.10.1": true
+    "@prisma/engines@7.10.1": true,
+    "argon2@0.45.2": true
   },
   "overrides": {
     "effect": "3.22.1"

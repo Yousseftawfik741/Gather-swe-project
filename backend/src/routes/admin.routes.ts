@@ -1,3 +1,4 @@
+import { listOversight, moderateReview, resolveReport } from "../controllers/admin-oversight.controller";
 
 import { Router } from "express";
 import { authenticateToken } from "../middleware/auth.middleware";
@@ -25,5 +26,11 @@ router.patch("/services/:serviceId/status", moderateService);
 router.get("/users", listAdminUsers);
 router.get("/users/:userId", getAdminUser);
 router.patch("/users/:userId/status", moderateUserStatus);
+
+router.get("/bookings", listOversight("bookings"));
+router.get("/reviews", listOversight("reviews"));
+router.patch("/reviews/:reviewId/status", moderateReview);
+router.get("/reports", listOversight("reports"));
+router.patch("/reports/:reportId/status", resolveReport);
 
 export default router;

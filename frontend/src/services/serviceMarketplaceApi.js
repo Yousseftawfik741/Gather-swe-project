@@ -6,6 +6,7 @@ const categories = {
   EVENT_PLANNING: 'planning',
   ENTERTAINMENT: 'entertainment',
   DECORATION: 'decoration',
+  SOUND_LIGHTING: 'sound-lighting',
   OTHER: 'other'
 };
 

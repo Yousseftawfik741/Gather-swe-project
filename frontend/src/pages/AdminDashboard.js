@@ -1,3 +1,4 @@
+import AdminOversight from '../components/AdminOversight';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
@@ -10,7 +11,7 @@ import { VENUE_TYPES, SERVICE_CATEGORIES, displayEnum } from '../services/provid
 import './ProviderDashboard.css';
 import './AdminDashboard.css';
 
-const SECTIONS = [['overview', 'Overview'], ['providers', 'Provider applications'], ['users', 'Users'], ['venues', 'Venues'], ['services', 'Services'], ['categories', 'Categories'], ['notifications', 'Notifications']];
+const SECTIONS = [['overview', 'Overview'], ['providers', 'Provider applications'], ['users', 'Users'], ['venues', 'Venues'], ['services', 'Services'], ['categories', 'Categories'], ['bookings', 'Bookings'], ['reviews', 'Reviews'], ['reports', 'Reports'], ['notifications', 'Notifications']];
 const metricLabels = { providers: 'Pending applications', users: 'User accounts', venues: 'Venue listings', services: 'Service listings' };
 
 function AdminOverview({ runProtectedRequest, openSection }) {
@@ -32,7 +33,7 @@ function AdminOverview({ runProtectedRequest, openSection }) {
 }
 
 function Categories() {
-  return <section className="provider-workspace-card"><h2>Marketplace categories</h2><p>These categories are defined by the current server schema. Category creation, editing and removal require administrative API support.</p><div className="admin-category-grid"><section><h3>Venue types</h3><ul>{VENUE_TYPES.map((value) => <li key={value}>{displayEnum(value)}</li>)}</ul></section><section><h3>Service categories</h3><ul>{SERVICE_CATEGORIES.map((value) => <li key={value}>{value === 'PHOTOGRAPHY' ? 'Photography and videography' : value === 'OTHER' ? 'Other (includes sound and lighting)' : displayEnum(value)}</li>)}</ul></section></div></section>;
+  return <section className="provider-workspace-card"><h2>Marketplace categories</h2><p>These categories are defined by the current server schema. Category creation, editing and removal require administrative API support.</p><div className="admin-category-grid"><section><h3>Venue types</h3><ul>{VENUE_TYPES.map((value) => <li key={value}>{displayEnum(value)}</li>)}</ul></section><section><h3>Service categories</h3><ul>{SERVICE_CATEGORIES.map((value) => <li key={value}>{value === 'PHOTOGRAPHY' ? 'Photography and videography' : value === 'SOUND_LIGHTING' ? 'Sound and lighting' : displayEnum(value)}</li>)}</ul></section></div></section>;
 }
 
 function AdminWorkspace({ user, runProtectedRequest }) {
@@ -43,6 +44,7 @@ function AdminWorkspace({ user, runProtectedRequest }) {
     {section === 'overview' && <AdminOverview runProtectedRequest={runProtectedRequest} openSection={setSection} />}
     {['providers', 'users', 'venues', 'services'].includes(section) && <AdminRecords key={section} kind={section} runProtectedRequest={runProtectedRequest} />}
     {section === 'categories' && <Categories />}
+    {['bookings', 'reviews', 'reports'].includes(section) && <AdminOversight key={section} kind={section} runProtectedRequest={runProtectedRequest} />}
     {section === 'notifications' && <WorkspaceNotifications userId={user.id} runProtectedRequest={runProtectedRequest} />}
   </main>;
 }

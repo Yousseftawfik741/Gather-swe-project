@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { serviceMarketplaceCategories } from '../data/serviceMarketplace';
+import { serviceMarketplaceCategories, additionalLiveCategories } from '../data/serviceMarketplace';
 import { buildServiceMarketplaceDestination } from '../utils/serviceMarketplace';
 import RegisteredServiceMarketplace from './RegisteredServiceMarketplace';
 
@@ -73,7 +73,7 @@ export default function OccasionServiceMarketplace({ category, occasion, collect
         <p>Browse registered services that support this occasion.</p>
       </div>
       <nav className="sm-category-navigation" aria-label="Explore event services">
-        {serviceMarketplaceCategories.map((item) => (
+        {[...serviceMarketplaceCategories, ...additionalLiveCategories].map((item) => (
           <Link key={item.id} className={`sm-category-link${category.id === item.id ? ' sm-category-active' : ''}`}
             aria-current={category.id === item.id ? 'page' : undefined}
             to={getDestination(item.id, occasion, urlFilters, location.search)}>

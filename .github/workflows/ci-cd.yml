@@ -70,19 +70,15 @@ jobs:
 
       - name: Create the two test databases
         run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -c "CREATE DATABASE gather_event_builder_test"
           DATABASE_URL="$MAIN_DB" npx prisma migrate deploy --config prisma7.config.ts
           DATABASE_URL="$BUILDER_DB" npx prisma migrate deploy --config prisma7.config.ts
 
-      - name: Run tests (main database)
-        run: |
-          mapfile -t files < <(grep -L gather_event_builder_test src/tests/*.test.ts)
-          DATABASE_URL="$MAIN_DB" node --import tsx --test --test-concurrency=1 "${files[@]}"
-
-      - name: Run tests (event builder database)
-        if: ${{ !cancelled() }}
-        run: |
-          mapfile -t files < <(grep -l gather_event_builder_test src/tests/*.test.ts)
-          DATABASE_URL="$BUILDER_DB" node --import tsx --test --test-concurrency=1 "${files[@]}"
+      - name: Run isolated backend test suites
+        env:
+          TEST_DATABASE_URL: ${{ env.MAIN_DB }}
+          BUILDER_TEST_DATABASE_URL: ${{ env.BUILDER_DB }}
+        run: npm test
 
   deploy-backend:
     name: Deploy backend to Vercel
@@ -104,6 +100,18 @@ jobs:
           node-version: "24"
           package-manager-cache: false
 
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Apply reviewed production migrations
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+        run: |
+          test -n "$DATABASE_URL"
+          npx prisma migrate deploy --config prisma7.config.ts
+
       - name: Deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -115,3 +123,43 @@ jobs:
         env:
           BACKEND_URL: ${{ vars.BACKEND_URL }}
         run: curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 5 "$BACKEND_URL/api/health"
+
+  deploy-frontend:
+    name: Deploy frontend to Netlify
+    needs: [deploy-backend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-frontend
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - run: npm ci
+      - name: Build production frontend
+        env:
+          CI: "true"
+          REACT_APP_API_URL: /api
+        run: npm run build
+      - name: Deploy
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          test -n "$NETLIFY_AUTH_TOKEN"
+          test -n "$NETLIFY_SITE_ID"
+          npx --yes netlify-cli deploy --prod --dir=build --site="$NETLIFY_SITE_ID"
+      - name: Verify frontend and proxied API
+        env:
+          FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "$FRONTEND_URL/" -o /dev/null
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "$FRONTEND_URL/api/health" | jq -e '.success == true'

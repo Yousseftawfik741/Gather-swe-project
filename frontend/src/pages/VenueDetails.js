@@ -1,3 +1,4 @@
+import { demoListingsEnabled } from '../utils/demoListings';
 
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
@@ -113,7 +114,7 @@ function VenueDetails() {
   const { search } = useLocation();
   const browseDestination = venueBrowseDestination(search);
 
-  const demoVenue = venues.find((item) => item.id === venueId);
+  const demoVenue = demoListingsEnabled ? venues.find((item) => item.id === venueId) : null;
 
   const [backendVenue, setBackendVenue] = useState(null);
   const [detailsError, setDetailsError] = useState(null);
@@ -167,7 +168,7 @@ function VenueDetails() {
       image
     }));
 
-  const videos = gallery.length >= 5 ? [
+  const videos = demoVenue && gallery.length >= 5 ? [
     {
       id: 1,
       title: 'Venue walkthrough',
@@ -514,10 +515,10 @@ function VenueDetails() {
               <h2>Venue Location</h2>
 
               <p className="venue-decoration-intro">
-                Explore the venue's demonstration location.
+                {demoVenue ? "Explore the venue's demonstration location." : 'Address published by the venue provider.'}
               </p>
 
-              <div className="venue-demo-map">
+              {demoVenue && <div className="venue-demo-map">
                 <div className="venue-map-marker">
                   <span>📍</span>
                   <strong>Demo venue location</strong>
@@ -526,21 +527,20 @@ function VenueDetails() {
                 <span className="venue-map-disclaimer">
                   Illustrative map only
                 </span>
-              </div>
+              </div>}
 
               <div className="venue-address-card">
                 <span className="venue-details-eyebrow">
-                  DEMONSTRATION ADDRESS
+                  {demoVenue ? "DEMONSTRATION ADDRESS" : "VENUE ADDRESS"}
                 </span>
 
                 <h3>{venue.demoAddress}</h3>
 
                 <p>
-                  This is fictional demonstration information, not the
-                  verified venue address.
+                  {demoVenue ? "This is fictional demonstration information, not the verified venue address." : "Confirm directions and access details with the venue provider."}
                 </p>
 
-                <div className="venue-nearby-landmarks">
+                {demoVenue && <div className="venue-nearby-landmarks">
                   <span className="venue-details-eyebrow">
                     NEARBY LANDMARK EXAMPLES
                   </span>
@@ -553,7 +553,7 @@ function VenueDetails() {
                     Illustrative examples only. Actual distances and landmarks
                     are not confirmed.
                   </small>
-                </div>
+                </div>}
 
                 <a
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue.location)}`}
@@ -587,7 +587,7 @@ function VenueDetails() {
             <section className="venue-planning-panel" aria-label="Venue pricing and packages">
               <h2>Venue pricing and packages</h2>
               <p><strong>{venue.price.toLocaleString()} {venue.currency}</strong> starting venue hire price.</p>
-              <p>No individual venue packages or included extras have been published. Confirm inclusions and final prices with the host.</p>
+              {demoVenue ? <p>No individual venue packages or included extras have been published. Confirm inclusions and final prices with the host.</p> : <p>View published venue packages and submit a booking request in the <Link to="/event-builder?mode=new">event planner</Link>.</p>}
             </section>
 
             <VenueRecommendations venue={selectedVenue} eventType={venueEventTypes[eventType]} />

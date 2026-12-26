@@ -1,3 +1,4 @@
+import { demoListingsEnabled } from '../utils/demoListings';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { venues as demoVenues } from '../data/venues';
@@ -165,7 +166,7 @@ function Venues() {
     async function loadBackendVenues() {
       try {
         const records = await fetchAllBackendVenues();
-        const combined = combineVenueSources(demoVenues, records);
+        const combined = combineVenueSources([], records);
 
         if (isMounted) {
           setBackendVenues(
@@ -204,7 +205,7 @@ function Venues() {
 
   const allVenues = useMemo(
     () => [
-      ...demoVenues.map((venue) => ({
+      ...(demoListingsEnabled ? demoVenues : []).map((venue) => ({
         ...venue,
         source: 'demo'
       })),
@@ -609,7 +610,7 @@ function Venues() {
               {backendError && (
                 <p role="status">
                   Live marketplace data is currently unavailable.
-                  Showing the available demo venues instead.
+                  {demoListingsEnabled ? "Showing explicitly enabled demo venues instead." : "Please refresh and try again."}
                 </p>
               )}
             </div>

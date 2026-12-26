@@ -14,7 +14,7 @@ import {
 } from "../controllers/venue.controller";
 import { authenticateToken } from "../middleware/auth.middleware";
 import { requireApprovedProvider } from "../middleware/marketplace.middleware";
-import { listPackages, createPackage, updatePackage } from "./venue-package.routes";
+import { listPackages, listOwnedPackages, createPackage, updatePackage } from "./venue-package.routes";
 
 const router = Router();
 
@@ -112,6 +112,7 @@ router.delete(
 );
 
 router.get("/:venueId/packages", listPackages);
+router.get("/:venueId/packages/manage", authenticateToken, requireApprovedProvider, listOwnedPackages);
 
 router.post(
   "/:venueId/packages",

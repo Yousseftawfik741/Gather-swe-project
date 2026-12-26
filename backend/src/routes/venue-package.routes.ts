@@ -8,6 +8,7 @@ import {
 } from "../validators/venue-package.validator";
 import {
   listVenuePackages,
+  listOwnedVenuePackages,
   createVenuePackage,
   updateVenuePackage,
   VenuePackageServiceError
@@ -59,4 +60,10 @@ export const updatePackage = endpoint(async (req, res) => {
   const input = updateVenuePackageSchema.parse(req.body);
   const data = await updateVenuePackage(venueId, packageId, getUserId(req), input);
   res.status(200).json({ success: true, message: "Venue package updated successfully", data });
+});
+
+export const listOwnedPackages = endpoint(async (req, res) => {
+  const venueId = venuePackageIdSchema.parse(req.params.venueId);
+  const data = await listOwnedVenuePackages(venueId, getUserId(req));
+  res.status(200).json({ success: true, message: "Owned venue packages retrieved successfully", data });
 });

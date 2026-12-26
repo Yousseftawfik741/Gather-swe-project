@@ -178,6 +178,17 @@ export async function listVenuePackages(venueId: string) {
   });
 }
 
+export async function listOwnedVenuePackages(venueId: string, userId: string) {
+  return transaction(async tx => {
+    await requireOwnedVenue(tx, venueId, userId);
+    const packages = await tx.venuePackage.findMany({
+      where: { venueId }, include: packageInclude,
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }]
+    });
+    return packages.map(serializePackage);
+  });
+}
+
 export async function createVenuePackage(
   venueId: string,
   userId: string,

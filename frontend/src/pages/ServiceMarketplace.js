@@ -1,3 +1,4 @@
+import { demoListingsEnabled } from '../utils/demoListings';
 import { useEffect, useMemo, useState } from 'react';
 
 import {
@@ -676,7 +677,7 @@ function ServiceMarketplace() {
       <Navbar />
 
       <main>
-        {selection.isValid && selection.occasion !== 'wedding' ? (
+        {selection.isValid && (!demoListingsEnabled || selection.occasion !== 'wedding' || ['sound-lighting', 'other'].includes(categoryId)) ? (
           <OccasionServiceMarketplace
             key={`${categoryId}:${location.search}`}
             category={selection.category}

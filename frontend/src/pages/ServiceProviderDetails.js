@@ -1,3 +1,4 @@
+import { demoListingsEnabled } from '../utils/demoListings';
 
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
@@ -315,7 +316,7 @@ function ServiceProviderDetails() {
 
   return uuid.test(providerId || '')
     ? <RegisteredServiceDetails key={providerId} />
-    : <DemoServiceProviderDetails />;
+    : demoListingsEnabled ? <DemoServiceProviderDetails /> : <RegisteredServiceDetails key={providerId} />;
 }
 
 export default ServiceProviderDetails;

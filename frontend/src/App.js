@@ -20,12 +20,7 @@ import CorporateEvents from './pages/CorporateEvents';
 import LiveEntertainment from './pages/LiveEntertainment';
 import ServiceMarketplace from './pages/ServiceMarketplace';
 import ServiceProviderDetails from './pages/ServiceProviderDetails';
-import EventBuilder from './pages/EventBuilder';
-import MyEvents from './pages/MyEvents';
-import GuestManagement from './pages/GuestManagement';
-import BudgetManagement from './pages/BudgetManagement';
-import EventDashboard from './pages/EventDashboard';
-import SeatingManagement from './pages/SeatingManagement';
+import { IntegratedMyEvents, IntegratedEventBuilder, IntegratedEventDashboard, PublicInvitation } from './pages/IntegratedEvents';
 import CustomerAccount from './pages/CustomerAccount';
 import CustomerBookings from './pages/CustomerBookings';
 import { AuthProvider } from './context/AuthContext';
@@ -155,33 +150,35 @@ function App() {
 
           <Route
             path="/event-builder"
-            element={<EventBuilder />}
+            element={<ProtectedRoute allowedRoles={['CUSTOMER']}><IntegratedEventBuilder /></ProtectedRoute>}
           />
 
           <Route
             path="/my-events"
-            element={<MyEvents />}
+            element={<ProtectedRoute allowedRoles={['CUSTOMER']}><IntegratedMyEvents /></ProtectedRoute>}
           />
 
           <Route
             path="/my-events/:eventId/dashboard"
-            element={<EventDashboard />}
+            element={<ProtectedRoute allowedRoles={['CUSTOMER']}><IntegratedEventDashboard /></ProtectedRoute>}
           />
 
           <Route
             path="/my-events/:eventId/guests"
-            element={<GuestManagement />}
+            element={<ProtectedRoute allowedRoles={['CUSTOMER']}><IntegratedEventDashboard section="guests" /></ProtectedRoute>}
           />
 
           <Route
             path="/my-events/:eventId/budget"
-            element={<BudgetManagement />}
+            element={<ProtectedRoute allowedRoles={['CUSTOMER']}><IntegratedEventDashboard section="budget" /></ProtectedRoute>}
           />
 
           <Route
             path="/my-events/:eventId/seating"
-            element={<SeatingManagement />}
+            element={<ProtectedRoute allowedRoles={['CUSTOMER']}><IntegratedEventDashboard section="seating" /></ProtectedRoute>}
           />
+
+          <Route path="/invitation" element={<PublicInvitation />} />
 
           <Route
             path="/provider"
@@ -234,7 +231,7 @@ function App() {
             path="/venue-details"
             element={
               <Navigate
-                to="/venues/venue-001"
+                to="/venues"
                 replace
               />
             }

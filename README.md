@@ -1,124 +1,110 @@
-# Gather
+# Gather — Event Planning & Booking
 
-## Overview
+Gather brings event customers, independent service providers, venue owners, and administrators together. Customers can discover published listings, plan events, request bookings, manage guests and budgets, and pay through Paymob's test integration.
 
-Gather is an event planning and booking platform, built collaboratively using Agile and GitHub.
+- [Live frontend](https://gather-swe-project.netlify.app)
+- [Backend health endpoint](https://gather-backend-seven.vercel.app/api/health)
+- [GitHub project board](https://github.com/users/Yousseftawfik741/projects/1)
+- [Milestones](https://github.com/Yousseftawfik741/Gather-swe-project/milestones)
 
-**Live app: [gather-swe-project.netlify.app](https://gather-swe-project.netlify.app)**
+These are the team's configured deployment addresses, not confirmation that this revised source has been deployed. The revised source requires a separate acceptance test before release.
 
-## Contents
+## Team and responsibilities
 
-- [Overview](#overview)
-- [Features](#features)
-- [Tech stack](#tech-stack)
-- [Getting started](#getting-started)
-- [Testing](#testing)
-- [Project structure](#project-structure)
-- [More documentation](#more-documentation)
-- [Contributing](#contributing)
-
-## Features
-
-- Browse occasions: weddings, birthdays, celebrations, corporate events and live entertainment
-- Discover venues and service providers, with favorites and reviews
-- Build events step by step, with saved drafts and external (non-marketplace) venues
-- Book venues and service packages, with availability management and Paymob payments
-- Manage guests, QR invitations and check-ins, checklists, budgets and expenses
-- Notifications and admin moderation
-
-## Tech stack
-
-| Layer | Technology |
+| Member | Main area |
 |---|---|
-| Frontend | React 19, React Router 7, Create React App |
-| Backend | Node.js, Express 4, TypeScript, Zod |
-| Database | PostgreSQL, Prisma 7 |
-| Security | JWT, Argon2, Helmet, CORS |
+| Omar Hatem | Team leadership, backend authentication, marketplace, authorization, payments |
+| Youssef Tawfik | Customer frontend, event planning, frontend integration |
+| Mohamed Mostafa | Provider and administrator frontend, venue/service interfaces |
+| Yasmin Abdelaziz | Event, booking, budgeting and guest-management backend |
 
-## Getting started
+## Architecture
 
-### Requirements
+React (Create React App), React Router, Express, TypeScript, PostgreSQL, Prisma, JWT authentication, Argon2 password hashing and Paymob. The frontend authenticates using HTTP-only cookies. Netlify proxies `/api/*` to Express on Vercel; Neon hosts PostgreSQL. A sample listing cannot be booked in production.
 
-- Node.js 24.x for the backend (frontend CI uses Node 22)
-- npm
-- PostgreSQL 17
+## Local installation
 
-### 1. Backend
+Install Node.js 24, npm and PostgreSQL 17. Clone the repository and check out the reviewed feature branch. On Windows, use PowerShell:
 
-```bash
+```powershell
 cd backend
-npm install
-cp .env.example .env
+npm ci
+Copy-Item .env.example .env
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-Create a local database named `gather_dev`, then edit `.env`:
+Create a local PostgreSQL database named `gather_dev` using pgAdmin or the PostgreSQL command-line tools. Edit `backend/.env`: set `DATABASE_URL` to its connection URL; set `JWT_SECRET` to a newly generated secret; set `CLIENT_URL=http://localhost:3000` and `PORT=5000`. Do not put actual credentials in Git. Only configure Paymob sandbox credentials if testing payments.
 
-| Variable | Purpose |
-|---|---|
-| `PORT` | API port (5000) |
-| `CLIENT_URL` | Frontend origin allowed by CORS (`http://localhost:3000`) |
-| `DATABASE_URL` | PostgreSQL connection string |
-| `JWT_SECRET` | Random secret, at least 32 characters |
-| `PAYMOB_*` | Paymob credentials, webhook HMAC secret and callback URLs, needed for payments |
-
-Generate the Prisma client, apply migrations to your **own local** database and start the server:
-
-```bash
+```powershell
 npx prisma generate --config prisma7.config.ts
 npx prisma migrate deploy --config prisma7.config.ts
 npm run dev
 ```
 
-The API runs at `http://localhost:5000`. Health check: `GET /api/health`.
+Start the frontend in another terminal:
 
-### 2. Frontend
-
-In a second terminal:
-
-```bash
+```powershell
 cd frontend
-npm install
+npm ci
 npm start
 ```
 
-The app runs at `http://localhost:3000` and calls `http://localhost:5000/api` by default. Set `REACT_APP_API_URL` to override this.
+Open [localhost:3000](http://localhost:3000). The API default is `http://localhost:5000/api` and health check is `/api/health`. Production and normal development show registered database-backed marketplace results; old demo fixtures are opt-in via `REACT_APP_ENABLE_DEMO_LISTINGS=true` only for demonstration/regression testing. No demo flag belongs in production.
+
+## Accounts and real data
+
+Register a customer and a provider through the application. An administrator approves the provider; the provider owns and manages their listings and packages. **Customers must never be able to turn themselves into administrators.** Use the authorized bootstrap script on the intended local database:
+
+```powershell
+cd backend
+$env:GATHER_ADMIN_CONFIRM = "CREATE_NEW_ADMIN"
+$env:GATHER_ADMIN_EMAIL = Read-Host "New administrator email"
+$env:GATHER_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host "New administrator password (16+ characters)" -AsSecureString)).Password
+npm run admin:create
+Remove-Item Env:GATHER_ADMIN_PASSWORD, Env:GATHER_ADMIN_EMAIL, Env:GATHER_ADMIN_CONFIRM
+```
+
+Use a new email and a strong password. If the email exists the script refuses to elevate the existing user. The admin can approve/suspend providers, moderate listings and reviews, and inspect bookings/reports; providers create listings.
+
+To inspect row counts and user-role counts without changing the configured database: `cd backend; node scripts/inspect-database.cjs`. Confirm which database the command targets. No data is removed.
 
 ## Testing
 
-```bash
-# Backend
-cd backend
+Backend database tests require **two disposable localhost databases**: `gather_pr16_test` and `gather_event_builder_test`. Create both, use the same credentials, and apply every migration to each separately. Never run integration tests against Neon production. From the backend directory:
+
+```powershell
+$env:TEST_DATABASE_URL = "postgresql://postgres:YOUR_LOCAL_PASSWORD@localhost:5432/gather_pr16_test?schema=public"
+$env:BUILDER_TEST_DATABASE_URL = "postgresql://postgres:YOUR_LOCAL_PASSWORD@localhost:5432/gather_event_builder_test?schema=public"
+$env:DATABASE_URL = $env:TEST_DATABASE_URL
+npx prisma migrate deploy --config prisma7.config.ts
+$env:DATABASE_URL = $env:BUILDER_TEST_DATABASE_URL
+npx prisma migrate deploy --config prisma7.config.ts
 npm run typecheck
 npm test
+npm run build
+Remove-Item Env:DATABASE_URL, Env:TEST_DATABASE_URL, Env:BUILDER_TEST_DATABASE_URL
+```
 
-# Frontend
+Frontend:
+```powershell
 cd frontend
-npm test -- --watchAll=false
+$env:CI = "true"
+$env:REACT_APP_ENABLE_DEMO_LISTINGS = "true"
+npm test -- --watchAll=false --runInBand
+$env:REACT_APP_ENABLE_DEMO_LISTINGS = "false"
+npm test -- --watchAll=false --runInBand --runTestsByPath src/services/eventWorkspaceApi.test.js src/pages/LiveWorkspace.test.js
+npm run build
+Remove-Item Env:CI, Env:REACT_APP_ENABLE_DEMO_LISTINGS
 ```
 
-> **Warning:** database-dependent backend tests must run against the isolated `gather_pr16_test` database. Check `DATABASE_URL` before running `npm test`.
+The first run also includes historical demonstration and legacy component tests; the second checks new live-only screens and backend contracts using mocks. Neither substitutes for real database acceptance testing.
 
-GitHub Actions runs the frontend tests and build on pull requests to `main`.
+## API and development guides
 
-## Project structure
+- [Backend API guides](backend/README.md)
+- [Frontend guide](frontend/README.md)
+- [Dependency audit notes](frontend/DEPENDENCY_SECURITY.md)
 
-```text
-backend/
-  prisma/          Schema and migrations
-  src/             Routes, controllers, services, validators, tests
-frontend/
-  src/             Components, services, routing, utilities
-.github/workflows/ CI
-Deployed with GitHub Actions
-```
+## Repository and workflow
 
-## More documentation
-
-- [Backend guide](backend/README.md)
-- [Frontend notes](frontend/README.md)
-
-## Contributing
-
-- Coordinate schema changes and migrations with the backend team.
-- Don't edit historical migrations or reset shared databases.
-- Never commit `.env` files or credentials.
+`frontend/src` holds routes, components and API clients; `backend/src` holds route handlers, services, validators and tests; `backend/prisma` holds the schema and migration history; `.github/workflows` holds CI/CD. Create one feature branch per issue, commit individually, open a PR linked to the issue, run CI, and review the finished feature before merging into main. Do not rewrite history, delete existing branches/issues or edit applied migrations.

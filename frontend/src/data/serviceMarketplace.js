@@ -55,8 +55,13 @@ export const serviceMarketplaceCategories =
     }
   }));
 
+export const additionalLiveCategories = [
+  { id: 'sound-lighting', navigationLabel: 'Sound and lighting', name: 'Sound and lighting', title: 'Sound and lighting', description: 'Live production services', collections: [], icon: 'entertainment', marketplace: { heading: 'Sound and lighting', listingHeading: 'Sound and lighting services', listingDescription: 'Browse registered sound and lighting providers.' } },
+  { id: 'other', navigationLabel: 'Other services', name: 'Other services', title: 'Other services', description: 'Independent specialist services', collections: [], icon: 'entertainment', marketplace: { heading: 'Other services', listingHeading: 'Independent services', listingDescription: 'Browse registered independent providers.' } }
+];
+
 export function getMarketplaceCategory(categoryId) {
-  return serviceMarketplaceCategories.find(
+  return [...serviceMarketplaceCategories, ...additionalLiveCategories].find(
     (category) => category.id === categoryId
   );
 }

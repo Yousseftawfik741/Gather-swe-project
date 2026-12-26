@@ -1,5 +1,7 @@
 
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { demoListingsEnabled } from '../utils/demoListings';
 import { birthdayServices as originalBirthdayServices } from '../data/birthdayServices';
 import { venues } from '../data/venues';
 import './BirthdayServices.css';
@@ -624,4 +626,17 @@ function BirthdayServices() {
   );
 }
 
-export default BirthdayServices;
+export default function BirthdayServicesPage() {
+  if (demoListingsEnabled) return <BirthdayServices />;
+  return <section className="birthday-editorial"><div className="birthday-editorial-bottom">
+    <h2>Plan your birthday celebration</h2>
+    <p>Choose published venues and services from Gather providers.</p>
+    <div className="gather-integrated-actions">
+      <Link to="/venues?occasion=birthday">Browse birthday venues ↗</Link>
+      {['photography','decoration','catering','entertainment','planning','sound-lighting','other'].map(category =>
+        <Link key={category} to={'/services/' + category + '?occasion=birthday'}>{category.replace('-', ' ')} ↗</Link>
+      )}
+      <Link to="/event-builder?mode=new&type=BIRTHDAY">Plan your birthday ↗</Link>
+    </div>
+  </div></section>;
+}

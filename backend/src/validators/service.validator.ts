@@ -7,6 +7,7 @@ export const serviceCategories = [
   "DECORATION",
   "ENTERTAINMENT",
   "EVENT_PLANNING",
+  "SOUND_LIGHTING",
   "OTHER",
 ] as const;
 

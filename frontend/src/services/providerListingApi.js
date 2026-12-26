@@ -1,7 +1,7 @@
 import apiRequest, { ApiError } from './api';
 
 export const VENUE_TYPES = ['HOTEL', 'WEDDING_HALL', 'GARDEN', 'CONFERENCE_HALL', 'RESTAURANT', 'OTHER'];
-export const SERVICE_CATEGORIES = ['CATERING', 'PHOTOGRAPHY', 'DECORATION', 'ENTERTAINMENT', 'EVENT_PLANNING', 'OTHER'];
+export const SERVICE_CATEGORIES = ['CATERING', 'PHOTOGRAPHY', 'DECORATION', 'ENTERTAINMENT', 'EVENT_PLANNING', 'SOUND_LIGHTING', 'OTHER'];
 export const EVENT_TYPES = ['WEDDING', 'BIRTHDAY', 'ENGAGEMENT', 'BUSINESS', 'CONFERENCE', 'GRADUATION', 'OTHER'];
 export const displayEnum = (value) => String(value || '').replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (character) => character.toUpperCase());
 
@@ -126,7 +126,7 @@ function verifyPackage(pkg, kind, id, packageId) {
 }
 
 export async function getListingPackages(kind, id, signal) {
-  const data = resultData(await apiRequest(pathFor(kind, id) + '/packages', { signal }));
+  const data = resultData(await apiRequest(pathFor(kind, id) + '/packages' + (kind === 'venues' ? '/manage' : ''), { signal }));
   const packages = kind === 'venues' ? data : data.packages;
   if (!Array.isArray(packages)) throw new ApiError('Invalid packages response.', 0);
   return packages.map((pkg) => verifyPackage(pkg, kind, id));
