@@ -28,6 +28,8 @@ enum VenueType {
   CONFERENCE_HALL
   RESTAURANT
   OTHER
+  BEACH_RESORT
+  OUTDOOR
 }
 
 enum ServiceCategory {

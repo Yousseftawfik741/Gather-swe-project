@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import { useLiveDiscoveryOptions } from '../utils/useLiveDiscoveryOptions';
 import { useNavigate } from 'react-router-dom';
 
 import {
@@ -34,7 +35,7 @@ function BirthdaySearch() {
   const [errors, setErrors] = useState({});
   const [showAdvanced, setShowAdvanced] = useState(false);
 
-  const options = getBirthdaySearchOptions(values.category);
+  const options = useLiveDiscoveryOptions('birthday', values.category, getBirthdaySearchOptions);
   const isVenueSearch = values.category === 'venues';
 
   function updateField(field, value) {
@@ -62,7 +63,7 @@ function BirthdaySearch() {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    const result = buildBirthdaySearchDestination(values);
+    const result = buildBirthdaySearchDestination(values, getLocalDateString(), options);
 
     setErrors(result.errors);
 

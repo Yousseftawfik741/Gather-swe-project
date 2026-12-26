@@ -179,11 +179,12 @@ function validateServiceType(search, options, errors) {
 
 export function validateWeddingSearch(
   values = {},
-  today = getLocalDateString()
+  today = getLocalDateString(),
+  liveOptions
 ) {
   const search = normalizeWeddingSearch(values);
   const errors = {};
-  const options = getWeddingSearchOptions(search.category);
+  const options = liveOptions || getWeddingSearchOptions(search.category);
 
   validateCategory(search, errors);
   validateLocation(search, errors);
@@ -229,9 +230,10 @@ function buildSearchParameters(search) {
 
 export function buildWeddingSearchDestination(
   values = {},
-  today = getLocalDateString()
+  today = getLocalDateString(),
+  liveOptions
 ) {
-  const validation = validateWeddingSearch(values, today);
+  const validation = validateWeddingSearch(values, today, liveOptions);
 
   if (!validation.isValid) {
     return {

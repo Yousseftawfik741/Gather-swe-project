@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLiveDiscoveryOptions } from '../utils/useLiveDiscoveryOptions';
 import { useNavigate } from 'react-router-dom';
 import WeddingSearchIcon from './WeddingSearchIcon';
 import WeddingLocationInput from './WeddingLocationInput';
@@ -93,9 +94,7 @@ function WeddingSearch() {
     (category) => category.value === search.category
   );
 
-  const options = getWeddingSearchOptions(
-    search.category
-  );
+  const options = useLiveDiscoveryOptions('wedding', search.category, getWeddingSearchOptions);
 
   const isVenueSearch = search.category === 'venues';
 
@@ -133,7 +132,7 @@ function WeddingSearch() {
     event.preventDefault();
 
     const result = buildWeddingSearchDestination(
-      search
+      search, getLocalDateString(), options
     );
 
     setErrors(result.errors);

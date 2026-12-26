@@ -253,7 +253,7 @@ function LiveWeddingVenues() {
     {!state.loading && !state.error && !state.venues.length && <p>No wedding venues have been published yet.</p>}
     <div className="venues-horizontal-list">{state.venues.map(venue => <article className="venue-card" key={venue.id}>
       {venue.images[0] && <div className="venue-card-image"><img src={venue.images[0]} alt={venue.name} loading="lazy" /></div>}
-      <div className="venue-card-content"><h3>{venue.name}</h3><p>{formatLocation(venue)}</p><p>Capacity: {venue.capacity} guests</p><strong>{formatPrice(venue)}</strong><p><Link to={'/venues/' + venue.id}>View venue ↗</Link></p></div>
+      <div className="venue-card-content"><h3>{venue.name}</h3>{venue.provider?.businessName && <p>{venue.provider.businessName}</p>}<p>{formatLocation(venue)}</p><p>Capacity: {venue.capacity} guests</p><strong>{formatPrice(venue)}</strong><p><Link to={'/venues/' + venue.id}>View venue ↗</Link></p></div>
     </article>)}</div>
   </section>;
 }

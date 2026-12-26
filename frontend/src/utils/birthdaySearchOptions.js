@@ -1,3 +1,4 @@
+import { demoListingsEnabled } from './demoListings';
 import { venues } from '../data/venues';
 
 import {
@@ -61,6 +62,15 @@ function createGuestOptions(capacities) {
 }
 
 export function getBirthdaySearchOptions(categoryId) {
+  if (!demoListingsEnabled) {
+    return {
+      locations: [], types: [], budgets: [], guestCounts: [],
+      supportsGuestCount: categoryId === 'venues',
+      supportsDateAvailability: false,
+      supportsMarketplaceSearch: categoryId === 'venues' || Boolean(getMarketplaceCategory(categoryId))
+    };
+  }
+
   if (categoryId === 'venues') {
     return {
       locations: uniqueValues(

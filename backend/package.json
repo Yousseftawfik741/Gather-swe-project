@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test-all.cjs",
     "prebuild": "prisma generate --config prisma7.config.ts",
-    "admin:create": "node --import tsx scripts/provision-admin.ts"
+    "admin:create": "node --import tsx scripts/provision-admin.ts",
+    "catalog:seed": "node --import tsx scripts/seed-sample-catalog.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

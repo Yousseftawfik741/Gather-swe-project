@@ -165,10 +165,11 @@ function validateServiceType(search, options, errors) {
 
 export function validateBirthdaySearch(
   values = {},
-  today = getLocalDateString()
+  today = getLocalDateString(),
+  liveOptions
 ) {
   const search = normalizeBirthdaySearch(values);
-  const options = getBirthdaySearchOptions(search.category);
+  const options = liveOptions || getBirthdaySearchOptions(search.category);
   const errors = {};
 
   validateCategory(search, options, errors);
@@ -188,9 +189,10 @@ export function validateBirthdaySearch(
 
 export function buildBirthdaySearchDestination(
   values = {},
-  today = getLocalDateString()
+  today = getLocalDateString(),
+  liveOptions
 ) {
-  const validation = validateBirthdaySearch(values, today);
+  const validation = validateBirthdaySearch(values, today, liveOptions);
 
   if (!validation.isValid) {
     return {

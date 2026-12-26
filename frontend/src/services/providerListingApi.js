@@ -1,6 +1,6 @@
 import apiRequest, { ApiError } from './api';
 
-export const VENUE_TYPES = ['HOTEL', 'WEDDING_HALL', 'GARDEN', 'CONFERENCE_HALL', 'RESTAURANT', 'OTHER'];
+export const VENUE_TYPES = ['HOTEL', 'WEDDING_HALL', 'GARDEN', 'CONFERENCE_HALL', 'RESTAURANT', 'OTHER', 'BEACH_RESORT', 'OUTDOOR'];
 export const SERVICE_CATEGORIES = ['CATERING', 'PHOTOGRAPHY', 'DECORATION', 'ENTERTAINMENT', 'EVENT_PLANNING', 'SOUND_LIGHTING', 'OTHER'];
 export const EVENT_TYPES = ['WEDDING', 'BIRTHDAY', 'ENGAGEMENT', 'BUSINESS', 'CONFERENCE', 'GRADUATION', 'OTHER'];
 export const displayEnum = (value) => String(value || '').replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (character) => character.toUpperCase());

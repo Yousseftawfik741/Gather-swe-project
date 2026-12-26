@@ -43,7 +43,7 @@ jobs:
       - name: Verify live-only screens
         env:
           REACT_APP_ENABLE_DEMO_LISTINGS: "false"
-        run: npm test -- --watchAll=false --runInBand --runTestsByPath src/services/eventWorkspaceApi.test.js src/pages/LiveWorkspace.test.js
+        run: npm test -- --watchAll=false --runInBand --runTestsByPath src/services/eventWorkspaceApi.test.js src/pages/LiveWorkspace.test.js src/pages/LiveVenueCatalog.test.js src/utils/demoListings.test.js
 
       - name: Build frontend
         run: npm run build

@@ -4,6 +4,8 @@ const venueTypes = {
   GARDEN: "Gardens",
   CONFERENCE_HALL: "Conference Halls",
   RESTAURANT: "Restaurants",
+  BEACH_RESORT: "Beach Resorts",
+  OUTDOOR: "Outdoor Venues",
   OTHER: "Other"
 };
 

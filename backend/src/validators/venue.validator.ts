@@ -8,6 +8,8 @@ export const venueTypes = [
   "CONFERENCE_HALL",
   "RESTAURANT",
   "OTHER",
+  "BEACH_RESORT",
+  "OUTDOOR",
 ] as const;
 
 export const supportedEventTypes = [

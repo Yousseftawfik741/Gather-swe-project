@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react';
+import { demoListingsEnabled } from '../utils/demoListings';
+import { loadPublishedVenues, venueDiscoveryOptions } from '../utils/useLiveDiscoveryOptions';
 import { useNavigate } from 'react-router-dom';
 import WeddingSearchIcon from './WeddingSearchIcon';
 
@@ -36,23 +39,37 @@ const weddingSettings = [
   }
 ];
 
-const availableSettings = weddingSettings
+function getAvailableSettings(records) {
+  return weddingSettings
   .map((setting) => ({
     ...setting,
-    venue: venues.find(
+    venue: records.find(
       (venue) => venue.type === setting.venueType
     )
   }))
   .filter((setting) => Boolean(setting.venue));
+}
 
 function PopularWeddingSettings() {
   const navigate = useNavigate();
+  const [records, setRecords] = useState(() => demoListingsEnabled ? venues : []);
+  const [loading, setLoading] = useState(!demoListingsEnabled);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (demoListingsEnabled) return undefined;
+    let active = true;
+    loadPublishedVenues('wedding').then(result => { if (active) setRecords(result); })
+      .catch(() => { if (active) setFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+  const availableSettings = getAvailableSettings(records);
 
   function handleExplore(setting) {
     const result = buildWeddingSearchDestination({
       category: 'venues',
       venueType: setting.venueType
-    });
+    }, undefined, demoListingsEnabled ? undefined : venueDiscoveryOptions(records));
 
     if (result.isValid) {
       void navigate(result.destination);
@@ -82,6 +99,9 @@ function PopularWeddingSettings() {
         </p>
       </div>
 
+      {loading && <p role="status">Loading published wedding settings…</p>}
+      {failed && <p role="alert">Unable to load wedding settings.</p>}
+      {!loading && !failed && !availableSettings.length && <p>No wedding settings have been published yet.</p>}
       <div className="popular-wedding-grid">
         {availableSettings.map((setting) => (
           <article
@@ -89,12 +109,12 @@ function PopularWeddingSettings() {
             className="popular-wedding-card"
           >
             <div className="popular-wedding-image">
-              <img
+              {setting.venue.images[0] && <img
                 src={setting.venue.images[0]}
                 alt={setting.title}
                 loading="lazy"
                 decoding="async"
-              />
+              />}
             </div>
 
             <div className="popular-wedding-card-content">
