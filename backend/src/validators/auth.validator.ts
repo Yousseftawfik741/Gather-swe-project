@@ -1,4 +1,3 @@
-
 import { z } from "zod";
 
 export const registerSchema = z.object({
@@ -10,10 +9,16 @@ export const registerSchema = z.object({
   businessName: z.string().trim().min(2).max(150).optional(),
   phone: z.string().trim().min(5).max(30).optional(),
   address: z.string().trim().min(3).max(500).optional(),
-}).superRefine((data, ctx) => {
+}).strict().superRefine((data, ctx) => {
   if (data.accountType === "provider") {
     for (const field of ["businessName", "phone", "address"] as const) {
-      if (!data[field]) ctx.addIssue({ code: "custom", path: [field], message: "Required for provider registration" });
+      if (!data[field]) {
+        ctx.addIssue({
+          code: "custom",
+          path: [field],
+          message: "Required for provider registration",
+        });
+      }
     }
   }
 });

@@ -8,6 +8,15 @@ import { generateAccessToken } from "../utils/token";
 
 describe("Provider management integration", () => {
   const suffix = randomUUID();
+  const previousJwtSecret = process.env.JWT_SECRET;
+
+  const registrationEmail = `partner-${suffix}@example.com`;
+  const invalidRegistrationEmail = `invalid-partner-${suffix}@example.com`;
+
+  const registrationEmails = [
+    registrationEmail,
+    invalidRegistrationEmail,
+  ];
 
   const ownerId = randomUUID();
   const otherOwnerId = randomUUID();
@@ -38,6 +47,19 @@ describe("Provider management integration", () => {
   ];
 
   let databaseVerified = false;
+
+  function registrationData(email: string, businessName: string) {
+    return {
+      firstName: "Provider",
+      lastName: "Test",
+      email,
+      password: "ProviderTestPassword123!",
+      accountType: "provider",
+      businessName,
+      phone: "01012345678",
+      address: "123 Test Street, Cairo",
+    };
+  }
 
   function cookie(userId: string): string {
     return `accessToken=${generateAccessToken(userId)}`;
@@ -112,22 +134,26 @@ describe("Provider management integration", () => {
     );
 
     assert.equal(databaseUrl.hostname, "localhost");
-    assert.equal(
-      databaseUrl.pathname,
-      "/gather_pr16_test",
-    );
+    assert.equal(databaseUrl.pathname, "/gather_pr16_test");
 
     databaseVerified = true;
 
-    process.env.JWT_SECRET =
-      "GatherDevelopmentTestSecret123456789!";
+    process.env.JWT_SECRET = randomUUID() + randomUUID();
 
     await createUser(ownerId, "PROVIDER");
     await createUser(otherOwnerId, "PROVIDER");
     await createUser(adminId, "ADMIN");
     await createUser(customerId, "CUSTOMER");
-    await createUser(applicantId, "CUSTOMER");
+    await createUser(applicantId, "PROVIDER");
     await createUser(missingProfileId, "PROVIDER");
+
+    await prisma.provider.create({
+      data: {
+        userId: applicantId,
+        businessName: `Pending Provider ${suffix}`,
+        status: "PENDING",
+      },
+    });
 
     await prisma.provider.create({
       data: {
@@ -147,28 +173,32 @@ describe("Provider management integration", () => {
       },
     });
 
-    await createVenue(
-      activeVenueId,
-      providerId,
-      true,
-    );
+    await createVenue(activeVenueId, providerId, true);
 
-    await createVenue(
-      inactiveVenueId,
-      providerId,
-      false,
-    );
+    await createVenue(inactiveVenueId, providerId, false);
 
-    await createVenue(
-      otherVenueId,
-      otherProviderId,
-      true,
-    );
+    await createVenue(otherVenueId, otherProviderId, true);
   });
 
   after(async () => {
     try {
       if (databaseVerified) {
+        const registeredUsers = await prisma.user.findMany({
+          where: {
+            email: {
+              in: registrationEmails,
+            },
+          },
+          select: {
+            id: true,
+          },
+        });
+
+        const cleanupUserIds = [
+          ...userIds,
+          ...registeredUsers.map((user) => user.id),
+        ];
+
         await prisma.venueImage.deleteMany({
           where: {
             venueId: {
@@ -188,7 +218,7 @@ describe("Provider management integration", () => {
         await prisma.provider.deleteMany({
           where: {
             userId: {
-              in: userIds,
+              in: cleanupUserIds,
             },
           },
         });
@@ -196,12 +226,18 @@ describe("Provider management integration", () => {
         await prisma.user.deleteMany({
           where: {
             id: {
-              in: userIds,
+              in: cleanupUserIds,
             },
           },
         });
       }
     } finally {
+      if (previousJwtSecret === undefined) {
+        delete process.env.JWT_SECRET;
+      } else {
+        process.env.JWT_SECRET = previousJwtSecret;
+      }
+
       await prisma.$disconnect();
     }
   });
@@ -218,39 +254,45 @@ describe("Provider management integration", () => {
 
   it("rejects client-supplied approval status", async () => {
     const response = await request(app)
-      .post("/api/providers")
-      .set("Cookie", cookie(applicantId))
+      .post("/api/auth/partner/register")
       .send({
-        businessName: "Invalid Provider",
+        ...registrationData(
+          invalidRegistrationEmail,
+          "Invalid Provider",
+        ),
         status: "APPROVED",
       });
 
     assert.equal(response.status, 400);
 
-    const provider = await prisma.provider.findUnique({
+    const user = await prisma.user.findUnique({
       where: {
-        userId: applicantId,
+        email: invalidRegistrationEmail,
       },
     });
 
-    assert.equal(provider, null);
+    assert.equal(user, null);
   });
 
   it("prevents concurrent duplicate provider registration", async () => {
     const responses = await Promise.all([
       request(app)
-        .post("/api/providers")
-        .set("Cookie", cookie(applicantId))
-        .send({
-          businessName: "Concurrent Provider One",
-        }),
+        .post("/api/auth/partner/register")
+        .send(
+          registrationData(
+            registrationEmail,
+            "Concurrent Provider One",
+          ),
+        ),
 
       request(app)
-        .post("/api/providers")
-        .set("Cookie", cookie(applicantId))
-        .send({
-          businessName: "Concurrent Provider Two",
-        }),
+        .post("/api/auth/partner/register")
+        .send(
+          registrationData(
+            registrationEmail,
+            "Concurrent Provider Two",
+          ),
+        ),
     ]);
 
     const statuses = responses
@@ -259,44 +301,45 @@ describe("Provider management integration", () => {
 
     assert.deepEqual(statuses, [201, 409]);
 
-    const count = await prisma.provider.count({
-      where: {
-        userId: applicantId,
-      },
-    });
-
-    assert.equal(count, 1);
-
     const user = await prisma.user.findUniqueOrThrow({
       where: {
-        id: applicantId,
+        email: registrationEmail,
       },
     });
 
     assert.equal(user.role, "PROVIDER");
 
-    const provider =
-      await prisma.provider.findUniqueOrThrow({
-        where: {
-          userId: applicantId,
-        },
-      });
+    const count = await prisma.provider.count({
+      where: {
+        userId: user.id,
+      },
+    });
 
-    assert.equal(provider.status, "PENDING");
+    assert.equal(count, 1);
+
+    const provider = await prisma.provider.findUniqueOrThrow({
+      where: {
+        userId: user.id,
+      },
+    });
+
+    assert.equal(provider.status, "APPROVED");
   });
 
   it("rejects duplicate provider registration", async () => {
     const response = await request(app)
-      .post("/api/providers")
-      .set("Cookie", cookie(ownerId))
-      .send({
-        businessName: "Duplicate Provider",
-      });
+      .post("/api/auth/partner/register")
+      .send(
+        registrationData(
+          registrationEmail,
+          "Duplicate Provider",
+        ),
+      );
 
     assert.equal(response.status, 409);
   });
 
-  it("rejects provider registration by an administrator", async () => {
+  it("rejects provider registration by an administrator through the retired endpoint", async () => {
     const response = await request(app)
       .post("/api/providers")
       .set("Cookie", cookie(adminId))
@@ -304,7 +347,7 @@ describe("Provider management integration", () => {
         businessName: "Administrator Provider",
       });
 
-    assert.equal(response.status, 409);
+    assert.equal(response.status, 403);
   });
 
   it("rejects empty provider profile updates", async () => {
@@ -346,8 +389,7 @@ describe("Provider management integration", () => {
     assert.equal(response.status, 200);
     assert.equal(response.body.success, true);
 
-    const { providers, pagination } =
-      response.body.data;
+    const { providers, pagination } = response.body.data;
 
     assert.ok(Array.isArray(providers));
     assert.ok(providers.length <= 1);
@@ -444,12 +486,11 @@ describe("Provider management integration", () => {
 
     assert.equal(response.status, 409);
 
-    const provider =
-      await prisma.provider.findUniqueOrThrow({
-        where: {
-          id: providerId,
-        },
-      });
+    const provider = await prisma.provider.findUniqueOrThrow({
+      where: {
+        id: providerId,
+      },
+    });
 
     assert.equal(provider.status, "APPROVED");
   });
@@ -468,12 +509,11 @@ describe("Provider management integration", () => {
   });
 
   it("supports rejection and resubmission of pending providers", async () => {
-    const applicant =
-      await prisma.provider.findUniqueOrThrow({
-        where: {
-          userId: applicantId,
-        },
-      });
+    const applicant = await prisma.provider.findUniqueOrThrow({
+      where: {
+        userId: applicantId,
+      },
+    });
 
     const rejected = await changeStatus(
       applicant.id,
@@ -502,12 +542,11 @@ describe("Provider management integration", () => {
   });
 
   it("rejects approval of inactive provider accounts", async () => {
-    const applicant =
-      await prisma.provider.findUniqueOrThrow({
-        where: {
-          userId: applicantId,
-        },
-      });
+    const applicant = await prisma.provider.findUniqueOrThrow({
+      where: {
+        userId: applicantId,
+      },
+    });
 
     await prisma.user.update({
       where: {
@@ -557,9 +596,7 @@ describe("Provider management integration", () => {
   });
 
   it("returns 404 for dashboards without provider profiles", async () => {
-    const response = await getDashboard(
-      missingProfileId,
-    );
+    const response = await getDashboard(missingProfileId);
 
     assert.equal(response.status, 404);
   });
@@ -598,11 +635,10 @@ describe("Provider management integration", () => {
   });
 
   it("isolates dashboard statistics between providers", async () => {
-    const response = await getDashboard(
-      otherOwnerId,
-    );
+    const response = await getDashboard(otherOwnerId);
 
     assert.equal(response.status, 200);
+
     assert.equal(
       response.body.data.provider.id,
       otherProviderId,
@@ -619,9 +655,7 @@ describe("Provider management integration", () => {
   });
 
   it("allows pending providers to retrieve their own dashboards", async () => {
-    const response = await getDashboard(
-      applicantId,
-    );
+    const response = await getDashboard(applicantId);
 
     assert.equal(response.status, 200);
     assert.equal(
@@ -644,9 +678,7 @@ describe("Provider management integration", () => {
   });
 
   it("returns 404 for venue lists without provider profiles", async () => {
-    const response = await getVenues(
-      missingProfileId,
-    );
+    const response = await getVenues(missingProfileId);
 
     assert.equal(response.status, 404);
   });
@@ -656,8 +688,7 @@ describe("Provider management integration", () => {
 
     assert.equal(response.status, 200);
 
-    const { venues, pagination } =
-      response.body.data;
+    const { venues, pagination } = response.body.data;
 
     const ids = venues
       .map((venue: { id: string }) => venue.id)
@@ -678,14 +709,13 @@ describe("Provider management integration", () => {
     );
 
     assert.equal(response.status, 200);
-    assert.equal(
-      response.body.data.venues.length,
-      1,
-    );
+    assert.equal(response.body.data.venues.length, 1);
+
     assert.equal(
       response.body.data.venues[0].id,
       activeVenueId,
     );
+
     assert.equal(
       response.body.data.pagination.total,
       1,
@@ -699,10 +729,8 @@ describe("Provider management integration", () => {
     );
 
     assert.equal(response.status, 200);
-    assert.equal(
-      response.body.data.venues.length,
-      1,
-    );
+    assert.equal(response.body.data.venues.length, 1);
+
     assert.equal(
       response.body.data.venues[0].id,
       inactiveVenueId,
@@ -732,7 +760,7 @@ describe("Provider management integration", () => {
     );
 
     assert.equal(
-      first.body.data.pagination.totalPages,
+      first.body.data.pagination.total,
       2,
     );
 
@@ -749,10 +777,8 @@ describe("Provider management integration", () => {
     );
 
     assert.equal(response.status, 200);
-    assert.deepEqual(
-      response.body.data.venues,
-      [],
-    );
+    assert.deepEqual(response.body.data.venues, []);
+
     assert.equal(
       response.body.data.pagination.total,
       2,
@@ -782,6 +808,7 @@ describe("Provider management integration", () => {
       .get(`/api/providers/${providerId}`);
 
     assert.equal(response.status, 200);
+
     assert.equal(
       response.body.data.provider.id,
       providerId,
@@ -794,12 +821,11 @@ describe("Provider management integration", () => {
   });
 
   it("hides pending providers from public access", async () => {
-    const applicant =
-      await prisma.provider.findUniqueOrThrow({
-        where: {
-          userId: applicantId,
-        },
-      });
+    const applicant = await prisma.provider.findUniqueOrThrow({
+      where: {
+        userId: applicantId,
+      },
+    });
 
     const response = await request(app)
       .get(`/api/providers/${applicant.id}`);
@@ -828,6 +854,7 @@ describe("Provider management integration", () => {
       const dashboard = await getDashboard(ownerId);
 
       assert.equal(dashboard.status, 200);
+
       assert.equal(
         dashboard.body.data.provider.status,
         "SUSPENDED",
@@ -869,10 +896,7 @@ describe("Provider management integration", () => {
       assert.equal(venueResponse.status, 404);
       assert.equal(listResponse.status, 200);
 
-      assert.deepEqual(
-        listResponse.body.data.venues,
-        [],
-      );
+      assert.deepEqual(listResponse.body.data.venues, []);
 
       const dashboard = await getDashboard(ownerId);
       const venues = await getVenues(ownerId);

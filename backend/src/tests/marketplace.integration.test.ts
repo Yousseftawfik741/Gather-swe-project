@@ -1,3 +1,4 @@
+
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import request from "supertest";
@@ -10,14 +11,17 @@ describe("Marketplace integration", () => {
 
   const providerEmail = `provider-${suffix}@example.com`;
   const otherProviderEmail = `other-provider-${suffix}@example.com`;
+  const pendingProviderEmail = `pending-provider-${suffix}@example.com`;
   const adminEmail = `admin-${suffix}@example.com`;
 
   let providerUserId: string;
   let otherProviderUserId: string;
+  let pendingProviderUserId: string;
   let adminUserId: string;
 
   let providerId: string;
   let otherProviderId: string;
+  let pendingProviderId: string;
   let venueId: string;
   let imageId: string;
 
@@ -40,15 +44,6 @@ describe("Marketplace integration", () => {
   before(async () => {
     process.env.JWT_SECRET = "GatherDevelopmentTestSecret123456789!";
 
-    const providerUser = await prisma.user.create({
-      data: {
-        firstName: "Test",
-        lastName: "Provider",
-        email: providerEmail,
-        passwordHash: "test-hash",
-      },
-    });
-
     const otherProviderUser = await prisma.user.create({
       data: {
         firstName: "Other",
@@ -56,6 +51,34 @@ describe("Marketplace integration", () => {
         email: otherProviderEmail,
         passwordHash: "test-hash",
         role: "PROVIDER",
+        provider: {
+          create: {
+            businessName: "Other Test Business",
+            status: "APPROVED",
+          },
+        },
+      },
+      include: {
+        provider: true,
+      },
+    });
+
+    const pendingProviderUser = await prisma.user.create({
+      data: {
+        firstName: "Pending",
+        lastName: "Provider",
+        email: pendingProviderEmail,
+        passwordHash: "test-hash",
+        role: "PROVIDER",
+        provider: {
+          create: {
+            businessName: "Pending Test Business",
+            status: "PENDING",
+          },
+        },
+      },
+      include: {
+        provider: true,
       },
     });
 
@@ -69,23 +92,16 @@ describe("Marketplace integration", () => {
       },
     });
 
-    providerUserId = providerUser.id;
     otherProviderUserId = otherProviderUser.id;
+    otherProviderId = otherProviderUser.provider!.id;
+
+    pendingProviderUserId = pendingProviderUser.id;
+    pendingProviderId = pendingProviderUser.provider!.id;
+
     adminUserId = adminUser.id;
 
-    providerToken = generateAccessToken(providerUserId);
     otherProviderToken = generateAccessToken(otherProviderUserId);
     adminToken = generateAccessToken(adminUserId);
-
-    const otherProvider = await prisma.provider.create({
-      data: {
-        userId: otherProviderUserId,
-        businessName: "Other Test Business",
-        status: "APPROVED",
-      },
-    });
-
-    otherProviderId = otherProvider.id;
   });
 
   after(async () => {
@@ -104,6 +120,10 @@ describe("Marketplace integration", () => {
     }
 
     if (otherProviderId) {
+      await prisma.venueImage.deleteMany({
+        where: { venue: { providerId: otherProviderId } },
+      });
+
       await prisma.venue.deleteMany({
         where: { providerId: otherProviderId },
       });
@@ -113,34 +133,89 @@ describe("Marketplace integration", () => {
       });
     }
 
+    if (pendingProviderId) {
+      await prisma.provider.deleteMany({
+        where: { id: pendingProviderId },
+      });
+    }
+
+    const userIds = [
+      providerUserId,
+      otherProviderUserId,
+      pendingProviderUserId,
+      adminUserId,
+    ].filter((id): id is string => Boolean(id));
+
     await prisma.user.deleteMany({
       where: {
         id: {
-          in: [providerUserId, otherProviderUserId, adminUserId],
+          in: userIds,
         },
       },
     });
   });
 
-  it("creates a provider profile", async () => {
+  it("registers a provider through the partner registration endpoint", async () => {
     const response = await request(app)
-      .post("/api/providers")
-      .set("Cookie", `accessToken=${providerToken}`)
+      .post("/api/auth/partner/register")
       .send({
+        firstName: "Test",
+        lastName: "Provider",
+        email: providerEmail,
+        password: "GatherTestPassword123!",
         businessName: "Gather Test Business",
-        description: "Test provider description",
         phone: "+201000000000",
         address: "Cairo, Egypt",
       });
 
     assert.equal(response.status, 201);
     assert.equal(response.body.success, true);
-    assert.equal(response.body.data.provider.status, "PENDING");
+    assert.equal(response.body.data.user.role, "PROVIDER");
 
-    providerId = response.body.data.provider.id;
+    providerUserId = response.body.data.user.id;
+    providerToken = generateAccessToken(providerUserId);
+
+    const provider = await prisma.provider.findUnique({
+      where: {
+        userId: providerUserId,
+      },
+    });
+
+    assert.ok(provider);
+
+    providerId = provider.id;
+
+    assert.equal(provider.status, "APPROVED");
+    assert.equal(provider.businessName, "Gather Test Business");
   });
 
-  it("rejects duplicate provider profile creation", async () => {
+  it("rejects duplicate provider registration", async () => {
+    const response = await request(app)
+      .post("/api/auth/partner/register")
+      .send({
+        firstName: "Duplicate",
+        lastName: "Provider",
+        email: providerEmail,
+        password: "GatherTestPassword123!",
+        businessName: "Duplicate Business",
+        phone: "+201000000001",
+        address: "Cairo, Egypt",
+      });
+
+    assert.equal(response.status, 409);
+  });
+
+  it("rejects provider profile creation without authentication", async () => {
+    const response = await request(app)
+      .post("/api/providers")
+      .send({
+        businessName: "Unauthorized Business",
+      });
+
+    assert.equal(response.status, 401);
+  });
+
+  it("rejects creating provider profiles through the old endpoint", async () => {
     const response = await request(app)
       .post("/api/providers")
       .set("Cookie", `accessToken=${providerToken}`)
@@ -148,15 +223,7 @@ describe("Marketplace integration", () => {
         businessName: "Duplicate Business",
       });
 
-    assert.equal(response.status, 409);
-  });
-
-  it("rejects provider profile creation without authentication", async () => {
-    const response = await request(app).post("/api/providers").send({
-      businessName: "Unauthorized Business",
-    });
-
-    assert.equal(response.status, 401);
+    assert.equal(response.status, 403);
   });
 
   it("allows the provider to retrieve their profile", async () => {
@@ -177,6 +244,7 @@ describe("Marketplace integration", () => {
       });
 
     assert.equal(response.status, 200);
+
     assert.equal(
       response.body.data.provider.businessName,
       "Updated Gather Test Business",
@@ -192,6 +260,12 @@ describe("Marketplace integration", () => {
 
     assert.ok(
       response.body.data.providers.some(
+        (provider: { id: string }) => provider.id === pendingProviderId,
+      ),
+    );
+
+    assert.ok(
+      !response.body.data.providers.some(
         (provider: { id: string }) => provider.id === providerId,
       ),
     );
@@ -205,20 +279,24 @@ describe("Marketplace integration", () => {
     assert.equal(response.status, 403);
   });
 
-  it("prevents unapproved providers from creating venues", async () => {
+  it("prevents pending providers from creating venues", async () => {
+    const pendingToken = generateAccessToken(pendingProviderUserId);
+
     const response = await request(app)
       .post("/api/venues")
-      .set("Cookie", `accessToken=${providerToken}`)
+      .set("Cookie", `accessToken=${pendingToken}`)
       .send(venueData);
 
     assert.equal(response.status, 403);
   });
 
-  it("allows an admin to approve a provider", async () => {
+  it("allows an admin to approve a pending provider", async () => {
     const response = await request(app)
-      .patch(`/api/providers/${providerId}/status`)
+      .patch(`/api/providers/${pendingProviderId}/status`)
       .set("Cookie", `accessToken=${adminToken}`)
-      .send({ status: "APPROVED" });
+      .send({
+        status: "APPROVED",
+      });
 
     assert.equal(response.status, 200);
     assert.equal(response.body.data.provider.status, "APPROVED");
@@ -226,9 +304,11 @@ describe("Marketplace integration", () => {
 
   it("rejects non-admin provider approval attempts", async () => {
     const response = await request(app)
-      .patch(`/api/providers/${otherProviderId}/status`)
+      .patch(`/api/providers/${pendingProviderId}/status`)
       .set("Cookie", `accessToken=${providerToken}`)
-      .send({ status: "APPROVED" });
+      .send({
+        status: "APPROVED",
+      });
 
     assert.equal(response.status, 403);
   });
@@ -279,12 +359,14 @@ describe("Marketplace integration", () => {
   });
 
   it("allows public venue search and filtering", async () => {
-    const response = await request(app).get("/api/venues").query({
-      city: "Cairo",
-      type: "WEDDING_HALL",
-      page: 1,
-      limit: 10,
-    });
+    const response = await request(app)
+      .get("/api/venues")
+      .query({
+        city: "Cairo",
+        type: "WEDDING_HALL",
+        page: 1,
+        limit: 10,
+      });
 
     assert.equal(response.status, 200);
 
@@ -298,14 +380,19 @@ describe("Marketplace integration", () => {
   it("rejects invalid venue type filters", async () => {
     const response = await request(app)
       .get("/api/venues")
-      .query({ type: "INVALID_TYPE" });
+      .query({
+        type: "INVALID_TYPE",
+      });
 
     assert.equal(response.status, 400);
   });
+
   it("filters venues by supported event type", async () => {
     const response = await request(app)
       .get("/api/venues")
-      .query({ supportedEventType: "WEDDING" });
+      .query({
+        supportedEventType: "WEDDING",
+      });
 
     assert.equal(response.status, 200);
 
@@ -317,7 +404,9 @@ describe("Marketplace integration", () => {
 
     const birthdayResponse = await request(app)
       .get("/api/venues")
-      .query({ supportedEventType: "BIRTHDAY" });
+      .query({
+        supportedEventType: "BIRTHDAY",
+      });
 
     assert.equal(birthdayResponse.status, 200);
 
@@ -331,7 +420,9 @@ describe("Marketplace integration", () => {
   it("rejects invalid supported event type filters", async () => {
     const response = await request(app)
       .get("/api/venues")
-      .query({ supportedEventType: "INVALID_EVENT" });
+      .query({
+        supportedEventType: "INVALID_EVENT",
+      });
 
     assert.equal(response.status, 400);
   });
@@ -345,6 +436,7 @@ describe("Marketplace integration", () => {
       });
 
     assert.equal(response.status, 200);
+
     assert.equal(
       response.body.data.venue.name,
       "Updated Gather Test Wedding Hall",
@@ -411,8 +503,12 @@ describe("Marketplace integration", () => {
 
   it("rejects inactive provider accounts", async () => {
     await prisma.user.update({
-      where: { id: providerUserId },
-      data: { isActive: false },
+      where: {
+        id: providerUserId,
+      },
+      data: {
+        isActive: false,
+      },
     });
 
     const response = await request(app)
@@ -423,8 +519,12 @@ describe("Marketplace integration", () => {
     assert.equal(response.status, 401);
 
     await prisma.user.update({
-      where: { id: providerUserId },
-      data: { isActive: true },
+      where: {
+        id: providerUserId,
+      },
+      data: {
+        isActive: true,
+      },
     });
   });
 });
