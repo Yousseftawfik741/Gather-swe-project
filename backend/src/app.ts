@@ -25,6 +25,10 @@ import paymentRoutes from "./routes/payment.routes";
 
 const app = express();
 
+if (process.env.TRUST_AZURE_INGRESS === "true") {
+  app.set("trust proxy", 1);
+}
+
 const configuredFrontendDir = process.env.FRONTEND_BUILD_DIR?.trim();
 
 const frontendBuildDir = configuredFrontendDir

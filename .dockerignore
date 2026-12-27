@@ -1,0 +1,12 @@
+.git
+.github
+docs
+**/.env*
+**/.git
+**/.vercel
+**/node_modules
+**/build
+**/dist
+**/coverage
+**/*.log
+backend/src/generated
