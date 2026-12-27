@@ -7,7 +7,7 @@ import { getMyProviderProfile } from '../services/providerApplicationApi';
 import './ProviderPortal.css';
 
 const statusContent = {
-  PENDING: { label: 'Pending approval', detail: 'This is a legacy pending account. Contact Gather support to resolve its status.' },
+  PENDING: { label: 'Pending approval', detail: 'Your business application is awaiting administrator approval. Refresh this page to check its status.' },
   APPROVED: { label: 'Active', detail: 'Your business account is active. Open your dashboard to manage your business and listings.' },
   REJECTED: { label: 'Rejected', detail: 'Your application was not approved. Contact the Gather team about next steps. Only an administrator can reopen a rejected application.' },
   SUSPENDED: { label: 'Suspended', detail: 'Your provider account is suspended. Contact the Gather team. Listing management remains restricted.' }
@@ -49,7 +49,7 @@ function ApplicationStatus({ userId }) {
         <>
           <div className="provider-portal-status" data-status={provider.status}>
             <strong>{statusContent[provider.status].label}</strong>
-            <p>{statusContent[provider.status].detail}</p>
+            <p>{statusContent[provider.status].detail}</p>{provider.rejectionReason && <p>Reason: {provider.rejectionReason}</p>}
           </div>
           {provider.status === 'APPROVED' && <Link className="provider-portal-action" to="/provider/dashboard">Open Provider Dashboard</Link>}
           <dl className="provider-portal-profile">

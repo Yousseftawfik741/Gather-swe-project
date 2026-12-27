@@ -14,6 +14,12 @@ enum UserRole {
   ADMIN
 }
 
+enum ListingApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum ProviderStatus {
   PENDING
   APPROVED
@@ -117,6 +123,7 @@ enum CancellationStatus {
 }
 
 enum NotificationType {
+  MODERATION_DECISION
   BOOKING_REQUESTED
   BOOKING_CONFIRMED
   BOOKING_REJECTED
@@ -172,6 +179,7 @@ model Provider {
   phone        String?
   address      String?
   status       ProviderStatus @default(PENDING)
+  rejectionReason String?
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
@@ -197,6 +205,8 @@ model Venue {
   currency               String                       @default("EGP") @db.VarChar(3)
   isActive               Boolean                      @default(true)
   isModerationActive     Boolean @default(true)
+  approvalStatus ListingApprovalStatus @default(APPROVED)
+  rejectionReason String?
   createdAt              DateTime                     @default(now())
   updatedAt              DateTime                     @updatedAt
 
@@ -241,6 +251,8 @@ model Service {
   currency               String                         @default("EGP") @db.VarChar(3)
   isActive               Boolean                        @default(true)
   isModerationActive     Boolean @default(true)
+  approvalStatus ListingApprovalStatus @default(APPROVED)
+  rejectionReason String?
   createdAt              DateTime                       @default(now())
   updatedAt              DateTime                       @updatedAt
 
@@ -261,6 +273,9 @@ model ServicePackage {
   currency        String   @default("EGP") @db.VarChar(3)
   durationMinutes Int?
   isActive        Boolean  @default(true)
+  isModerationActive Boolean @default(true)
+  approvalStatus ListingApprovalStatus @default(APPROVED)
+  rejectionReason String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -616,6 +631,9 @@ model VenuePackage {
   price       Decimal  @db.Decimal(12, 2)
   currency    String   @default("EGP") @db.VarChar(3)
   isActive    Boolean  @default(true)
+  isModerationActive Boolean @default(true)
+  approvalStatus ListingApprovalStatus @default(APPROVED)
+  rejectionReason String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

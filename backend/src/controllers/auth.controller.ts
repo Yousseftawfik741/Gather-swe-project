@@ -53,7 +53,7 @@ export async function register(
         email,
         passwordHash,
         role: isPartner ? "PROVIDER" : "CUSTOMER",
-        ...(isPartner ? { provider: { create: { businessName: businessName!, phone: phone!, address: address!, status: "APPROVED" as const } } } : {}),
+        ...(isPartner ? { provider: { create: { businessName: businessName!, phone: phone!, address: address!, status: "PENDING" as const } } } : {}),
       },
       select: {
         id: true,
@@ -70,7 +70,7 @@ export async function register(
 
     res.status(201).json({
       success: true,
-      message: "Registration successful",
+      message: isPartner ? "Application submitted for administrator approval" : "Registration successful",
       data: { user },
     });
   } catch (error) {

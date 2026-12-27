@@ -1,3 +1,4 @@
+import { pendingApproval } from "../utils/listing-approval";
 
 import type { Request, Response, NextFunction } from "express";
 import { z } from "zod";
@@ -46,6 +47,7 @@ export async function createService(
     const service = await prisma.service.create({
       data: {
         ...body.data,
+        ...pendingApproval,
         providerId: req.providerId!,
       },
       include: {
@@ -55,7 +57,7 @@ export async function createService(
 
     res.status(201).json({
       success: true,
-      message: "Service created successfully",
+      message: "Service submitted for approval",
       data: { service },
     });
   } catch (error) {
@@ -95,7 +97,7 @@ export async function updateService(
         id: params.data.serviceId,
         providerId: req.providerId!,
       },
-      data: body.data,
+      data: { ...body.data, ...pendingApproval },
     });
 
     if (result.count === 0) {
@@ -117,7 +119,7 @@ export async function updateService(
 
     res.status(200).json({
       success: true,
-      message: "Service updated successfully",
+      message: "Service updated and submitted for approval",
       data: { service },
     });
   } catch (error) {
@@ -222,6 +224,7 @@ export async function updateServiceEventTypes(
       },
       data: {
         supportedEventTypes: body.data.supportedEventTypes,
+        ...pendingApproval,
       },
     });
 
@@ -241,7 +244,7 @@ export async function updateServiceEventTypes(
 
     res.status(200).json({
       success: true,
-      message: "Service event types updated successfully",
+      message: "Service event types updated and submitted for approval",
       data: { service },
     });
   } catch (error) {
@@ -289,6 +292,7 @@ export async function listServices(
         packages: {
           where: {
             isActive: true,
+            isModerationActive: true,
           },
         },
         provider: {

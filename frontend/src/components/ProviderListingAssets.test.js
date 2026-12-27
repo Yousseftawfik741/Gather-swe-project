@@ -20,7 +20,7 @@ test('creates a service package', async () => {
   fireEvent.change(await screen.findByLabelText('Package name'), { target: { value: 'Gold' } });
   fireEvent.change(screen.getByLabelText('Package price'), { target: { value: '500' } });
   fireEvent.click(screen.getByRole('button', { name: 'Create package' }));
-  expect(await screen.findByText('Package saved.')).toBeInTheDocument();
+  expect(await screen.findByText('Package saved and submitted for approval.')).toBeInTheDocument();
   expect(saveListingPackage).toHaveBeenCalledWith('services', 'listing-1', expect.objectContaining({ name: 'Gold', price: '500' }), undefined);
 });
 

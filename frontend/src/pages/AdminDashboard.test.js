@@ -43,7 +43,7 @@ test('approves a provider only after confirmation', async () => {
   expect(setAdminProviderStatus).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Confirm decision' }));
   expect(await screen.findByText('Administrative decision saved.')).toBeInTheDocument();
-  expect(setAdminProviderStatus).toHaveBeenCalledWith(provider, 'APPROVED');
+  expect(setAdminProviderStatus).toHaveBeenCalledWith(provider, 'APPROVED', '');
 });
 test('allows customer status changes while protecting admins', async () => {
   setAdminAccountStatus.mockResolvedValue({ ...user, isActive: false });
@@ -75,9 +75,10 @@ test('restricts venue visibility after confirmation', async () => {
   setAdminListingStatus.mockResolvedValue({ ...venue, isModerationActive: false });
   setup();
   fireEvent.click(screen.getByRole('button', { name: 'Venues' }));
-  fireEvent.click(await screen.findByRole('button', { name: 'Restrict listing' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Reject listing' }));
+  fireEvent.change(screen.getByLabelText('Rejection reason'), { target: { value: 'Missing information' } });
   fireEvent.click(screen.getByRole('button', { name: 'Confirm decision' }));
-  await waitFor(() => expect(setAdminListingStatus).toHaveBeenCalledWith('venues', venue, false));
+  await waitFor(() => expect(setAdminListingStatus).toHaveBeenCalledWith('venues', venue, 'REJECTED', 'Missing information'));
 });
 test('shows existing reviews without unsupported moderation actions', async () => {
   setup();

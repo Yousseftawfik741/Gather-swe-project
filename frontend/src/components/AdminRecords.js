@@ -3,7 +3,7 @@ import { ADMIN_ROLES, PROVIDER_TRANSITIONS, getAdminRecords, getAdminUser, setAd
 import { displayEnum } from '../services/providerListingApi';
 import { ProviderReviews } from './ProviderOperations';
 
-const sectionNames = { providers: 'Provider applications', users: 'User management', venues: 'Venue moderation', services: 'Service moderation' };
+const sectionNames = { providers: 'Provider applications', users: 'User management', venues: 'Venue moderation', services: 'Service moderation', 'venue-packages': 'Venue package moderation', 'service-packages': 'Service package moderation' };
 const statusActions = { APPROVED: 'Approve provider', REJECTED: 'Reject provider', SUSPENDED: 'Suspend provider', PENDING: 'Reopen application' };
 function fullName(user) { return [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.email || 'User'; }
 
@@ -37,6 +37,7 @@ export default function AdminRecords({ kind, runProtectedRequest }) {
   const [mutationError, setMutationError] = useState('');
   const [message, setMessage] = useState('');
   const [decision, setDecision] = useState(null);
+  const [reason, setReason] = useState('');
   const [detail, setDetail] = useState(null);
   const [reviews, setReviews] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -50,21 +51,21 @@ export default function AdminRecords({ kind, runProtectedRequest }) {
     let current = true;
     const controller = new AbortController();
     setResult(null); setError('');
-    runProtectedRequest(() => getAdminRecords(kind, { page, isActive: status, role, search }, controller.signal)).then((data) => { if (current) setResult(data); }).catch((failure) => { if (current) setError(failure?.message || 'Unable to load administrative records.'); });
+    runProtectedRequest(() => getAdminRecords(kind, { page, isActive: isUsers ? status : "", approvalStatus: isListings ? status : "", role, search }, controller.signal)).then((data) => { if (current) setResult(data); }).catch((failure) => { if (current) setError(failure?.message || 'Unable to load administrative records.'); });
     return () => { current = false; controller.abort(); };
-  }, [kind, page, status, role, search, attempt, runProtectedRequest]);
+  }, [kind, page, status, role, search, attempt, runProtectedRequest, isUsers, isListings]);
   function clearDetails() { setDecision(null); setDetail(null); setReviews(null); }
   function refresh() { clearDetails(); setMutationError(''); setAttempt((old) => old + 1); }
   function filtersChanged(setter, value) { setter(value); setPage(1); setResult(null); setAttempt((old) => old + 1); clearDetails(); setMessage(''); }
-  function changeProvider(provider, next) { setMutationError(''); setDecision({ type: 'provider', item: provider, next, label: statusActions[next] }); }
+  function changeProvider(provider, next) { setReason(''); setMutationError(''); setDecision({ type: 'provider', item: provider, next, label: statusActions[next] }); }
   function changeAccount(user) { setMutationError(''); setDecision({ type: 'user', item: user, next: !user.isActive, label: user.isActive ? 'Deactivate account' : 'Activate account' }); }
-  function changeListing(item) { setMutationError(''); setDecision({ type: 'listing', item, next: !item.isModerationActive, label: item.isModerationActive ? 'Restrict listing' : 'Restore listing' }); }
+  function changeListing(item, next) { setReason(''); setMutationError(''); setDecision({ type: 'listing', item, next, label: next === 'APPROVED' ? 'Approve listing' : 'Reject listing' }); }
   async function confirm() {
-    if (!decision || lock.current) return;
+    if (!decision || lock.current || (decision.next === "REJECTED" && !reason.trim())) return;
     lock.current = true; setBusy(true); setMutationError(''); setMessage('');
     try {
       const { type, item, next } = decision;
-      await runProtectedRequest(() => type === 'provider' ? setAdminProviderStatus(item, next) : type === 'user' ? setAdminAccountStatus(item, next) : setAdminListingStatus(kind, item, next));
+      await runProtectedRequest(() => type === 'provider' ? setAdminProviderStatus(item, next, reason.trim()) : type === 'user' ? setAdminAccountStatus(item, next) : setAdminListingStatus(kind, item, next, reason.trim()));
       if (active.current) { setMessage('Administrative decision saved.'); setPage(1); refresh(); }
     } catch (failure) { if (active.current) setMutationError(failure?.message || 'Decision could not be confirmed. Refresh before retrying.'); }
     finally { lock.current = false; if (active.current) setBusy(false); }
@@ -74,12 +75,12 @@ export default function AdminRecords({ kind, runProtectedRequest }) {
     {isProviders && <p>Review pending applications. To suspend, restore or reopen an existing provider, use that provider's account under User management.</p>}
     {isListings && <p>Administrative restrictions affect public visibility independently of the provider's own active/inactive status.</p>}
     <div className="provider-workspace-filters">
-      {!isProviders && <label>{isUsers ? 'Account status' : 'Moderation status'}<select value={status} disabled={busy} onChange={(event) => filtersChanged(setStatus, event.target.value)}><option value="">All statuses</option><option value="true">{isUsers ? 'Active' : 'Allowed'}</option><option value="false">{isUsers ? 'Inactive' : 'Restricted'}</option></select></label>}
+      {!isProviders && <label>{isUsers ? 'Account status' : 'Moderation status'}<select value={status} disabled={busy} onChange={(event) => filtersChanged(setStatus, event.target.value)}><option value="">All statuses</option>{isUsers ? <><option value="true">Active</option><option value="false">Inactive</option></> : <><option value="PENDING">Pending approval</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option></>}</select></label>}
       {isUsers && <><label>Role<select value={role} disabled={busy} onChange={(event) => filtersChanged(setRole, event.target.value)}><option value="">All roles</option>{ADMIN_ROLES.map((value) => <option key={value} value={value}>{displayEnum(value)}</option>)}</select></label><form className="admin-search-form" onSubmit={(event) => { event.preventDefault(); filtersChanged(setSearch, query.trim()); }}><label>Search users<input value={query} maxLength={150} disabled={busy} onChange={(event) => setQuery(event.target.value)} /></label><button type="submit" disabled={busy}>Search</button></form></>}
       <button type="button" disabled={busy} onClick={refresh}>Refresh records</button>
     </div>
     {(error || mutationError) && <p role="alert">{error || mutationError}</p>}{message && <p role="status">{message}</p>}
-    {decision && <section className="provider-workspace-confirm"><h3>Confirm administrative decision</h3><p>{decision.label}: {decision.item.businessName || decision.item.name || fullName(decision.item)}?</p><button className="provider-workspace-primary" type="button" disabled={busy} onClick={confirm}>Confirm decision</button> <button type="button" disabled={busy} onClick={() => setDecision(null)}>Cancel decision</button></section>}
+    {decision && <section className="provider-workspace-confirm"><h3>Confirm administrative decision</h3><p>{decision.label}: {decision.item.businessName || decision.item.name || fullName(decision.item)}?</p>{decision.next === "REJECTED" && <label>Rejection reason<textarea value={reason} maxLength={500} required onChange={event => setReason(event.target.value)} /></label>}<button className="provider-workspace-primary" type="button" disabled={busy || (decision.next === "REJECTED" && !reason.trim())} onClick={confirm}>Confirm decision</button> <button type="button" disabled={busy} onClick={() => setDecision(null)}>Cancel decision</button></section>}
     {!result && !error && <p role="status">Loading records...</p>}
     {result && <>
       {!result.records.length && <p>No records found.</p>}
@@ -87,12 +88,12 @@ export default function AdminRecords({ kind, runProtectedRequest }) {
         <div className="admin-record-info">
           {isProviders && <><h3>{item.businessName}</h3><p>{fullName(item.user)} · {item.user?.email}</p><p>{item.description || 'No business description.'}</p><p>{item.phone || 'No business phone.'} · {item.address || 'No business address.'}</p><span className="provider-workspace-pill">Pending approval</span></>}
           {isUsers && <><h3>{fullName(item)}</h3><p>{item.email} · {displayEnum(item.role)}</p><span className="provider-workspace-pill">{item.isActive ? 'Active' : 'Inactive'}</span>{item.provider && <p>{item.provider.businessName} · {displayEnum(item.provider.status)}</p>}</>}
-          {isListings && <><h3>{item.name}</h3><p>{item.provider?.businessName || 'Provider'} · {displayEnum(item.provider?.status)}</p><p>{displayEnum(item.type || item.category)}{item.city ? ' · ' + item.city : ''}</p><p>{item.price} {item.currency}</p><span className="provider-workspace-pill">{item.isModerationActive ? 'Allowed' : 'Restricted'}</span><p>Provider status: {item.isActive ? 'Active' : 'Inactive'}</p></>}
+          {isListings && <><h3>{item.name}</h3><p>{item.provider?.businessName || 'Provider'} · {displayEnum(item.provider?.status)}</p><p>{displayEnum(item.type || item.category)}{item.city ? ' · ' + item.city : ''}</p><p>{item.price} {item.currency}</p><p>{item.description}</p>{item.address && <p>{item.address} · Capacity: {item.capacity}</p>}{item.images?.map(image => <img key={image.id} src={image.url} alt={image.altText || item.name} width={120} loading="lazy" />)}{item.services?.map(inclusion => <p key={inclusion.servicePackageId}>{inclusion.servicePackage?.name}</p>)}<span className="provider-workspace-pill">{displayEnum(item.approvalStatus || (item.isModerationActive ? 'APPROVED' : 'REJECTED'))}</span>{item.rejectionReason && <p>Reason: {item.rejectionReason}</p>}<p>Provider status: {item.isActive ? 'Active' : 'Inactive'}</p></>}
         </div>
         <div className="provider-workspace-actions">
           {isProviders && <><button type="button" disabled={busy} onClick={() => changeProvider(item, 'APPROVED')}>Approve application</button><button type="button" disabled={busy} onClick={() => changeProvider(item, 'REJECTED')}>Reject application</button></>}
           {isUsers && <><button type="button" disabled={busy} onClick={() => { setDecision(null); setDetail(item.id); }}>View user details</button>{item.role === 'ADMIN' ? <span>Protected administrator</span> : <button type="button" disabled={busy} onClick={() => changeAccount(item)}>{item.isActive ? 'Deactivate account' : 'Activate account'}</button>}</>}
-          {isListings && <><button type="button" disabled={busy} onClick={() => changeListing(item)}>{item.isModerationActive ? 'Restrict listing' : 'Restore listing'}</button><button type="button" disabled={busy} onClick={() => { setDecision(null); setReviews(item); }}>View reviews</button></>}
+          {isListings && <>{!item.isModerationActive && <button type="button" disabled={busy} onClick={() => changeListing(item, 'APPROVED')}>Approve listing</button>}{item.approvalStatus !== 'REJECTED' && <button type="button" disabled={busy} onClick={() => changeListing(item, 'REJECTED')}>Reject listing</button>}{['venues', 'services'].includes(kind) && <button type="button" disabled={busy} onClick={() => { setDecision(null); setReviews(item); }}>View reviews</button>}</>}
         </div>
       </li>)}</ul>
       <div className="provider-workspace-pagination"><button type="button" disabled={busy || page <= 1} onClick={() => { clearDetails(); setResult(null); setPage((old) => old - 1); }}>Previous</button><span>Page {result.pagination.page} of {Math.max(1, result.pagination.totalPages)} · {result.pagination.total} records</span><button type="button" disabled={busy || page >= result.pagination.totalPages} onClick={() => { clearDetails(); setResult(null); setPage((old) => old + 1); }}>Next</button></div>

@@ -375,7 +375,7 @@ export async function listFavorites(
                 },
               },
               packages: {
-                where: { isActive: true },
+                where: { isActive: true, isModerationActive: true },
                 orderBy: { createdAt: "asc" },
               },
             },

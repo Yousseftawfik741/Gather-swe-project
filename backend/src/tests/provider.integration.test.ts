@@ -223,6 +223,7 @@ describe("Provider management integration", () => {
           },
         });
 
+        await prisma.notification.deleteMany({ where: { userId: { in: cleanupUserIds } } });
         await prisma.user.deleteMany({
           where: {
             id: {
@@ -323,7 +324,7 @@ describe("Provider management integration", () => {
       },
     });
 
-    assert.equal(provider.status, "APPROVED");
+    assert.equal(provider.status, "PENDING");
   });
 
   it("rejects duplicate provider registration", async () => {

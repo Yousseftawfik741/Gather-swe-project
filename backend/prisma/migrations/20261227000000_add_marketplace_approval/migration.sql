@@ -1,0 +1,11 @@
+CREATE TYPE "ListingApprovalStatus" AS ENUM ('PENDING', 'APPROVED', 'REJECTED');
+ALTER TYPE "NotificationType" ADD VALUE 'MODERATION_DECISION';
+ALTER TABLE "Provider" ADD COLUMN "rejectionReason" TEXT;
+ALTER TABLE "Venue" ADD COLUMN "approvalStatus" "ListingApprovalStatus" NOT NULL DEFAULT 'APPROVED', ADD COLUMN "rejectionReason" TEXT;
+UPDATE "Venue" SET "approvalStatus" = 'REJECTED' WHERE NOT "isModerationActive";
+ALTER TABLE "Service" ADD COLUMN "approvalStatus" "ListingApprovalStatus" NOT NULL DEFAULT 'APPROVED', ADD COLUMN "rejectionReason" TEXT;
+UPDATE "Service" SET "approvalStatus" = 'REJECTED' WHERE NOT "isModerationActive";
+ALTER TABLE "ServicePackage" ADD COLUMN "isModerationActive" BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE "ServicePackage" ADD COLUMN "approvalStatus" "ListingApprovalStatus" NOT NULL DEFAULT 'APPROVED', ADD COLUMN "rejectionReason" TEXT;
+ALTER TABLE "VenuePackage" ADD COLUMN "isModerationActive" BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE "VenuePackage" ADD COLUMN "approvalStatus" "ListingApprovalStatus" NOT NULL DEFAULT 'APPROVED', ADD COLUMN "rejectionReason" TEXT;

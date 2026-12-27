@@ -303,6 +303,9 @@ describe("Service occasion compatibility integration", () => {
   });
 
   it("returns only services compatible with the requested occasion", async () => {
+    const pending = await prisma.service.findUniqueOrThrow({ where: { id: ownerServiceId } });
+    assert.equal(pending.approvalStatus, "PENDING");
+    await prisma.service.update({ where: { id: ownerServiceId }, data: { approvalStatus: "APPROVED", isModerationActive: true } });
     const response = await request(app)
       .get("/api/services")
       .query({ eventType: "WEDDING" });

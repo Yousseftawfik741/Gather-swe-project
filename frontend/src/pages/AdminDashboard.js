@@ -11,7 +11,7 @@ import { VENUE_TYPES, SERVICE_CATEGORIES, displayEnum } from '../services/provid
 import './ProviderDashboard.css';
 import './AdminDashboard.css';
 
-const SECTIONS = [['overview', 'Overview'], ['providers', 'Provider applications'], ['users', 'Users'], ['venues', 'Venues'], ['services', 'Services'], ['categories', 'Categories'], ['bookings', 'Bookings'], ['reviews', 'Reviews'], ['reports', 'Reports'], ['notifications', 'Notifications']];
+const SECTIONS = [['overview', 'Overview'], ['providers', 'Provider applications'], ['users', 'Users'], ['venues', 'Venues'], ['services', 'Services'], ['venue-packages', 'Venue packages'], ['service-packages', 'Service packages'], ['categories', 'Categories'], ['bookings', 'Bookings'], ['reviews', 'Reviews'], ['reports', 'Reports'], ['notifications', 'Notifications']];
 const metricLabels = { providers: 'Pending applications', users: 'User accounts', venues: 'Venue listings', services: 'Service listings' };
 
 function AdminOverview({ runProtectedRequest, openSection }) {
@@ -42,7 +42,7 @@ function AdminWorkspace({ user, runProtectedRequest }) {
     <header className="provider-workspace-heading"><div><h1>Admin Dashboard</h1><p>Manage Gather accounts, applications and marketplace listings.</p></div><Link to="/">Return to homepage</Link></header>
     <nav className="provider-workspace-nav" aria-label="Administration workspace">{SECTIONS.map(([id, label]) => <button key={id} aria-pressed={section === id} type="button" onClick={() => setSection(id)}>{label}</button>)}</nav>
     {section === 'overview' && <AdminOverview runProtectedRequest={runProtectedRequest} openSection={setSection} />}
-    {['providers', 'users', 'venues', 'services'].includes(section) && <AdminRecords key={section} kind={section} runProtectedRequest={runProtectedRequest} />}
+    {['providers', 'users', 'venues', 'services', 'venue-packages', 'service-packages'].includes(section) && <AdminRecords key={section} kind={section} runProtectedRequest={runProtectedRequest} />}
     {section === 'categories' && <Categories />}
     {['bookings', 'reviews', 'reports'].includes(section) && <AdminOversight key={section} kind={section} runProtectedRequest={runProtectedRequest} />}
     {section === 'notifications' && <WorkspaceNotifications userId={user.id} runProtectedRequest={runProtectedRequest} />}

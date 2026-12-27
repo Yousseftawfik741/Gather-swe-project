@@ -236,6 +236,7 @@ export async function resolveSelectionResource(
       where: {
         id: resource.venuePackageId,
         isActive: true,
+        isModerationActive: true,
         venue: {
           isActive: true,
           isModerationActive: true,
@@ -285,6 +286,7 @@ export async function resolveSelectionResource(
 
         return (
           !servicePackage.isActive ||
+          !servicePackage.isModerationActive ||
           !service.isActive ||
           !service.isModerationActive ||
           service.provider.status !== "APPROVED" ||
@@ -323,6 +325,7 @@ export async function resolveSelectionResource(
     where: {
       id: resource.servicePackageId!,
       isActive: true,
+      isModerationActive: true,
       service: {
         isActive: true,
         isModerationActive: true,

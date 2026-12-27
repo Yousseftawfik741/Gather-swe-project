@@ -1,3 +1,4 @@
+import { pendingApproval } from "../utils/listing-approval";
 import type { Request, Response, NextFunction } from "express";
 import { Prisma } from "../generated/prisma/client";
 import { prisma } from "../config/database";
@@ -295,13 +296,14 @@ export async function createVenue(
     const venue = await prisma.venue.create({
       data: {
         ...parsed.data,
+        ...pendingApproval,
         providerId: req.providerId!,
       },
     });
 
     res.status(201).json({
       success: true,
-      message: "Venue created successfully",
+      message: "Venue submitted for approval",
       data: { venue },
     });
   } catch (error) {
@@ -341,12 +343,12 @@ export async function updateVenue(
         id: params.data.venueId,
         providerId: req.providerId!,
       },
-      data: parsed.data,
+      data: { ...parsed.data, ...pendingApproval },
     });
 
     res.status(200).json({
       success: true,
-      message: "Venue updated successfully",
+      message: "Venue updated and submitted for approval",
       data: { venue },
     });
   } catch (error) {
@@ -469,6 +471,7 @@ export async function addVenueImage(
           });
         }
 
+        await tx.venue.update({ where: { id: venueId }, data: pendingApproval });
         return tx.venueImage.create({
           data: {
             ...data,
@@ -560,6 +563,7 @@ export async function updateVenueImage(
           });
         }
 
+        await tx.venue.update({ where: { id: venueId }, data: pendingApproval });
         return tx.venueImage.update({
           where: {
             id: imageId,
@@ -580,7 +584,7 @@ export async function updateVenueImage(
 
     res.status(200).json({
       success: true,
-      message: "Venue image updated successfully",
+      message: "Venue image updated and submitted for approval",
       data: { image },
     });
   } catch (error) {
@@ -626,6 +630,7 @@ export async function deleteVenueImage(
           },
         });
 
+        if (result.count === 1) await tx.venue.update({ where: { id: venueId }, data: pendingApproval });
         return result.count === 1;
       },
       {

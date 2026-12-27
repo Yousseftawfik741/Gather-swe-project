@@ -311,6 +311,9 @@ describe("Venue management integration", () => {
     const venue = response.body.data.venue;
 
     venueId = venue.id;
+    assert.equal(venue.approvalStatus, "PENDING");
+    assert.equal((await request(app).get(`/api/venues/${venueId}`)).status, 404);
+    await prisma.venue.update({ where: { id: venueId }, data: { approvalStatus: "APPROVED", isModerationActive: true } });
 
     assert.equal(venue.providerId, ownerProviderId);
 
@@ -925,6 +928,8 @@ describe("Venue management integration", () => {
   });
 
   it("returns images in their configured order", async () => {
+    assert.equal((await request(app).get(`/api/venues/${venueId}`)).status, 404);
+    await prisma.venue.update({ where: { id: venueId }, data: { approvalStatus: "APPROVED", isModerationActive: true } });
     const response = await request(app).get(`/api/venues/${venueId}`);
 
     assert.equal(response.status, 200);
@@ -1208,7 +1213,9 @@ describe("Venue management integration", () => {
     assert.equal(response.body.data.venue.isActive, true);
   });
 
-  it("restores public visibility after reactivation", async () => {
+  it("requires reapproval after reactivation of an edited venue", async () => {
+    assert.equal((await request(app).get(`/api/venues/${venueId}`)).status, 404);
+    await prisma.venue.update({ where: { id: venueId }, data: { approvalStatus: "APPROVED", isModerationActive: true } });
     const response = await request(app).get(`/api/venues/${venueId}`);
 
     assert.equal(response.status, 200);

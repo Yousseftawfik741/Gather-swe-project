@@ -33,7 +33,7 @@ export default function ProviderListings({ providerId, runProtectedRequest, onCh
   function refresh() { setResult(null); setAttempt((old) => old + 1); }
   function closePanel() { setPanel(null); refresh(); }
   function saved(record) {
-    setPanel(null); setMessage(`${record.name} saved.`); setPage(1); setStatus(''); refresh(); onChanged?.();
+    setPanel(null); setMessage(`${record.name} saved and submitted for approval.`); setPage(1); setStatus(''); refresh(); onChanged?.();
   }
   async function changeActive(item) {
     if (lock.current) return;
@@ -68,7 +68,7 @@ export default function ProviderListings({ providerId, runProtectedRequest, onCh
       {result && <>
         {result.records.length === 0 ? <p>No {kind} found for this filter.</p> : <ul className="provider-workspace-list">
           {result.records.map((item) => <li key={item.id}>
-            <div><h3>{item.name}</h3><p>{venue ? [displayEnum(item.type), item.city].filter(Boolean).join(' · ') : displayEnum(item.category)}</p><p>{item.price != null ? `${Number(item.price).toLocaleString()} ${item.currency || ''}` : 'Price not provided'}</p><span className="provider-workspace-pill">{item.isActive ? 'Active' : 'Inactive'}</span>{item.isModerationActive === false && <p>Restricted by moderation</p>}</div>
+            <div><h3>{item.name}</h3><p>{venue ? [displayEnum(item.type), item.city].filter(Boolean).join(' · ') : displayEnum(item.category)}</p><p>{item.price != null ? `${Number(item.price).toLocaleString()} ${item.currency || ''}` : 'Price not provided'}</p><span className="provider-workspace-pill">{item.isActive ? 'Active' : 'Inactive'}</span><p>Review status: {displayEnum(item.approvalStatus || (item.isModerationActive === false ? 'REJECTED' : 'APPROVED'))}</p>{item.rejectionReason && <p>Reason: {item.rejectionReason}</p>}</div>
             <div className="provider-workspace-actions">
               <button type="button" disabled={busy} onClick={() => setPanel({ mode: 'edit', listing: item })}>Edit listing</button>
               <button type="button" disabled={busy} onClick={() => setPanel({ mode: 'packages', listing: item })}>Manage packages</button>

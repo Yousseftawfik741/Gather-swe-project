@@ -114,7 +114,8 @@ function Workspace({ userId, runProtectedRequest }) {
     </header>
     {!data && !error && <p role="status">Loading provider dashboard...</p>}
     {error && <p role="alert">{error}</p>}
-    {data && !approved && <section className="provider-workspace-card"><h2>Dashboard unavailable</h2><p>Your provider status is {data.provider.status.toLowerCase()}. An active business account is required.</p><Link to="/provider">Check business status</Link></section>}
+    {data && !approved && <section className="provider-workspace-card"><h2>Dashboard unavailable</h2><p>Your provider status is {data.provider.status.toLowerCase()}. Administrator approval is required before managing listings.</p>{data.provider.rejectionReason && <p>Reason: {data.provider.rejectionReason}</p>}<Link to="/provider">Check business status</Link> <button type="button" onClick={() => openSection(section === "notifications" ? "overview" : "notifications")}>{section === "notifications" ? "Hide notifications" : "View notifications"}</button></section>}
+    {data && !approved && section === "notifications" && <WorkspaceNotifications userId={userId} runProtectedRequest={runProtectedRequest} />}
     {approved && <>
       <nav className="provider-workspace-nav" aria-label="Provider workspace">
         {[['overview', 'Overview'], ['listings', 'My Listings'], ['bookings', 'Bookings'], ['notifications', 'Notifications'], ['profile', 'Business profile']].map(([id, label]) => <button key={id} type="button" aria-pressed={section === id} onClick={() => openSection(id)}>{label}</button>)}

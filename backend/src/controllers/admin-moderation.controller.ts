@@ -12,6 +12,7 @@ const paginationSchema = z.strictObject({
     z.number().int().min(1).max(50),
   ).optional(),
   isActive: z.enum(["true", "false"]).optional(),
+  approvalStatus: z.enum(["PENDING", "APPROVED", "REJECTED"]).optional(),
 });
 
 const userPaginationSchema = z.strictObject({
@@ -38,6 +39,16 @@ const userParamsSchema = z.strictObject({
   userId: z.uuid(),
 });
 
+const listingDecisionSchema = z.union([
+  z.strictObject({ isActive: z.boolean() }),
+  z.strictObject({ status: z.enum(["APPROVED", "REJECTED"]), reason: z.string().trim().min(1).max(500).optional(), updatedAt: z.iso.datetime().optional() }).refine(input => input.status !== "REJECTED" || !!input.reason, { message: "Rejection reason required" }),
+]);
+
+function listingDecision(input: z.infer<typeof listingDecisionSchema>) {
+  const approved = "isActive" in input ? input.isActive : input.status === "APPROVED";
+  return { approvalStatus: approved ? "APPROVED" as const : "REJECTED" as const, isModerationActive: approved, rejectionReason: approved ? null : ("reason" in input ? input.reason : undefined) ?? "Restricted by administrator" };
+}
+
 const moderationBodySchema = z.strictObject({
   isActive: z.boolean(),
 });
@@ -50,6 +61,7 @@ function parsePagination(query: Request["query"]) {
   }
 
   return {
+    approvalStatus: parsed.data.approvalStatus,
     page: parsed.data.page ?? 1,
     limit: parsed.data.limit ?? 12,
     isActive:
@@ -85,6 +97,7 @@ export async function listAdminVenues(
     }
 
     const where: Prisma.VenueWhereInput = {
+      ...(filters.approvalStatus ? { approvalStatus: filters.approvalStatus } : {}),
       ...(filters.isActive !== undefined
         ? { isModerationActive: filters.isActive }
         : {}),
@@ -95,6 +108,7 @@ export async function listAdminVenues(
         prisma.venue.findMany({
           where,
           include: {
+            images: true,
             provider: {
               select: {
                 id: true,
@@ -136,7 +150,7 @@ export async function moderateVenue(
 ): Promise<void> {
   try {
     const params = venueParamsSchema.safeParse(req.params);
-    const body = moderationBodySchema.safeParse(req.body);
+    const body = listingDecisionSchema.safeParse(req.body);
 
     if (!params.success || !body.success) {
       res.status(400).json({
@@ -146,27 +160,23 @@ export async function moderateVenue(
       return;
     }
 
-    const venue = await prisma.venue.update({
-      where: {
-        id: params.data.venueId,
-      },
-      data: {
-        isModerationActive: body.data.isActive,
-      },
-      include: {
-        provider: {
-          select: {
-            id: true,
-            businessName: true,
-            status: true,
-          },
-        },
-      },
+    const decision = listingDecision(body.data);
+    const venue = await prisma.$transaction(async tx => {
+      const updated = await tx.venue.update({
+        where: { id: params.data.venueId, ...("updatedAt" in body.data && body.data.updatedAt ? { updatedAt: new Date(body.data.updatedAt) } : {}) },
+        data: decision,
+        include: { provider: { select: { id: true, userId: true, businessName: true, status: true } } },
+      });
+      await tx.notification.create({ data: {
+        userId: updated.provider.userId, type: "MODERATION_DECISION",
+        title: "Venue review", message: `${updated.name}: ${decision.approvalStatus.toLowerCase()}.${decision.rejectionReason ? " " + decision.rejectionReason : ""}`,
+      } });
+      return updated;
     });
 
     res.status(200).json({
       success: true,
-      message: body.data.isActive
+      message: decision.isModerationActive
         ? "Venue activated successfully"
         : "Venue deactivated successfully",
       data: { venue },
@@ -204,6 +214,7 @@ export async function listAdminServices(
     }
 
     const where: Prisma.ServiceWhereInput = {
+      ...(filters.approvalStatus ? { approvalStatus: filters.approvalStatus } : {}),
       ...(filters.isActive !== undefined
         ? { isModerationActive: filters.isActive }
         : {}),
@@ -255,7 +266,7 @@ export async function moderateService(
 ): Promise<void> {
   try {
     const params = serviceParamsSchema.safeParse(req.params);
-    const body = moderationBodySchema.safeParse(req.body);
+    const body = listingDecisionSchema.safeParse(req.body);
 
     if (!params.success || !body.success) {
       res.status(400).json({
@@ -265,27 +276,23 @@ export async function moderateService(
       return;
     }
 
-    const service = await prisma.service.update({
-      where: {
-        id: params.data.serviceId,
-      },
-      data: {
-        isModerationActive: body.data.isActive,
-      },
-      include: {
-        provider: {
-          select: {
-            id: true,
-            businessName: true,
-            status: true,
-          },
-        },
-      },
+    const decision = listingDecision(body.data);
+    const service = await prisma.$transaction(async tx => {
+      const updated = await tx.service.update({
+        where: { id: params.data.serviceId, ...("updatedAt" in body.data && body.data.updatedAt ? { updatedAt: new Date(body.data.updatedAt) } : {}) },
+        data: decision,
+        include: { provider: { select: { id: true, userId: true, businessName: true, status: true } } },
+      });
+      await tx.notification.create({ data: {
+        userId: updated.provider.userId, type: "MODERATION_DECISION",
+        title: "Service review", message: `${updated.name}: ${decision.approvalStatus.toLowerCase()}.${decision.rejectionReason ? " " + decision.rejectionReason : ""}`,
+      } });
+      return updated;
     });
 
     res.status(200).json({
       success: true,
-      message: body.data.isActive
+      message: decision.isModerationActive
         ? "Service activated successfully"
         : "Service deactivated successfully",
       data: { service },
@@ -600,6 +607,104 @@ export async function moderateUserStatus(
       },
     });
   } catch (error) {
+    next(error);
+  }
+}
+
+export async function listAdminVenuePackages(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const filters = parsePagination(req.query);
+    if (!filters) { res.status(400).json({ success: false, message: "Invalid package filters" }); return; }
+    const where: Prisma.VenuePackageWhereInput = {
+      ...(filters.approvalStatus ? { approvalStatus: filters.approvalStatus } : {}),
+      ...(filters.isActive !== undefined ? { isModerationActive: filters.isActive } : {}),
+    };
+    const [rows, total] = await prisma.$transaction([
+      prisma.venuePackage.findMany({
+        where, orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: (filters.page - 1) * filters.limit, take: filters.limit,
+        include: { venue: { include: { provider: true } }, services: { include: { servicePackage: true } } },
+      }),
+      prisma.venuePackage.count({ where }),
+    ]);
+    res.json({ success: true, data: {
+      "venue-packages": rows.map(row => ({ ...row, provider: row.venue.provider })),
+      pagination: pagination(filters.page, filters.limit, total),
+    } });
+  } catch (error) { next(error); }
+}
+
+export async function moderateVenuePackage(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const params = z.strictObject({ packageId: z.uuid() }).safeParse(req.params);
+    const body = listingDecisionSchema.safeParse(req.body);
+    if (!params.success || !body.success) { res.status(400).json({ success: false, message: "Invalid package decision" }); return; }
+    const decision = listingDecision(body.data);
+    const pkg = await prisma.$transaction(async tx => {
+      const updated = await tx.venuePackage.update({
+        where: { id: params.data.packageId, ...("updatedAt" in body.data && body.data.updatedAt ? { updatedAt: new Date(body.data.updatedAt) } : {}) },
+        data: decision, include: { venue: { include: { provider: true } } },
+      });
+      await tx.notification.create({ data: {
+        userId: updated.venue.provider.userId, type: "MODERATION_DECISION",
+        title: "Package review", message: `${updated.name}: ${decision.approvalStatus.toLowerCase()}.${decision.rejectionReason ? " " + decision.rejectionReason : ""}`,
+      } });
+      return updated;
+    });
+    res.json({ success: true, data: { package: { ...pkg, provider: pkg.venue.provider } } });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+      res.status(404).json({ success: false, message: "Package not found or changed; refresh before reviewing" }); return;
+    }
+    next(error);
+  }
+}
+
+export async function listAdminServicePackages(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const filters = parsePagination(req.query);
+    if (!filters) { res.status(400).json({ success: false, message: "Invalid package filters" }); return; }
+    const where: Prisma.ServicePackageWhereInput = {
+      ...(filters.approvalStatus ? { approvalStatus: filters.approvalStatus } : {}),
+      ...(filters.isActive !== undefined ? { isModerationActive: filters.isActive } : {}),
+    };
+    const [rows, total] = await prisma.$transaction([
+      prisma.servicePackage.findMany({
+        where, orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: (filters.page - 1) * filters.limit, take: filters.limit,
+        include: { service: { include: { provider: true } } },
+      }),
+      prisma.servicePackage.count({ where }),
+    ]);
+    res.json({ success: true, data: {
+      "service-packages": rows.map(row => ({ ...row, provider: row.service.provider })),
+      pagination: pagination(filters.page, filters.limit, total),
+    } });
+  } catch (error) { next(error); }
+}
+
+export async function moderateServicePackage(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const params = z.strictObject({ packageId: z.uuid() }).safeParse(req.params);
+    const body = listingDecisionSchema.safeParse(req.body);
+    if (!params.success || !body.success) { res.status(400).json({ success: false, message: "Invalid package decision" }); return; }
+    const decision = listingDecision(body.data);
+    const pkg = await prisma.$transaction(async tx => {
+      const updated = await tx.servicePackage.update({
+        where: { id: params.data.packageId, ...("updatedAt" in body.data && body.data.updatedAt ? { updatedAt: new Date(body.data.updatedAt) } : {}) },
+        data: decision, include: { service: { include: { provider: true } } },
+      });
+      await tx.notification.create({ data: {
+        userId: updated.service.provider.userId, type: "MODERATION_DECISION",
+        title: "Package review", message: `${updated.name}: ${decision.approvalStatus.toLowerCase()}.${decision.rejectionReason ? " " + decision.rejectionReason : ""}`,
+      } });
+      return updated;
+    });
+    res.json({ success: true, data: { package: { ...pkg, provider: pkg.service.provider } } });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+      res.status(404).json({ success: false, message: "Package not found or changed; refresh before reviewing" }); return;
+    }
     next(error);
   }
 }

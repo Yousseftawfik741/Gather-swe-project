@@ -1,3 +1,4 @@
+import { pendingApproval } from "../utils/listing-approval";
 
 import type { Response, NextFunction } from "express";
 import { prisma } from "../config/database";
@@ -109,13 +110,14 @@ export async function createServicePackage(
     const servicePackage = await prisma.servicePackage.create({
       data: {
         ...body.data,
+        ...pendingApproval,
         serviceId: service.id,
       },
     });
 
     res.status(201).json({
       success: true,
-      message: "Service package created successfully",
+      message: "Service package submitted for approval",
       data: { package: servicePackage },
     });
   } catch (error) {
@@ -158,7 +160,7 @@ export async function updateServicePackage(
           providerId: req.providerId!,
         },
       },
-      data: body.data,
+      data: { ...body.data, ...pendingApproval },
     });
 
     if (result.count === 0) {
@@ -177,7 +179,7 @@ export async function updateServicePackage(
 
     res.status(200).json({
       success: true,
-      message: "Service package updated successfully",
+      message: "Service package updated and submitted for approval",
       data: { package: servicePackage },
     });
   } catch (error) {

@@ -300,7 +300,8 @@ export async function createBookingInTransaction(
         where: {
           id: input.venuePackageId,
           venueId: venue.id,
-          isActive: true
+          isActive: true,
+          isModerationActive: true
         },
         include: {
           services: {
@@ -340,6 +341,7 @@ export async function createBookingInTransaction(
 
         if (
           !servicePackage.isActive ||
+          !servicePackage.isModerationActive ||
           !service.isActive ||
           !service.isModerationActive ||
           service.providerId !== venue.providerId ||
@@ -419,6 +421,7 @@ export async function createBookingInTransaction(
     where: {
       id: input.servicePackageId,
       isActive: true,
+      isModerationActive: true,
       service: {
         isActive: true,
         isModerationActive: true,

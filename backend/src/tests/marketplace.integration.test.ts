@@ -156,6 +156,7 @@ describe("Marketplace integration", () => {
       adminUserId,
     ].filter((id): id is string => Boolean(id));
 
+    await prisma.notification.deleteMany({ where: { userId: { in: userIds } } });
     await prisma.user.deleteMany({
       where: {
         id: {
@@ -195,7 +196,9 @@ describe("Marketplace integration", () => {
 
     providerId = provider.id;
 
-    assert.equal(provider.status, "APPROVED");
+    assert.equal(provider.status, "PENDING");
+    assert.equal((await request(app).post("/api/venues").set("Cookie", `accessToken=${providerToken}`).send(venueData)).status, 403);
+    assert.equal((await request(app).patch(`/api/providers/${providerId}/status`).set("Cookie", `accessToken=${adminToken}`).send({ status: "APPROVED" })).status, 200);
     assert.equal(provider.businessName, "Gather Test Business");
   });
 
@@ -334,6 +337,9 @@ describe("Marketplace integration", () => {
     assert.equal(response.body.data.venue.name, venueData.name);
 
     venueId = response.body.data.venue.id;
+    assert.equal(response.body.data.venue.approvalStatus, "PENDING");
+    assert.equal((await request(app).get(`/api/venues/${venueId}`)).status, 404);
+    assert.equal((await request(app).patch(`/api/admin/venues/${venueId}/status`).set("Cookie", `accessToken=${adminToken}`).send({ status: "APPROVED" })).status, 200);
   });
 
   it("rejects invalid venue data", async () => {

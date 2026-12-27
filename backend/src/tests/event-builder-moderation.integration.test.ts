@@ -106,6 +106,9 @@ test("Marketplace moderation and Event Builder", async (t) => {
     const createdPackage = await call("POST", packagesPath, packageInput, providerCookie);
     assert.equal(createdPackage.status, 201);
     const venuePackageId: string = createdPackage.body.data.id;
+    assert.equal(createdPackage.body.data.approvalStatus, "PENDING");
+    assert.equal((await call("GET", packagesPath, undefined, null)).body.data.length, 0);
+    await prisma.venuePackage.update({ where: { id: venuePackageId }, data: { approvalStatus: "APPROVED", isModerationActive: true } });
     const packagePath = packagesPath + "/" + venuePackageId;
     const interval = { startAt: new Date(start), endAt: new Date(end) };
     const setVenue = (isModerationActive: boolean) => prisma.venue.update({ where: { id: venueId }, data: { isModerationActive } });

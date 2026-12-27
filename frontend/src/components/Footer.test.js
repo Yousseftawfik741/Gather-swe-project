@@ -288,9 +288,14 @@ describe('Footer navigation', () => {
 });
 
 test.each([
-  ['Gather Partners', '/partner/login'],
-  ['Staff Access', '/admin/login']
+  ['Gather Partners', '/partner/login']
 ])('links %s to its separate login portal', (name, destination) => {
   renderNavigation();
   expect(getFooterLink(name)).toHaveAttribute('href', destination);
+});
+
+
+test('does not expose the administrator login in the public footer', () => {
+  renderNavigation();
+  expect(screen.queryByRole('link', { name: 'Staff Access' })).not.toBeInTheDocument();
 });

@@ -143,6 +143,8 @@ describe("Admin moderation integration", () => {
   after(async () => {
     try {
       if (databaseVerified) {
+        await prisma.venuePackageService.deleteMany({ where: { venuePackage: { venueId: { in: venueIds } } } });
+        await prisma.venuePackage.deleteMany({ where: { venueId: { in: venueIds } } });
         await prisma.servicePackage.deleteMany({
           where: { serviceId: { in: serviceIds } },
         });
@@ -163,6 +165,7 @@ describe("Admin moderation integration", () => {
           where: { id: providerId },
         });
 
+        await prisma.notification.deleteMany({ where: { userId: { in: userIds } } });
         await prisma.user.deleteMany({
           where: { id: { in: userIds } },
         });
@@ -517,4 +520,75 @@ describe("Admin moderation integration", () => {
       assert.equal(response.status, 404);
     });
   });
+  it("reviews new listings and both package types, prevents bypass and notifies providers", async () => {
+    const owner = cookie(providerUserId);
+    const admin = cookie(adminId);
+    const venueResponse = await request(app).post("/api/venues").set("Cookie", owner).send({
+      name: "New approval venue", description: "A new wedding venue for review",
+      type: "WEDDING_HALL", supportedEventTypes: ["WEDDING"], address: "Test address",
+      city: "Cairo", capacity: 50, price: 5000, currency: "EGP",
+    });
+    assert.equal(venueResponse.status, 201);
+    const venue = venueResponse.body.data.venue;
+    venueIds.push(venue.id);
+    assert.equal(venue.approvalStatus, "PENDING");
+    assert.equal((await request(app).get(`/api/venues/${venue.id}`)).status, 404);
+    assert.equal((await request(app).patch(`/api/venues/${venue.id}/reactivate`).set("Cookie", owner)).status, 200);
+    assert.equal((await request(app).get(`/api/venues/${venue.id}`)).status, 404);
+
+    const serviceResponse = await request(app).post("/api/services").set("Cookie", owner).send({
+      name: "New approval service", description: "A photography service for review",
+      category: "PHOTOGRAPHY", supportedEventTypes: ["WEDDING"], price: 1000, currency: "EGP",
+    });
+    assert.equal(serviceResponse.status, 201);
+    const service = serviceResponse.body.data.service;
+    serviceIds.push(service.id);
+    assert.equal(service.approvalStatus, "PENDING");
+
+    const servicePackageResponse = await request(app).post(`/api/services/${service.id}/packages`).set("Cookie", owner).send({
+      name: "Photography package for review", price: 1000, currency: "EGP", durationMinutes: 60,
+    });
+    assert.equal(servicePackageResponse.status, 201);
+    const servicePackage = servicePackageResponse.body.data.package;
+    assert.equal(servicePackage.approvalStatus, "PENDING");
+
+    const venuePackageResponse = await request(app).post(`/api/venues/${venue.id}/packages`).set("Cookie", owner).send({
+      name: "Venue package for review", price: "7000", servicePackageIds: [servicePackage.id],
+    });
+    assert.equal(venuePackageResponse.status, 201);
+    const venuePackage = venuePackageResponse.body.data;
+    assert.equal(venuePackage.approvalStatus, "PENDING");
+
+    for (const [kind, id] of [["venues", venue.id], ["services", service.id], ["venue-packages", venuePackage.id], ["service-packages", servicePackage.id]]) {
+      const path = `/api/admin/${kind}/${id}/status`;
+      assert.equal((await request(app).patch(path).set("Cookie", owner).send({ status: "APPROVED" })).status, 403);
+      const queue = await request(app).get(`/api/admin/${kind}?approvalStatus=PENDING`).set("Cookie", admin);
+      assert.equal(queue.status, 200);
+      assert.ok(queue.body.data[kind].some((item: { id: string }) => item.id === id));
+      assert.equal((await request(app).patch(path).set("Cookie", admin).send({ status: "REJECTED" })).status, 400);
+      assert.equal((await request(app).patch(path).set("Cookie", admin).send({ status: "REJECTED", reason: "Clarify listing details" })).status, 200);
+      const rejected = await request(app).get(`/api/admin/${kind}?approvalStatus=REJECTED`).set("Cookie", admin);
+      assert.ok(rejected.body.data[kind].some((item: { id: string; rejectionReason: string }) => item.id === id && item.rejectionReason === "Clarify listing details"));
+      assert.equal((await request(app).patch(path).set("Cookie", admin).send({ status: "APPROVED" })).status, 200);
+    }
+
+    assert.equal((await request(app).get(`/api/venues/${venue.id}`)).status, 200);
+    const services = await request(app).get("/api/services");
+    assert.ok(services.body.data.services.find((row: { id: string }) => row.id === service.id).packages.some((pkg: { id: string }) => pkg.id === servicePackage.id));
+    const packages = await request(app).get(`/api/venues/${venue.id}/packages`);
+    assert.ok(packages.body.data.some((pkg: { id: string }) => pkg.id === venuePackage.id));
+
+    const edited = await request(app).patch(`/api/services/${service.id}/packages/${servicePackage.id}`).set("Cookie", owner).send({ price: 1100 });
+    assert.equal(edited.status, 200);
+    assert.equal(edited.body.data.package.approvalStatus, "PENDING");
+    assert.equal((await request(app).get(`/api/venues/${venue.id}/packages`)).body.data.length, 0);
+    const visibleServices = await request(app).get("/api/services");
+    assert.equal(visibleServices.body.data.services.find((row: { id: string }) => row.id === service.id).packages.length, 0);
+    const image = await request(app).post(`/api/venues/${venue.id}/images`).set("Cookie", owner).send({ url: "https://example.com/review.jpg", isPrimary: true });
+    assert.equal(image.status, 201);
+    assert.equal((await request(app).get(`/api/venues/${venue.id}`)).status, 404);
+    const notices = await prisma.notification.findMany({ where: { userId: providerUserId, type: "MODERATION_DECISION" } });
+    assert.ok(notices.some(notice => notice.message.includes("Clarify listing details")));
+  });
+
 });

@@ -5,6 +5,10 @@ import { authenticateToken } from "../middleware/auth.middleware";
 import { requireRole } from "../middleware/marketplace.middleware";
 import {
   listAdminVenues,
+  listAdminVenuePackages,
+  moderateVenuePackage,
+  listAdminServicePackages,
+  moderateServicePackage,
   moderateVenue,
   listAdminServices,
   moderateService,
@@ -22,6 +26,11 @@ router.patch("/venues/:venueId/status", moderateVenue);
 
 router.get("/services", listAdminServices);
 router.patch("/services/:serviceId/status", moderateService);
+
+router.get("/venue-packages", listAdminVenuePackages);
+router.patch("/venue-packages/:packageId/status", moderateVenuePackage);
+router.get("/service-packages", listAdminServicePackages);
+router.patch("/service-packages/:packageId/status", moderateServicePackage);
 
 router.get("/users", listAdminUsers);
 router.get("/users/:userId", getAdminUser);

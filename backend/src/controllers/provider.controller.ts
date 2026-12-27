@@ -255,7 +255,8 @@ export async function updateProviderStatus(
       return;
     }
 
-    const provider = await prisma.provider.update({
+    const provider = await prisma.$transaction(async tx => {
+      const updated = await tx.provider.update({
       where: {
         id: existing.id,
         status: existing.status,
@@ -270,7 +271,18 @@ export async function updateProviderStatus(
       },
       data: {
         status: targetStatus,
+        rejectionReason: targetStatus === "REJECTED" ? parsed.data.reason ?? "Application rejected" : null,
       },
+    });
+      if (existing.status !== targetStatus) {
+        await tx.notification.create({ data: {
+          userId: updated.userId,
+          type: "MODERATION_DECISION",
+          title: "Provider application",
+          message: `Your provider status is ${targetStatus.toLowerCase()}.${updated.rejectionReason ? " " + updated.rejectionReason : ""}`,
+        } });
+      }
+      return updated;
     });
 
     res.status(200).json({
@@ -328,6 +340,7 @@ export async function getPublicProvider(
         venues: {
           where: {
             isActive: true,
+            isModerationActive: true,
           },
           select: {
             id: true,
@@ -341,6 +354,7 @@ export async function getPublicProvider(
         services: {
           where: {
             isActive: true,
+            isModerationActive: true,
           },
           select: {
             id: true,

@@ -146,6 +146,9 @@ test("Venue Package HTTP API", async (t) => {
       assert.equal(created.body.data.currency, "EGP");
       assert.equal(created.body.data.price, "6500.25");
       assert.equal(created.body.data.services[0].servicePackageId, packageA);
+      assert.equal(created.body.data.approvalStatus, "PENDING");
+      assert.equal((await call("GET", packagesPath, undefined, null)).body.data.length, 0);
+      await prisma.venuePackage.update({ where: { id }, data: { approvalStatus: "APPROVED", isModerationActive: true } });
       const list = await call("GET", packagesPath, undefined, null);
       assert.equal(list.status, 200);
       assert.equal(list.body.data.length, 1);

@@ -25,7 +25,7 @@ function listingValid(listing) {
   return listing && typeof listing.id === 'string' && typeof listing.name === 'string' && typeof listing.isModerationActive === 'boolean' && typeof listing.isActive === 'boolean';
 }
 export async function getAdminRecords(kind, filters = {}, signal) {
-  if (!['providers', 'users', 'venues', 'services'].includes(kind)) invalid('Invalid administrative section.');
+  if (!['providers', 'users', 'venues', 'services', 'venue-packages', 'service-packages'].includes(kind)) invalid('Invalid administrative section.');
   const page = filters.page ?? 1;
   const limit = filters.limit ?? 12;
   if (!Number.isSafeInteger(page) || page < 1 || page > 100000 || !Number.isSafeInteger(limit) || limit < 1 || limit > 50) invalid('Invalid pagination.');
@@ -33,6 +33,10 @@ export async function getAdminRecords(kind, filters = {}, signal) {
   if (kind !== 'providers' && filters.isActive) {
     if (!['true', 'false'].includes(filters.isActive)) invalid('Invalid status filter.');
     query.set('isActive', filters.isActive);
+  }
+  if (kind !== 'providers' && kind !== 'users' && filters.approvalStatus) {
+    if (!['PENDING', 'APPROVED', 'REJECTED'].includes(filters.approvalStatus)) invalid('Invalid approval filter.');
+    query.set('approvalStatus', filters.approvalStatus);
   }
   if (kind === 'users') {
     if (filters.role) {
@@ -65,15 +69,19 @@ export async function setAdminAccountStatus(user, isActive) {
   if (!userValid(updated) || updated.id !== user.id || updated.isActive !== isActive) throw new ApiError('Account status could not be confirmed.', 0);
   return updated;
 }
-export async function setAdminProviderStatus(provider, status) {
+export async function setAdminProviderStatus(provider, status, reason) {
   if (!providerValid(provider) || !PROVIDER_TRANSITIONS[provider.status].includes(status)) invalid('Invalid provider status transition.');
-  const updated = data(await apiRequest('/providers/' + identifier(provider.id) + '/status', { method: 'PATCH', body: { status } })).provider;
+  const updated = data(await apiRequest('/providers/' + identifier(provider.id) + '/status', { method: 'PATCH', body: { status, ...(reason ? { reason } : {}) } })).provider;
   if (!providerValid(updated) || updated.id !== provider.id || updated.status !== status) throw new ApiError('Provider decision could not be confirmed.', 0);
   return updated;
 }
-export async function setAdminListingStatus(kind, listing, isActive) {
-  if (!['venues', 'services'].includes(kind) || !listingValid(listing) || typeof isActive !== 'boolean') invalid('Invalid moderation request.');
-  const updated = data(await apiRequest('/admin/' + kind + '/' + identifier(listing.id) + '/status', { method: 'PATCH', body: { isActive } }))[kind === 'venues' ? 'venue' : 'service'];
-  if (!listingValid(updated) || updated.id !== listing.id || updated.isModerationActive !== isActive) throw new ApiError('Moderation decision could not be confirmed.', 0);
+export async function setAdminListingStatus(kind, listing, status, reason) {
+  if (!['venues', 'services', 'venue-packages', 'service-packages'].includes(kind) || !listingValid(listing) || (typeof status !== 'boolean' && !['APPROVED', 'REJECTED'].includes(status))) invalid('Invalid moderation request.');
+  if (status === 'REJECTED' && !String(reason || '').trim()) invalid('Enter a rejection reason.');
+  const body = typeof status === 'boolean' ? { isActive: status } : { status, ...(reason ? { reason } : {}), ...(listing.updatedAt ? { updatedAt: listing.updatedAt } : {}) };
+  const key = kind === 'venues' ? 'venue' : kind === 'services' ? 'service' : 'package';
+  const updated = data(await apiRequest('/admin/' + kind + '/' + identifier(listing.id) + '/status', { method: 'PATCH', body }))[key];
+  const active = status === true || status === 'APPROVED';
+  if (!listingValid(updated) || updated.id !== listing.id || updated.isModerationActive !== active) throw new ApiError('Moderation decision could not be confirmed.', 0);
   return updated;
 }

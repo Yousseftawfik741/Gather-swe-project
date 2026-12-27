@@ -174,7 +174,8 @@ async function getBookedIntervals(
         where: {
           id: servicePackageId,
           serviceId: resourceId,
-          isActive: true
+          isActive: true,
+          isModerationActive: true
         },
         select: {
           id: true
