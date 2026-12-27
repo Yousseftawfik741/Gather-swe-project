@@ -41,7 +41,15 @@ describe("Marketplace integration", () => {
     currency: "EGP",
   };
 
+  let databaseVerified = false;
+
   before(async () => {
+    const url = new URL(process.env.DATABASE_URL ?? '');
+    assert.equal(url.hostname, 'localhost');
+    assert.equal(url.pathname, '/gather_pr16_test');
+    assert.ok(['5432', '5433'].includes(url.port || '5432'));
+    databaseVerified = true;
+
     process.env.JWT_SECRET = "GatherDevelopmentTestSecret123456789!";
 
     const otherProviderUser = await prisma.user.create({
@@ -105,6 +113,8 @@ describe("Marketplace integration", () => {
   });
 
   after(async () => {
+    if (!databaseVerified) return;
+
     if (providerId) {
       await prisma.venueImage.deleteMany({
         where: { venue: { providerId } },

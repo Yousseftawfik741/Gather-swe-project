@@ -116,7 +116,7 @@ describe("External Venue Integration", () => {
     if (
       databaseUrl.hostname !== "localhost" ||
       databaseUrl.pathname !== "/gather_pr16_test" ||
-      (databaseUrl.port || "5432") !== "5432"
+      !["5432", "5433"].includes(databaseUrl.port || "5432")
     ) {
       throw new Error(
         "Tests must use the local test database"

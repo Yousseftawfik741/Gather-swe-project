@@ -339,6 +339,23 @@ describe("Provider management integration", () => {
     assert.equal(response.status, 409);
   });
 
+  it('prevents customer conversion through the retired provider endpoint', async () => {
+    const response = await request(app).post('/api/providers').set('Cookie', cookie(customerId)).send({ businessName: 'Invalid Provider' });
+    assert.equal(response.status, 403);
+    assert.equal(await prisma.provider.findUnique({ where: { userId: customerId } }), null);
+    assert.equal((await prisma.user.findUniqueOrThrow({ where: { id: customerId } })).role, 'CUSTOMER');
+  });
+
+  it('authenticates registered providers only through the partner login portal', async () => {
+    const credentials = { email: registrationEmail, password: 'ProviderTestPassword123!' };
+    const response = await request(app).post('/api/auth/partner/login').send(credentials);
+    assert.equal(response.status, 200);
+    assert.equal(response.body.data.user.role, 'PROVIDER');
+    for (const path of ['/api/auth/login', '/api/auth/admin/login']) {
+      assert.equal((await request(app).post(path).send(credentials)).status, 401);
+    }
+  });
+
   it("rejects provider registration by an administrator through the retired endpoint", async () => {
     const response = await request(app)
       .post("/api/providers")
