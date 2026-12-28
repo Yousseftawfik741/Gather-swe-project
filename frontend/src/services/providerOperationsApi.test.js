@@ -1,5 +1,5 @@
 import apiRequest from './api';
-import { getProviderBookings, decideBooking, decideCancellation, getProviderListingReviews, getNotifications, getUnreadNotificationCount, markNotificationRead, markAllNotificationsRead } from './providerOperationsApi';
+import { getProviderBookings, decideBooking, completeBooking, decideCancellation, getProviderListingReviews, getNotifications, getUnreadNotificationCount, markNotificationRead, markAllNotificationsRead } from './providerOperationsApi';
 
 jest.mock('./api', () => ({ ...jest.requireActual('./api'), __esModule: true, default: jest.fn() }));
 
@@ -23,6 +23,15 @@ test('sends booking acceptance decision', async () => {
 test('rejects unsupported status', async () => {
   await expect(decideBooking('b1', 'COMPLETED')).rejects.toThrow('Invalid');
   expect(apiRequest).not.toHaveBeenCalled();
+});
+test('marks a booking as completed', async () => {
+  apiRequest.mockResolvedValue({ success: true, data: { booking: { id: 'b1', status: 'COMPLETED' } } });
+  await completeBooking('b1');
+  expect(apiRequest).toHaveBeenCalledWith('/bookings/provider/b1/complete', { method: 'PATCH' });
+});
+test('rejects an unconfirmed booking completion', async () => {
+  apiRequest.mockResolvedValue({ success: true, data: { booking: { id: 'b1', status: 'CONFIRMED' } } });
+  await expect(completeBooking('b1')).rejects.toThrow('could not be confirmed');
 });
 test('sends cancellation approval with response', async () => {
   apiRequest.mockResolvedValue({ success: true, data: { cancellation: { id: 'c1', bookingId: 'b1', status: 'COMPLETED' } } });

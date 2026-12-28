@@ -155,7 +155,6 @@ function Venues() {
   const [guestCount, setGuestCount] = useState(initialFilters.guestCount);
   const [eventDate, setEventDate] = useState(initialFilters.date);
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [viewMode, setViewMode] = useState('list');
   const [sortBy, setSortBy] = useState('recommended');
 
   const occasion = normalizeText(searchParams.get('occasion'));
@@ -634,37 +633,10 @@ function Venues() {
                   <option value="capacity">Largest Capacity</option>
                 </select>
               </label>
-
-              <div className="venues-view-toggle">
-                <button
-                  type="button"
-                  className={viewMode === 'list' ? 'active' : ''}
-                  onClick={() => setViewMode('list')}
-                  aria-pressed={viewMode === 'list'}
-                >
-                  List
-                </button>
-                <button
-                  type="button"
-                  className={viewMode === 'map' ? 'active' : ''}
-                  onClick={() => setViewMode('map')}
-                  aria-pressed={viewMode === 'map'}
-                >
-                  Map
-                </button>
-              </div>
             </div>
           </div>
 
-          {viewMode === 'map' ? (
-            <div className="venues-map-placeholder">
-              <h3>Venue map coming soon</h3>
-              <p>Map discovery will be available when location integration is connected.</p>
-              <button type="button" onClick={() => setViewMode('list')}>
-                Return to list
-              </button>
-            </div>
-          ) : filteredVenues.length === 0 ? (
+          {filteredVenues.length === 0 ? (
             <div className="venues-empty">
               <h3>No venues found</h3>
               <p>Try adjusting your search or changing your filters.</p>

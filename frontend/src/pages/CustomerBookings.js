@@ -7,6 +7,7 @@ import {
 import { Link, useParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import BookingReview from '../components/BookingReview';
 import {
   getCustomerBookings,
   getCustomerBooking,
@@ -910,6 +911,10 @@ function BookingDetails({ bookingId }) {
         <div className="gather-bookings-details-grid">
           <div className="gather-bookings-column">
             <BookingOverview booking={booking} />
+
+            {booking.status === 'COMPLETED' && (
+              <BookingReview key={booking.id} booking={booking} />
+            )}
 
             <CancellationHistory cancellations={cancellations} />
 

@@ -113,6 +113,27 @@ describe('CustomerBookings', () => {
     ).toHaveAttribute('href', `/bookings/${bookingId}`);
   });
 
+  test('offers a review only for a completed booking', async () => {
+    const view = renderDetails();
+
+    await screen.findByRole('heading', { name: 'Booking details' });
+    expect(screen.queryByRole('heading', { name: 'Leave a review' })).not.toBeInTheDocument();
+    view.unmount();
+
+    getCustomerBooking.mockResolvedValue({ ...booking, status: 'COMPLETED' });
+    getBookingPaymentStatus.mockResolvedValue({
+      ...payment,
+      bookingStatus: 'COMPLETED',
+      canPayFull: false,
+      canPayDeposit: false
+    });
+    renderDetails();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Leave a review' })
+    ).toBeInTheDocument();
+  });
+
   test('opens an individual booking', async () => {
     renderBookings();
 
