@@ -9,11 +9,11 @@
 | Youssef Tawfik | Frontend accounts, discovery, event workspace and checkout | TC-61 to TC-78, TC-101 | 19 |
 | Mohamed Mostafa | Venues, services, provider and administrator pages | TC-79 to TC-96, TC-99, TC-100 | 20 |
 
-Of the 101 documented cases, 95 are linked to automated tests on main, 2 are checked by pipeline steps, 3 are planned cases awaiting the corresponding code merge (TC-97, TC-98 and TC-101), and TC-38 is a manual test that **has not been run yet**.
+Of the 101 documented cases, 98 are linked to automated tests on main, 2 are checked by pipeline steps, and TC-38 is a manual test that **has not been run yet**.
 
-**Evidence for "Pass":** [GitHub Actions run 52331907615](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52331907615) on commit `bf85fe3`, 28 December 2026. The complete backend and frontend test suites passed in that run. TC-99 and TC-100 are merged in PR #114. [Run 52391863997](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52391863997) on `42afd16` passed backend CI, 108 frontend suites / 2,347 frontend regression tests and the additional live-only regression (4 suites / 13 tests). TC-97, TC-98 and TC-101 remain pending until their code and tests are merged. The public marketplace verification passed for 20 venues, 110 services and 330 service packages; this does not constitute TC-38.
+**Evidence for "Pass":** [GitHub Actions run 52331907615](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52331907615) on commit `bf85fe3`, 28 December 2026. The complete backend and frontend test suites passed in that run. TC-99 and TC-100 are merged in PR #114. [Run 52391863997](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52391863997) on `42afd16` passed backend CI, 108 frontend suites / 2,347 frontend regression tests and the additional live-only regression (4 suites / 13 tests). TC-97, TC-98 and TC-101 are now merged in `13a88b8`. Local verification passed all five booking-completion integration tests, 111 targeted frontend tests across eight suites, backend typecheck and frontend production build. [Run 52405294438](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52405294438) passed backend CI and all 109 frontend regression suites / 2,348 tests, the additional 4 suites / 13 live-only regression tests, and frontend production build. The public marketplace verification passed for 20 venues, 110 services and 330 service packages; this does not constitute TC-38.
 
-The member listed is responsible for the area. The cases are a selection. The latest GitHub frontend regression has 108 passing test suites.
+The member listed is responsible for the area. The cases are a selection. The latest GitHub frontend regression has 109 passing test suites.
 
 ### How to run the tests
 
@@ -73,8 +73,8 @@ TC-01 to TC-38 keep the numbers used in the project report.
 | TC-36 | NFR-12 | Check types and build the backend | No errors | CI pipeline. Steps: npm run build, npm run typecheck | Pass |
 | TC-37 | FR-49 | Send a table over capacity, or one guest at two tables | Seating plan is rejected | [event-seating.validator](../../backend/src/tests/event-seating.validator.test.ts): rejects over-capacity tables | Pass |
 | TC-38 | FR-51 | Complete the three journeys in section 3 on the live website | Every step works | Manual, section 3 | **Not run yet** |
-| TC-97 | FR-13 | Provider completes a booking after the event ended | Booking becomes completed once, and the customer can review it | Booking completion integration test, planned | Pending merge |
-| TC-98 | FR-13 | Provider completes a booking before the event ended | Request is refused | Booking completion integration test, planned | Pending merge |
+| TC-97 | FR-13 | Provider completes a booking after the event ended | Booking becomes completed once, and the customer can review it | [booking-completion.integration](../../backend/src/tests/booking-completion.integration.test.ts): completes a booking once, then lets the customer review it | Pass (local) |
+| TC-98 | FR-13 | Provider completes a booking before the event ended | Request is refused | [booking-completion.integration](../../backend/src/tests/booking-completion.integration.test.ts): refuses completion before the event has ended | Pass (local) |
 
 ### 2.2 Omar Hatem: accounts, marketplace, approval and payments
 
@@ -125,7 +125,7 @@ TC-01 to TC-38 keep the numbers used in the project report.
 | TC-76 | FR-35 | Customer tries to pay before the provider confirms | Payment is not offered | [CustomerBookings](../../frontend/src/pages/CustomerBookings.test.js): does not allow payment before provider approval | Pass |
 | TC-77 | FR-38 | Return from checkout | Success shows only after the server confirms it | [CustomerBookings](../../frontend/src/pages/CustomerBookings.test.js): displays successful payment only after server confirmation | Pass |
 | TC-78 | FR-33 | Request a cancellation | It is sent only after the customer confirms | [CustomerBookings](../../frontend/src/pages/CustomerBookings.test.js): submits a cancellation request after explicit confirmation | Pass |
-| TC-101 | FR-50 | Customer opens the notifications page and marks one as read | Own notifications appear and the change is confirmed | Customer notifications frontend test, planned | Pending merge |
+| TC-101 | FR-50 | Customer opens the notifications page and marks one as read | Own notifications appear and the change is confirmed | [CustomerNotifications](../../frontend/src/pages/CustomerNotifications.test.js): shows the customer’s own notifications and marks one as read | Pass (local) |
 
 ### 2.4 Mohamed Mostafa: venues, services, provider and administrator pages
 

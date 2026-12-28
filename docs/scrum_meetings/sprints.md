@@ -93,3 +93,13 @@ Each pull request is counted once, for the member who opened it. Two contain wor
 - The first hosting setup was replaced by Azure Container Apps on 27 December.
 - The GitHub deploy step failed on 28 December and subsequently passed in [run 13](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52340747440).
 - Public marketplace verification passed. The latest main frontend regression passed 108 suites / 2,347 tests, and backend CI passed ([run 16](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52391863997)). Final live integration and TC-38 remain pending.
+
+## Post-sprint final integration (29 December 2026)
+
+| Contributor | Work integrated on main | Evidence |
+|---|---|---|
+| Youssef | Customer notification page, account navigation, Gather page title and frontend test | [13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8) |
+| Yasmin | Provider booking completion, review retrieval, five integration tests and booking API documentation | [13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8) |
+| Omar | Integrated both supplied change sets, preserving existing frontend work | [13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8) |
+
+Local validation: five booking completion tests, 111 targeted frontend tests, backend typecheck and frontend production build passed. [GitHub CI run 52405294438](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52405294438) passed backend CI, all 109 frontend regression suites / 2,348 tests, 4 additional live-only suites / 13 tests, and frontend production build. Final deployment and manual acceptance remain pending.

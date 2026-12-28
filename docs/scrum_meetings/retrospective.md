@@ -20,9 +20,9 @@ These facts come from GitHub. They are starting points, not the team's conclusio
 
 | Question | Omar | Yasmin | Youssef | Mohamed |
 |---|---|---|---|---|
-| What went well? | Draft for confirmation: team integration, verified release and public marketplace | _to fill in_ | _to fill in_ | Completed venue marketplace and real API integration. PR #112 passed 105 suites and 2,325 tests locally, the production build and both PR CI checks. PR #114 is merged with CI passing. |
-| What was difficult? | Draft for confirmation: regression stability, authorization and Azure release permissions | _to fill in_ | _to fill in_ | Aligning frontend with changing backend contracts, roles and moderation. Resolved the final 99 frontend regression failures. |
-| What would you change? | Proposed: agree API contracts and validate deployment settings earlier | _to fill in_ | _to fill in_ | Proposed, pending Mohamed’s personal confirmation: coordinate API contracts earlier, run full regression before integration and integrate smaller changes regularly. |
+| What went well? | Draft for confirmation: team integration, verified release and public marketplace | _to fill in_ | Built React discovery, service marketplace, event builder and customer account workflows; 203/203 targeted regression tests passed and the approved Azure deployment was verified. | Completed venue marketplace and real API integration. PR #112 passed 105 suites and 2,325 tests locally, the production build and both PR CI checks. PR #114 is merged with CI passing. |
+| What was difficult? | Draft for confirmation: regression stability, authorization and Azure release permissions | _to fill in_ | Evolving API contracts, regression failures, Azure configuration, secure Neon connectivity and marketplace approval workflow. | Aligning frontend with changing backend contracts, roles and moderation. Resolved the final 99 frontend regression failures. |
+| What would you change? | Proposed: agree API contracts and validate deployment settings earlier | _to fill in_ | Run CI and integration tests earlier and more frequently, agree API contracts and test data sooner, and plan deployment and marketplace data responsibilities earlier. (Youssef’s supplied draft; confirm before submission.) | Proposed, pending Mohamed’s personal confirmation: coordinate API contracts earlier, run full regression before integration and integrate smaller changes regularly. |
 
 ## Agreed improvements
 
