@@ -1,117 +1,251 @@
-# Gather — Event Planning & Booking
 
-Gather brings event customers, independent service providers, venue owners, and administrators together. Customers can discover published listings, plan events, request bookings, manage guests and budgets, and pay through Paymob's test integration.
+# Gather — Event Planning & Booking Platform
 
-- [GitHub project board](https://github.com/users/Yousseftawfik741/projects/1)
-- [Milestones](https://github.com/Yousseftawfik741/Gather-swe-project/milestones)
+Gather is a full-stack event planning and booking platform that connects customers, venue owners, service providers and administrators through a unified marketplace.
 
-Deployment is currently paused pending GitHub Student Developer Pack approval, hosting selection and final acceptance testing.
+## Live Website
 
-## Team and responsibilities
+[Open Gather](https://gather-app-spain.politefield-af240def.spaincentral.azurecontainerapps.io)
 
-| Member | Main area |
+## Project Features
+
+### Customer
+- Customer registration and authentication
+- Venue and service discovery
+- Occasion-based search and filtering
+- Event planning and management
+- Venue and service bookings
+- Budget and expense tracking
+- Guest management and invitations
+- RSVP management and QR check-in
+- Seating plan management
+- Favorites, reviews and notifications
+- Paymob sandbox payment integration
+
+### Provider
+- Independent provider registration
+- Administrator approval workflow
+- Provider dashboard
+- Venue and service management
+- Package management
+- Availability scheduling
+- Booking management
+- Notifications and business profiles
+
+### Administrator
+- Dedicated administrator authentication
+- User management
+- Provider approval and moderation
+- Marketplace listing and package approval
+- Account activation and deactivation
+- Review moderation
+- Booking and platform oversight
+
+## Technology Stack
+
+| Layer | Technology |
 |---|---|
-| Omar Hatem | Team leadership, backend authentication, marketplace, authorization, payments |
-| Youssef Tawfik | Customer frontend, event planning, frontend integration |
-| Mohamed Mostafa | Provider and administrator frontend, venue/service interfaces |
-| Yasmin Abdelaziz | Event, booking, budgeting and guest-management backend |
+| Frontend | React, JavaScript, React Router |
+| Backend | Node.js, Express, TypeScript |
+| Database | PostgreSQL 17 |
+| ORM | Prisma |
+| Authentication | JWT, HTTP-only cookies |
+| Password Hashing | Argon2id |
+| Validation | Zod |
+| Security | Helmet, CORS, role-based authorization, rate limiting |
+| Payments | Paymob Sandbox |
+| Testing | Jest, React Testing Library, Supertest, Node.js Test Runner |
+| Containerization | Docker |
+| Hosting | Azure Container Apps |
+| Container Registry | Azure Container Registry |
+| Production Database | Neon PostgreSQL |
+| CI/CD | GitHub Actions |
 
-## Architecture
+## System Architecture
 
-React (Create React App), React Router, Express, TypeScript, PostgreSQL, Prisma, JWT authentication, Argon2 password hashing and Paymob. The frontend authenticates using HTTP-only cookies. The frontend communicates with the Express REST API, backed by PostgreSQL. Production hosting is pending selection. Marketplace records are supplied by the backend database. No sample catalog is seeded.
-
-## Local installation
-
-Install Node.js 22, npm and PostgreSQL 17. Clone the repository and check out the latest reviewed main branch. On Windows, use PowerShell:
-
-```powershell
-cd backend
-npm ci
-Copy-Item .env.example .env
-node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```text
+Customer / Provider / Administrator
+                 |
+               HTTPS
+                 |
+         Azure Container Apps
+                 |
+      React Frontend + Express API
+                 |
+             Prisma ORM
+                 |
+          Neon PostgreSQL
 ```
 
-Create a local PostgreSQL database named `gather_dev` using pgAdmin or the PostgreSQL command-line tools. Edit `backend/.env`: set `DATABASE_URL` to its connection URL; set `JWT_SECRET` to a newly generated secret; set `CLIENT_URL=http://localhost:3000` and `PORT=5000`. Do not put actual credentials in Git. Only configure Paymob sandbox credentials if testing payments.
+The production frontend and backend are served from the same origin. The frontend communicates with the backend through the `/api` path.
 
-```powershell
+## Marketplace Approval Workflow
+
+1. A provider registers an independent business account.
+2. The provider account remains pending until administrator approval.
+3. An approved provider can create venues, services and packages.
+4. New listings and packages require administrator approval.
+5. Approved and active listings become publicly visible.
+6. Relevant listing modifications require renewed approval.
+
+See [Marketplace Approval Documentation](docs/marketplace-approval.md).
+
+## Local Installation
+
+### Prerequisites
+
+- Node.js 24 for backend development
+- Node.js 22 or a compatible version for frontend development
+- npm
+- PostgreSQL 17
+- Git
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/Yousseftawfik741/Gather-swe-project.git
+cd Gather-swe-project
+```
+
+### Backend Setup
+
+```bash
+cd backend
+npm ci
+```
+
+Create a local PostgreSQL database named `gather_dev`.
+
+Copy `backend/.env.example` to `backend/.env` and configure the required environment variables.
+
+```env
+PORT=5000
+CLIENT_URL=http://localhost:3000
+JWT_SECRET=YOUR_SECURE_RANDOM_SECRET
+DATABASE_URL=YOUR_LOCAL_POSTGRESQL_CONNECTION
+```
+
+The JWT secret must contain at least 32 characters.
+
+Generate the Prisma Client and apply migrations:
+
+```bash
 npx prisma generate --config prisma7.config.ts
 npx prisma migrate deploy --config prisma7.config.ts
 npm run dev
 ```
 
-Start the frontend in another terminal:
+### Frontend Setup
 
-```powershell
+Open another terminal:
+
+```bash
 cd frontend
 npm ci
 npm start
 ```
 
-Open [localhost:3000](http://localhost:3000). The API default is `http://localhost:5000/api` and health check is `/api/health`. Production and normal development show registered database-backed marketplace results; old fixtures are enabled only during automated tests when `REACT_APP_ENABLE_DEMO_LISTINGS=true`. Development and production builds ignore that flag.
+- Frontend: http://localhost:3000
+- Backend: http://localhost:5000
+- Health check: http://localhost:5000/api/health
 
-## Accounts and real data
+## Authentication and Security
 
-Customers register and sign in through /register and /login. Providers use /partner/register and /partner/login. Provider accounts are approved upon registration and can publish their listings immediately. Administrators sign in through /admin/login and are created exclusively through authorized provisioning. **Customers must never be able to turn themselves into administrators.** Use the authorized bootstrap script on the intended local database:
+Gather separates customer, provider and administrator authentication.
 
-```powershell
-cd backend
-$env:GATHER_ADMIN_CONFIRM = "CREATE_NEW_ADMIN"
-$env:GATHER_ADMIN_FIRST_NAME = Read-Host "First name"
-$env:GATHER_ADMIN_LAST_NAME = Read-Host "Last name"
-$env:GATHER_ADMIN_EMAIL = Read-Host "New administrator email"
-$env:GATHER_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host "New administrator password (16+ characters)" -AsSecureString)).Password
-npm run admin:create
-Remove-Item Env:GATHER_ADMIN_PASSWORD, Env:GATHER_ADMIN_EMAIL, Env:GATHER_ADMIN_CONFIRM
-```
+- Passwords are hashed using Argon2id.
+- Authentication tokens are stored in HTTP-only cookies.
+- Production cookies use secure HTTPS transport.
+- Protected backend routes enforce authentication and authorization.
+- Administrator accounts are provisioned through authorized backend procedures.
+- Public registration cannot create administrator accounts.
+- Environment credentials are not committed to the repository.
+- Administrative deactivation preserves historical records.
 
-Use a new email and a strong password. If the email exists the script refuses to elevate the existing user. The admin can moderate/suspend providers, moderate listings and reviews, and inspect bookings/reports; providers create listings.
-
-To inspect row counts and user-role counts without changing the configured database: `cd backend; node scripts/inspect-database.cjs`. Confirm which database the command targets. No data is removed.
+Administrator provisioning instructions are available in the backend documentation. The administrator login page is not linked from public navigation.
 
 ## Testing
 
-Backend database tests require **two disposable localhost databases**: `gather_pr16_test` and `gather_event_builder_test`. Create both, use the same credentials, and apply every migration to each separately. Never run integration tests against production or any database containing accounts or records that must be preserved. If gather_pr16_test contains application data, do not run the backend test suite until an isolated test environment has been prepared. From the backend directory:
+### Backend
 
-```powershell
-$env:TEST_DATABASE_URL = "postgresql://postgres:YOUR_LOCAL_PASSWORD@localhost:5432/gather_pr16_test?schema=public"
-$env:BUILDER_TEST_DATABASE_URL = "postgresql://postgres:YOUR_LOCAL_PASSWORD@localhost:5432/gather_event_builder_test?schema=public"
-$env:DATABASE_URL = $env:TEST_DATABASE_URL
-npx prisma migrate deploy --config prisma7.config.ts
-$env:DATABASE_URL = $env:BUILDER_TEST_DATABASE_URL
-npx prisma migrate deploy --config prisma7.config.ts
+Backend integration tests require two isolated local PostgreSQL databases:
+
+- `gather_pr16_test`
+- `gather_event_builder_test`
+
+Configure `TEST_DATABASE_URL` and `BUILDER_TEST_DATABASE_URL` with the corresponding local database connections and apply all migrations before testing.
+
+```bash
+cd backend
 npm run typecheck
+npm run build
 npm test
-npm run build
-Remove-Item Env:DATABASE_URL, Env:TEST_DATABASE_URL, Env:BUILDER_TEST_DATABASE_URL
 ```
 
-Frontend:
-```powershell
+Never run integration tests against the production database.
+
+### Frontend
+
+```bash
 cd frontend
-$env:CI = "true"
 npm test -- --watchAll=false --runInBand
-npm test -- --watchAll=false --runInBand --runTestsByPath src/services/eventWorkspaceApi.test.js src/pages/LiveWorkspace.test.js
 npm run build
-Remove-Item Env:CI
 ```
 
-Historical tests that assert removed sample listings require revision. Live-only tests use mocked API responses and do not substitute for real database acceptance testing.
+## Deployment and CI/CD
 
-## API and development guides
+Gather is publicly deployed using Azure Container Apps in Spain Central, with Azure Container Registry and Neon PostgreSQL.
 
-- [Backend API guides](backend/README.md)
-- [Frontend guide](frontend/README.md)
-- [Dependency audit notes](docs/security/DEPENDENCY_SECURITY.md)
-- [Security notes](docs/security/SECURITY-NOTES.md)
-- [API documentation](docs/api/)
+GitHub Actions performs frontend regression testing, backend regression testing and production build verification.
 
-## Repository and workflow
+Production publishing and deployment are initiated through the authorized workflow rather than automatically releasing every commit.
 
-`frontend/src` holds routes, components and API clients; `backend/src` holds route handlers, services, validators and tests; `backend/prisma` holds the schema and migration history; `.github/paused-workflows` holds paused CI/CD definitions. Create one feature branch per issue, commit individually, open a PR linked to the issue, run CI, and review the finished feature before merging into main. Do not rewrite history, delete existing branches/issues or edit applied migrations.
+[GitHub Actions](https://github.com/Yousseftawfik741/Gather-swe-project/actions)
 
+## Project Structure
 
-## Paused CI/CD and empty catalog
+```text
+Gather-swe-project/
+├── frontend/
+│   ├── public/
+│   └── src/
+├── backend/
+│   ├── prisma/
+│   ├── scripts/
+│   └── src/
+├── docs/
+├── .github/
+│   └── workflows/
+├── Dockerfile
+└── README.md
+```
 
-CI/CD definitions are archived outside `.github/workflows`. Do not restore them until the team authorizes CI/CD. Disable Actions in repository settings and cancel existing runs separately. External hosting auto-deploy settings are independent.
+## Team Members
 
-New listings must be created through the backend provider workflow. To preview database records, run `npm run data:clear` in backend. To permanently remove ALL application records (including accounts, bookings and payments), first back up the intended database, stop application traffic, verify the preview, then run `npm run data:clear -- --execute` and enter the exact confirmation. This does not remove schema or Prisma migration history. Never run against a database you do not intend to erase.
+| Member | Responsibilities |
+|---|---|
+| Omar Hatem | Team leadership, backend authentication, marketplace APIs, security, administrator management and final integration |
+| Youssef Tawfik | Frontend development, event discovery, service marketplace, deployment and infrastructure |
+| Mohamed Mostafa | Frontend development, venue marketplace, venue details and frontend regression testing |
+| Yasmin Abdelaziz | Backend event management, bookings, budgeting, guest management and backend regression testing |
+
+## Project Management and Documentation
+
+- [GitHub Project Board](https://github.com/users/Yousseftawfik741/projects/1)
+- [Project Milestones](https://github.com/Yousseftawfik741/Gather-swe-project/milestones)
+- [Backend Documentation](backend/README.md)
+- [Frontend Documentation](frontend/README.md)
+- [API Documentation](docs/api/)
+- [Security Notes](docs/security/SECURITY-NOTES.md)
+- [Dependency Security](docs/security/DEPENDENCY_SECURITY.md)
+
+## Project Status
+
+- Backend implementation: Complete
+- Frontend implementation: Complete
+- Automated regression testing: Passed
+- Production deployment: Complete
+- Marketplace data preparation: Complete
+- Final marketplace submission and acceptance testing: In progress
+
+Gather was developed as a university Software Engineering team project.
