@@ -66,7 +66,7 @@ beforeEach(() => {
 });
 
 describe('Venue marketplace API integration', () => {
-  test('combines demo and database venues', async () => {
+  test('renders database venues without adding demo records', async () => {
     getVenues.mockResolvedValue(makePage([firstVenue]));
 
     renderPage();
@@ -75,11 +75,8 @@ describe('Venue marketplace API integration', () => {
       await screen.findByRole('heading', { name: firstVenue.name })
     ).toBeInTheDocument();
 
-    expect(document.querySelectorAll('.venue-card')).toHaveLength(11);
-
-    expect(
-      screen.getByRole('heading', { name: 'The Grand Garden' })
-    ).toBeInTheDocument();
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(1);
+    expect(screen.queryByRole('heading', { name: 'The Grand Garden' })).not.toBeInTheDocument();
   });
 
   test('requests all available API pages', async () => {
@@ -103,7 +100,7 @@ describe('Venue marketplace API integration', () => {
       limit: 50
     });
 
-    expect(document.querySelectorAll('.venue-card')).toHaveLength(12);
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(2);
   });
 
   test('does not display duplicate database identifiers', async () => {
@@ -119,10 +116,10 @@ describe('Venue marketplace API integration', () => {
       screen.getAllByRole('heading', { name: firstVenue.name })
     ).toHaveLength(1);
 
-    expect(document.querySelectorAll('.venue-card')).toHaveLength(11);
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(1);
   });
 
-  test('preserves demo venues when the API fails', async () => {
+  test('does not show demo venues when the live API fails', async () => {
     getVenues.mockRejectedValue(new Error('Server unavailable'));
 
     renderPage();
@@ -131,7 +128,7 @@ describe('Venue marketplace API integration', () => {
       await screen.findByText(/Live marketplace data is currently unavailable/)
     ).toBeInTheDocument();
 
-    expect(document.querySelectorAll('.venue-card')).toHaveLength(10);
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(0);
   });
 
   test('shows loading status while requesting database venues', async () => {
@@ -189,7 +186,7 @@ describe('Venue marketplace API integration', () => {
     ).toBeInTheDocument();
   });
 
-  test('filters both venue sources by wedding occasion', async () => {
+  test('filters database venues by wedding occasion', async () => {
     getVenues.mockResolvedValue(
       makePage([firstVenue, secondVenue])
     );
@@ -202,10 +199,10 @@ describe('Venue marketplace API integration', () => {
       screen.queryByRole('heading', { name: secondVenue.name })
     ).not.toBeInTheDocument();
 
-    expect(document.querySelectorAll('.venue-card')).toHaveLength(11);
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(1);
   });
 
-  test('sorts demo and database venues together', async () => {
+  test('sorts database venues returned by the API', async () => {
     getVenues.mockResolvedValue(
       makePage([firstVenue, secondVenue])
     );
@@ -251,7 +248,7 @@ describe('Venue marketplace API integration', () => {
     );
   });
 
-  test('handles an invalid API response safely', async () => {
+  test('handles an invalid API response without showing demo records', async () => {
     getVenues.mockResolvedValue({ venues: null });
 
     renderPage();
@@ -260,16 +257,16 @@ describe('Venue marketplace API integration', () => {
       await screen.findByText(/Live marketplace data is currently unavailable/)
     ).toBeInTheDocument();
 
-    expect(document.querySelectorAll('.venue-card')).toHaveLength(10);
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(0);
   });
 
-  test('keeps all demo venues when the database is empty', async () => {
+  test('shows an empty state when no database venues are published', async () => {
     renderPage();
 
     await waitFor(() => {
       expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
 
-    expect(document.querySelectorAll('.venue-card')).toHaveLength(10);
+    expect(document.querySelectorAll('.venue-card')).toHaveLength(0);
   });
 });

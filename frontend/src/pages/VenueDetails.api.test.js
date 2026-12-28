@@ -53,13 +53,12 @@ beforeEach(() => {
 });
 
 describe('Venue details API integration', () => {
-  test('preserves local demo venue functionality', () => {
+  test('does not request removed demo venue identifiers from the backend', () => {
     renderDetails('venue-001');
 
     expect(
       screen.getByRole('heading', {
-        name: 'The Grand Garden',
-        level: 1
+        name: 'Venue browsing page'
       })
     ).toBeInTheDocument();
 

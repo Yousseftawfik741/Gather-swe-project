@@ -13,7 +13,8 @@ export const publishedVenue = {
 
 export const publishedProvider = {
   location: 'Cairo',
-  startingPrice: 5500
+  startingPrice: 5500,
+  currency: 'EGP'
 };
 
 export function liveFixtureOptions(category) {

@@ -69,7 +69,9 @@ export function normalizeMarketplaceService(service) {
         durationMinutes: item.durationMinutes ?? null
       })),
     source: 'backend',
-    location: null,
+    location: typeof service.provider.address === 'string' && service.provider.address.trim()
+      ? service.provider.address.trim()
+      : null,
     image: null,
     rating: null
   };

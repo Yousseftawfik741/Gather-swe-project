@@ -54,6 +54,21 @@ test('normalizes backend services and packages', () => {
   expect(result.rating).toBeNull();
 });
 
+test('exposes the provider address for marketplace location filtering', () => {
+  const result = normalizeMarketplaceService({
+    ...service,
+    provider: { ...service.provider, address: 'New Cairo, Egypt' }
+  });
+
+  expect(result.location).toBe('New Cairo, Egypt');
+});
+
+test('leaves the provider location unavailable when no address is supplied', () => {
+  const result = normalizeMarketplaceService(service);
+
+  expect(result.location).toBeNull();
+});
+
 test('loads services from the backend', async () => {
   const records = await getMarketplaceServices();
 
