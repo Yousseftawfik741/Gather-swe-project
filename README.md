@@ -235,6 +235,11 @@ Gather-swe-project/
 
 - [GitHub Project Board](https://github.com/users/Yousseftawfik741/projects/1)
 - [Project Milestones](https://github.com/Yousseftawfik741/Gather-swe-project/milestones)
+- [Software Requirements Specification](docs/SRS.md)
+- [UML Diagrams](docs/UML/README.md)
+- [Test Cases](docs/testing/TEST_CASES.md)
+- [Scrum Records](docs/scrum_meetings/README.md)
+- Milestones: [Phase 1](docs/milestones/phase-1.md), [Phase 2](docs/milestones/phase-2.md)
 - [Backend Documentation](backend/README.md)
 - [Frontend Documentation](frontend/README.md)
 - [API Documentation](docs/api/)
