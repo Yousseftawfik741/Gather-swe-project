@@ -2,8 +2,35 @@ const assert = require("node:assert/strict");
 const rows = require("./demo-venue-images.json");
 const base = "https://gather-app-spain.politefield-af240def.spaincentral.azurecontainerapps.io";
 
+
+async function fetchWithRetry(url, options = {}) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      await new Promise(resolve => setTimeout(resolve, 300));
+
+      return await fetch(url, {
+        ...options,
+        signal: AbortSignal.timeout(45000)
+      });
+    } catch (error) {
+      const code = error.cause?.code;
+
+      if (
+        attempt === 3 ||
+        !["ECONNRESET", "ETIMEDOUT", "UND_ERR_SOCKET", "UND_ERR_CONNECT_TIMEOUT"].includes(code)
+      ) {
+        throw error;
+      }
+
+      console.log("Retrying connection:", url);
+
+      await new Promise(resolve => setTimeout(resolve, attempt * 1000));
+    }
+  }
+}
+
 async function request(path, options = {}) {
-  const response = await fetch(base + path, { redirect: "error", signal: AbortSignal.timeout(45000), ...options });
+  const response = await fetchWithRetry(base + path, { redirect: "error", signal: AbortSignal.timeout(45000), ...options });
   assert.equal(response.ok, true, path + ": HTTP " + response.status);
   return response;
 }
@@ -40,7 +67,7 @@ async function main() {
     assert.equal(matches.length, 1, "Missing or duplicate published venue: " + row.venue);
     const venue = matches[0];
     assert(venue.images?.length > 0, "No published photo: " + row.venue);
-    const expectedPhoto = base + "/images/demo-venues/" + row.image;
+    const expectedPhoto = "/images/demo-venues/" + row.image;
     assert.match((await request(expectedPhoto, { method: "HEAD" })).headers.get("content-type") || "", /image\/jpeg/i, row.image);
     const detail = await api("/venues/" + venue.id);
     assert.equal(detail.venue.id, venue.id);
@@ -64,7 +91,7 @@ async function main() {
     const services = (await api("/services?eventType=" + type)).services;
     assert(services.length > 0 && services.every(item => item.supportedEventTypes.includes(type)), "Incorrect service filter: " + type);
   }
-  const admin = await fetch(base + "/api/admin/users", { signal: AbortSignal.timeout(45000), redirect: "error" });
+  const admin = await fetchWithRetry(base + "/api/admin/users", { signal: AbortSignal.timeout(45000), redirect: "error" });
   assert.equal(admin.status, 401, "Anonymous administrator route is not protected");
   console.table(summary);
   console.log("PUBLIC MARKETPLACE VERIFICATION PASSED");
