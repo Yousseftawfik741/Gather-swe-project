@@ -1,7 +1,14 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import BirthdaySearch from './BirthdaySearch';
 import { getLocalDateString } from '../utils/birthdaySearch';
+
+import { getVenues } from '../services/venueService';
+import { getMarketplaceServices } from '../services/serviceMarketplaceApi';
+import { publishedVenue, publishedProvider } from '../utils/discoveryTestFixtures';
+
+jest.mock('../services/venueService');
+jest.mock('../services/serviceMarketplaceApi');
 
 const mockNavigate = jest.fn();
 
@@ -10,17 +17,23 @@ jest.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate
 }));
 
-const renderSearch = () =>
+const renderSearch = async () => {
   render(
     <MemoryRouter>
       <BirthdaySearch />
     </MemoryRouter>
   );
+  await waitFor(() => expect(screen.getByLabelText(/^guests$/i).querySelector('option[value="300"]')).not.toBeNull());
+};
 
-const selectCategory = (name) => {
+const selectCategory = async (name) => {
   fireEvent.click(
     screen.getByRole('button', { name })
   );
+  await waitFor(() => {
+    const field = name === 'Venues' ? screen.getByLabelText(/^guests$/i) : screen.getByLabelText(/^location$/i);
+    expect(field.querySelector(name === 'Venues' ? 'option[value="300"]' : 'option[value="Cairo"]')).not.toBeNull();
+  });
 };
 
 const submitSearch = () => {
@@ -46,6 +59,8 @@ const getFirstOption = (field) =>
 
 beforeEach(() => {
   mockNavigate.mockClear();
+  getVenues.mockResolvedValue({ venues: [publishedVenue] });
+  getMarketplaceServices.mockResolvedValue([publishedProvider]);
 
   jest.spyOn(window, 'scrollTo')
     .mockImplementation(() => {});
@@ -56,8 +71,8 @@ afterEach(() => {
 });
 
 describe('BirthdaySearch component', () => {
-  test('renders all six search categories', () => {
-    renderSearch();
+  test('renders all six search categories', async () => {
+    await renderSearch();
 
     [
       'Venues',
@@ -75,8 +90,8 @@ describe('BirthdaySearch component', () => {
     });
   });
 
-  test('displays venue search fields by default', () => {
-    renderSearch();
+  test('displays venue search fields by default', async () => {
+    await renderSearch();
 
     expect(
       screen.getByLabelText(/^location$/i)
@@ -95,8 +110,8 @@ describe('BirthdaySearch component', () => {
     ).not.toBeInTheDocument();
   });
 
-  test('opens and closes advanced venue filters', () => {
-    renderSearch();
+  test('opens and closes advanced venue filters', async () => {
+    await renderSearch();
 
     expect(
       screen.queryByLabelText(/maximum budget/i)
@@ -128,10 +143,10 @@ describe('BirthdaySearch component', () => {
     ).not.toBeInTheDocument();
   });
 
-  test('switches from guest count to service type', () => {
-    renderSearch();
+  test('switches from guest count to service type', async () => {
+    await renderSearch();
 
-    selectCategory('Photography');
+    await selectCategory('Photography');
 
     expect(
       screen.getByLabelText(/service type/i)
@@ -142,10 +157,10 @@ describe('BirthdaySearch component', () => {
     ).not.toBeInTheDocument();
   });
 
-  test('does not display venue type for photography', () => {
-    renderSearch();
+  test('does not display venue type for photography', async () => {
+    await renderSearch();
 
-    selectCategory('Photography');
+    await selectCategory('Photography');
     openAdvancedFilters();
 
     expect(
@@ -157,8 +172,8 @@ describe('BirthdaySearch component', () => {
     ).not.toBeInTheDocument();
   });
 
-  test('preserves the selected date when switching categories', () => {
-    renderSearch();
+  test('preserves the selected date when switching categories', async () => {
+    await renderSearch();
 
     const date = getLocalDateString();
 
@@ -169,15 +184,15 @@ describe('BirthdaySearch component', () => {
       }
     );
 
-    selectCategory('Photography');
+    await selectCategory('Photography');
 
     expect(
       screen.getByLabelText(/birthday date/i)
     ).toHaveValue(date);
   });
 
-  test('clears venue-specific filters when switching categories', () => {
-    renderSearch();
+  test('clears venue-specific filters when switching categories', async () => {
+    await renderSearch();
 
     const guests = screen.getByLabelText(/^guests$/i);
 
@@ -187,16 +202,16 @@ describe('BirthdaySearch component', () => {
       }
     });
 
-    selectCategory('Photography');
-    selectCategory('Venues');
+    await selectCategory('Photography');
+    await selectCategory('Venues');
 
     expect(
       screen.getByLabelText(/^guests$/i)
     ).toHaveValue('');
   });
 
-  test('displays the date availability notice', () => {
-    renderSearch();
+  test('displays the date availability notice', async () => {
+    await renderSearch();
 
     fireEvent.change(
       screen.getByLabelText(/birthday date/i),
@@ -214,8 +229,8 @@ describe('BirthdaySearch component', () => {
     ).toBeInTheDocument();
   });
 
-  test('rejects a past date without navigating', () => {
-    renderSearch();
+  test('rejects a past date without navigating', async () => {
+    await renderSearch();
 
     const dateField = screen.getByLabelText(
       /birthday date/i
@@ -237,8 +252,8 @@ describe('BirthdaySearch component', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  test('navigates to venues for an empty search', () => {
-    renderSearch();
+  test('navigates to venues for an empty search', async () => {
+    await renderSearch();
 
     submitSearch();
 
@@ -247,8 +262,8 @@ describe('BirthdaySearch component', () => {
     );
   });
 
-  test('preserves selected venue filters during navigation', () => {
-    renderSearch();
+  test('preserves selected venue filters during navigation', async () => {
+    await renderSearch();
 
     fireEvent.change(
       screen.getByLabelText(/^location$/i),
@@ -310,16 +325,17 @@ describe('BirthdaySearch component', () => {
     expect(params.get('guestCount')).toBe(guestCount);
     expect(params.get('maxPrice')).toBe(budget);
     expect(params.get('venueType')).toBe(venueType);
+    expect(getVenues).toHaveBeenCalledWith(expect.objectContaining({ supportedEventType: 'BIRTHDAY' }));
   });
 
   test.each([
     ['Photography', 'photography'],
     ['Catering', 'catering'],
     ['Entertainment', 'entertainment']
-  ])('navigates to the %s marketplace', (label, category) => {
-    renderSearch();
+  ])('navigates to the %s marketplace', async (label, category) => {
+    await renderSearch();
 
-    selectCategory(label);
+    await selectCategory(label);
     submitSearch();
 
     expect(mockNavigate).toHaveBeenCalledTimes(1);
@@ -333,32 +349,24 @@ describe('BirthdaySearch component', () => {
     expect(params.get('view')).toBe('providers');
   });
 
-  test('preserves the selected photography collection', () => {
-    renderSearch();
+  test('preserves live photography location and price without a demo collection', async () => {
+    await renderSearch();
+    await selectCategory('Photography');
 
-    selectCategory('Photography');
+    const serviceField = screen.getByLabelText(/service type/i);
+    expect(Array.from(serviceField.options).filter(option => option.value)).toHaveLength(0);
 
-    const serviceField = screen.getByLabelText(
-      /service type/i
-    );
-
-    const serviceType = getFirstOption(serviceField);
-
-    fireEvent.change(serviceField, {
-      target: { value: serviceType }
-    });
-
+    fireEvent.change(screen.getByLabelText(/^location$/i), { target: { value: publishedProvider.location } });
+    openAdvancedFilters();
+    fireEvent.change(screen.getByLabelText(/maximum budget/i), { target: { value: '5500' } });
     submitSearch();
 
     expect(mockNavigate).toHaveBeenCalledTimes(1);
-
-    const destination = mockNavigate.mock.calls[0][0];
-
-    const params = new URLSearchParams(
-      destination.split('?')[1]
-    );
-
-    expect(params.get('collection')).toBe(serviceType);
+    const params = new URLSearchParams(mockNavigate.mock.calls[0][0].split('?')[1]);
+    expect(params.has('collection')).toBe(false);
+    expect(params.get('location')).toBe('Cairo');
+    expect(params.get('maxPrice')).toBe('5500');
+    expect(getMarketplaceServices).toHaveBeenCalledWith({ occasion: 'birthday', categoryId: 'photography' });
     expect(params.get('occasion')).toBe('birthday');
     expect(params.has('guestCount')).toBe(false);
     expect(params.has('venueType')).toBe(false);

@@ -2,6 +2,7 @@ import {
   render,
   screen,
   fireEvent,
+  waitFor,
   within
 } from '@testing-library/react';
 
@@ -12,14 +13,17 @@ import {
 
 import WeddingSearch from './WeddingSearch';
 
-import {
-  getWeddingSearchOptions
-} from '../utils/weddingSearchOptions';
+import { getVenues } from '../services/venueService';
+import { getMarketplaceServices } from '../services/serviceMarketplaceApi';
+import { publishedVenue, publishedProvider, liveFixtureOptions } from '../utils/discoveryTestFixtures';
 
 import {
   getLocalDateString,
   MAX_LOCATION_LENGTH
 } from '../utils/weddingSearch';
+
+jest.mock('../services/venueService');
+jest.mock('../services/serviceMarketplaceApi');
 
 const CATEGORIES = [
   ['Venues', 'venues'],
@@ -40,13 +44,14 @@ function LocationDisplay() {
   );
 }
 
-function renderSearch() {
-  return render(
+async function renderSearch() {
+  render(
     <MemoryRouter initialEntries={['/events/weddings']}>
       <WeddingSearch />
       <LocationDisplay />
     </MemoryRouter>
   );
+  await waitFor(() => expect(screen.getByLabelText('Budget').querySelector('option[value="45000"]')).not.toBeNull());
 }
 
 function getCategory(name) {
@@ -57,8 +62,9 @@ function getCategory(name) {
   ).getByRole('button', { name });
 }
 
-function selectCategory(name) {
+async function selectCategory(name) {
   fireEvent.click(getCategory(name));
+  await waitFor(() => expect(screen.getByLabelText('Budget').querySelector(name === 'Venues' ? 'option[value="45000"]' : 'option[value="5500"]')).not.toBeNull());
 }
 
 function changeField(label, value) {
@@ -84,6 +90,8 @@ function getCurrentUrl() {
 }
 
 beforeEach(() => {
+  getVenues.mockResolvedValue({ venues: [publishedVenue] });
+  getMarketplaceServices.mockResolvedValue([publishedProvider]);
   jest.spyOn(window, 'scrollTo')
     .mockImplementation(() => {});
 });
@@ -93,8 +101,8 @@ afterEach(() => {
 });
 
 describe('WeddingSearch rendering', () => {
-  test('renders the wedding discovery heading', () => {
-    renderSearch();
+  test('renders the wedding discovery heading', async () => {
+    await renderSearch();
 
     expect(
       screen.getByRole('heading', {
@@ -103,8 +111,8 @@ describe('WeddingSearch rendering', () => {
     ).toBeInTheDocument();
   });
 
-  test('renders all six search categories', () => {
-    renderSearch();
+  test('renders all six search categories', async () => {
+    await renderSearch();
 
     const group = screen.getByRole('group', {
       name: /wedding service categories/i
@@ -117,16 +125,16 @@ describe('WeddingSearch rendering', () => {
 
   test.each(CATEGORIES)(
     'renders the %s category',
-    (label) => {
-      renderSearch();
+    async (label) => {
+      await renderSearch();
 
       expect(getCategory(label))
         .toBeInTheDocument();
     }
   );
 
-  test('uses venues as the default category', () => {
-    renderSearch();
+  test('uses venues as the default category', async () => {
+    await renderSearch();
 
     expect(
       screen.getByRole('button', {
@@ -135,24 +143,24 @@ describe('WeddingSearch rendering', () => {
     ).toBeInTheDocument();
   });
 
-  test('renders the location field', () => {
-    renderSearch();
+  test('renders the location field', async () => {
+    await renderSearch();
 
     expect(
       screen.getByLabelText('Location')
     ).toBeInTheDocument();
   });
 
-  test('renders the wedding date field', () => {
-    renderSearch();
+  test('renders the wedding date field', async () => {
+    await renderSearch();
 
     expect(
       screen.getByLabelText('Wedding date')
     ).toHaveAttribute('type', 'date');
   });
 
-  test('prevents selecting dates before today', () => {
-    renderSearch();
+  test('prevents selecting dates before today', async () => {
+    await renderSearch();
 
     expect(
       screen.getByLabelText('Wedding date')
@@ -162,32 +170,32 @@ describe('WeddingSearch rendering', () => {
     );
   });
 
-  test('renders the venue type filter', () => {
-    renderSearch();
+  test('renders the venue type filter', async () => {
+    await renderSearch();
 
     expect(
       screen.getByLabelText('Venue type')
     ).toBeVisible();
   });
 
-  test('renders the guest count filter for venues', () => {
-    renderSearch();
+  test('renders the guest count filter for venues', async () => {
+    await renderSearch();
 
     expect(
       screen.getByLabelText('Guest count')
     ).toBeVisible();
   });
 
-  test('renders the budget filter', () => {
-    renderSearch();
+  test('renders the budget filter', async () => {
+    await renderSearch();
 
     expect(
       screen.getByLabelText('Budget')
     ).toBeVisible();
   });
 
-  test('discloses unverified date availability', () => {
-    renderSearch();
+  test('discloses unverified date availability', async () => {
+    await renderSearch();
 
     expect(
       screen.getByText(
@@ -196,8 +204,8 @@ describe('WeddingSearch rendering', () => {
     ).toBeInTheDocument();
   });
 
-  test('limits the location input length', () => {
-    renderSearch();
+  test('limits the location input length', async () => {
+    await renderSearch();
 
     expect(
       screen.getByLabelText('Location')
@@ -209,8 +217,8 @@ describe('WeddingSearch rendering', () => {
 });
 
 describe('WeddingSearch dynamic options', () => {
-  test('provides location suggestions from venue data', () => {
-    renderSearch();
+  test('provides location suggestions from venue data', async () => {
+    await renderSearch();
 
     const input = screen.getByLabelText('Location');
 
@@ -224,12 +232,12 @@ describe('WeddingSearch dynamic options', () => {
     );
 
     expect(values).toEqual(
-      getWeddingSearchOptions('venues').locations
+      liveFixtureOptions('venues').locations
     );
   });
 
-  test('provides venue types from shared data', () => {
-    renderSearch();
+  test('provides venue types from shared data', async () => {
+    await renderSearch();
 
     const select = screen.getByLabelText('Venue type');
 
@@ -239,14 +247,14 @@ describe('WeddingSearch dynamic options', () => {
     ).filter(Boolean);
 
     expect(values).toEqual(
-      getWeddingSearchOptions('venues').types.map(
+      liveFixtureOptions('venues').types.map(
         (option) => option.value
       )
     );
   });
 
-  test('provides guest counts from shared data', () => {
-    renderSearch();
+  test('provides guest counts from shared data', async () => {
+    await renderSearch();
 
     const select = screen.getByLabelText('Guest count');
 
@@ -256,7 +264,7 @@ describe('WeddingSearch dynamic options', () => {
     ).filter(Boolean);
 
     expect(values).toEqual(
-      getWeddingSearchOptions('venues').guestCounts.map(
+      liveFixtureOptions('venues').guestCounts.map(
         (option) => option.value
       )
     );
@@ -264,10 +272,10 @@ describe('WeddingSearch dynamic options', () => {
 
   test.each(CATEGORIES)(
     'provides category-specific budgets for %s',
-    (label, category) => {
-      renderSearch();
+    async (label, category) => {
+      await renderSearch();
 
-      selectCategory(label);
+      await selectCategory(label);
 
       const select = screen.getByLabelText('Budget');
 
@@ -277,19 +285,24 @@ describe('WeddingSearch dynamic options', () => {
       ).filter(Boolean);
 
       expect(values).toEqual(
-        getWeddingSearchOptions(category).budgets.map(
+        liveFixtureOptions(category).budgets.map(
           (option) => option.value
         )
       );
+      if (category === 'venues') {
+        expect(getVenues).toHaveBeenCalledWith(expect.objectContaining({ supportedEventType: 'WEDDING' }));
+      } else {
+        expect(getMarketplaceServices).toHaveBeenCalledWith({ occasion: 'wedding', categoryId: category });
+      }
     }
   );
 
   test.each(CATEGORIES)(
     'provides category-specific locations for %s',
-    (label, category) => {
-      renderSearch();
+    async (label, category) => {
+      await renderSearch();
 
-      selectCategory(label);
+      await selectCategory(label);
 
       const input = screen.getByLabelText('Location');
 
@@ -303,17 +316,17 @@ describe('WeddingSearch dynamic options', () => {
       );
 
       expect(values).toEqual(
-        getWeddingSearchOptions(category).locations
+        liveFixtureOptions(category).locations
       );
     }
   );
 
   test.each(CATEGORIES.slice(1))(
     'hides unsupported guest counts for %s',
-    (label) => {
-      renderSearch();
+    async (label) => {
+      await renderSearch();
 
-      selectCategory(label);
+      await selectCategory(label);
 
       expect(
         screen.queryByLabelText('Guest count')
@@ -322,11 +335,11 @@ describe('WeddingSearch dynamic options', () => {
   );
 
   test.each(CATEGORIES.slice(1))(
-    'provides service types for %s',
-    (label, category) => {
-      renderSearch();
+    'does not invent unsupported service collections for %s',
+    async (label, category) => {
+      await renderSearch();
 
-      selectCategory(label);
+      await selectCategory(label);
 
       const select = screen.getByLabelText(
         /service type/i
@@ -338,7 +351,7 @@ describe('WeddingSearch dynamic options', () => {
       ).filter(Boolean);
 
       expect(values).toEqual(
-        getWeddingSearchOptions(category).types.map(
+        liveFixtureOptions(category).types.map(
           (option) => option.value
         )
       );
@@ -347,8 +360,8 @@ describe('WeddingSearch dynamic options', () => {
 });
 
 describe('WeddingSearch interactions', () => {
-  test('allows customers to type a custom location', () => {
-    renderSearch();
+  test('allows customers to type a custom location', async () => {
+    await renderSearch();
 
     changeField('Location', 'Sheikh Zayed');
 
@@ -357,11 +370,11 @@ describe('WeddingSearch interactions', () => {
     ).toHaveValue('Sheikh Zayed');
   });
 
-  test('allows customers to select a venue type', () => {
-    renderSearch();
+  test('allows customers to select a venue type', async () => {
+    await renderSearch();
 
     const value =
-      getWeddingSearchOptions('venues').types[0].value;
+      liveFixtureOptions('venues').types[0].value;
 
     changeField('Venue type', value);
 
@@ -370,11 +383,11 @@ describe('WeddingSearch interactions', () => {
     ).toHaveValue(value);
   });
 
-  test('allows customers to select a guest count', () => {
-    renderSearch();
+  test('allows customers to select a guest count', async () => {
+    await renderSearch();
 
     const value =
-      getWeddingSearchOptions('venues').guestCounts[0].value;
+      liveFixtureOptions('venues').guestCounts[0].value;
 
     changeField('Guest count', value);
 
@@ -383,11 +396,11 @@ describe('WeddingSearch interactions', () => {
     ).toHaveValue(value);
   });
 
-  test('allows customers to select a budget', () => {
-    renderSearch();
+  test('allows customers to select a budget', async () => {
+    await renderSearch();
 
     const value =
-      getWeddingSearchOptions('venues').budgets[0].value;
+      liveFixtureOptions('venues').budgets[0].value;
 
     changeField('Budget', value);
 
@@ -396,25 +409,25 @@ describe('WeddingSearch interactions', () => {
     ).toHaveValue(value);
   });
 
-  test('clears incompatible filters when changing category', () => {
-    renderSearch();
+  test('clears incompatible filters when changing category', async () => {
+    await renderSearch();
 
     changeField(
       'Venue type',
-      getWeddingSearchOptions('venues').types[0].value
+      liveFixtureOptions('venues').types[0].value
     );
 
     changeField(
       'Guest count',
-      getWeddingSearchOptions('venues').guestCounts[0].value
+      liveFixtureOptions('venues').guestCounts[0].value
     );
 
     changeField(
       'Budget',
-      getWeddingSearchOptions('venues').budgets[0].value
+      liveFixtureOptions('venues').budgets[0].value
     );
 
-    selectCategory('Photography');
+    await selectCategory('Photography');
 
     expect(
       screen.getByLabelText('Budget')
@@ -429,8 +442,8 @@ describe('WeddingSearch interactions', () => {
     ).not.toBeInTheDocument();
   });
 
-  test('preserves the selected date when changing category', () => {
-    renderSearch();
+  test('preserves the selected date when changing category', async () => {
+    await renderSearch();
 
     const future = new Date();
 
@@ -440,27 +453,27 @@ describe('WeddingSearch interactions', () => {
 
     changeField('Wedding date', date);
 
-    selectCategory('Catering');
+    await selectCategory('Catering');
 
     expect(
       screen.getByLabelText('Wedding date')
     ).toHaveValue(date);
   });
 
-  test('does not navigate when only changing category', () => {
-    renderSearch();
+  test('does not navigate when only changing category', async () => {
+    await renderSearch();
 
-    selectCategory('Photography');
+    await selectCategory('Photography');
 
     expect(getCurrentUrl().pathname)
       .toBe('/events/weddings');
   });
 
-  test('restores venue filters when returning to venues', () => {
-    renderSearch();
+  test('restores venue filters when returning to venues', async () => {
+    await renderSearch();
 
-    selectCategory('Photography');
-    selectCategory('Venues');
+    await selectCategory('Photography');
+    await selectCategory('Venues');
 
     expect(
       screen.getByLabelText('Guest count')
@@ -471,12 +484,12 @@ describe('WeddingSearch interactions', () => {
     ).toBeVisible();
   });
 
-  test('preserves values when selecting the active category', () => {
-    renderSearch();
+  test('preserves values when selecting the active category', async () => {
+    await renderSearch();
 
     changeField('Location', 'Cairo');
 
-    selectCategory('Venues');
+    await selectCategory('Venues');
 
     expect(
       screen.getByLabelText('Location')
@@ -485,8 +498,8 @@ describe('WeddingSearch interactions', () => {
 });
 
 describe('WeddingSearch submission', () => {
-  test('submits an empty venue search', () => {
-    renderSearch();
+  test('submits an empty venue search', async () => {
+    await renderSearch();
 
     submitSearch();
 
@@ -497,8 +510,8 @@ describe('WeddingSearch submission', () => {
       .toBe('?occasion=wedding');
   });
 
-  test('normalizes whitespace in submitted locations', () => {
-    renderSearch();
+  test('normalizes whitespace in submitted locations', async () => {
+    await renderSearch();
 
     changeField('Location', '  New Cairo  ');
 
@@ -509,10 +522,10 @@ describe('WeddingSearch submission', () => {
     ).toBe('New Cairo');
   });
 
-  test('submits a non-venue service category', () => {
-    renderSearch();
+  test('submits a non-venue service category', async () => {
+    await renderSearch();
 
-    selectCategory('Photography');
+    await selectCategory('Photography');
 
     submitSearch('photography');
 
@@ -524,8 +537,8 @@ describe('WeddingSearch submission', () => {
     ).toBe('providers');
   });
 
-  test('rejects a past wedding date', () => {
-    renderSearch();
+  test('rejects a past wedding date', async () => {
+    await renderSearch();
 
     const past = new Date();
 
@@ -546,8 +559,8 @@ describe('WeddingSearch submission', () => {
       .toBe('/events/weddings');
   });
 
-  test('clears the date error after correction', () => {
-    renderSearch();
+  test('clears the date error after correction', async () => {
+    await renderSearch();
 
     const past = new Date();
 
@@ -574,8 +587,8 @@ describe('WeddingSearch submission', () => {
     ).not.toBeInTheDocument();
   });
 
-  test('scrolls to the top after valid submission', () => {
-    renderSearch();
+  test('scrolls to the top after valid submission', async () => {
+    await renderSearch();
 
     submitSearch();
 

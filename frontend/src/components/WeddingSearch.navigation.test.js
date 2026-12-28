@@ -2,6 +2,7 @@ import {
   render,
   screen,
   fireEvent,
+  waitFor,
   within
 } from '@testing-library/react';
 
@@ -16,9 +17,12 @@ import {
   getLocalDateString
 } from '../utils/weddingSearch';
 
-import {
-  getWeddingSearchOptions
-} from '../utils/weddingSearchOptions';
+import { getVenues } from '../services/venueService';
+import { getMarketplaceServices } from '../services/serviceMarketplaceApi';
+import { publishedVenue, publishedProvider, liveFixtureOptions } from '../utils/discoveryTestFixtures';
+
+jest.mock('../services/venueService');
+jest.mock('../services/serviceMarketplaceApi');
 
 const SERVICE_CATEGORIES = [
   ['Photography', 'photography'],
@@ -38,16 +42,17 @@ function LocationDisplay() {
   );
 }
 
-function renderSearch() {
-  return render(
+async function renderSearch() {
+  render(
     <MemoryRouter initialEntries={['/events/weddings']}>
       <WeddingSearch />
       <LocationDisplay />
     </MemoryRouter>
   );
+  await waitFor(() => expect(screen.getByLabelText('Budget').querySelector('option[value="45000"]')).not.toBeNull());
 }
 
-function selectCategory(name) {
+async function selectCategory(name) {
   const categories = screen.getByRole('group', {
     name: /wedding service categories/i
   });
@@ -55,6 +60,7 @@ function selectCategory(name) {
   fireEvent.click(
     within(categories).getByRole('button', { name })
   );
+  await waitFor(() => expect(screen.getByLabelText('Budget').querySelector(name === 'Venues' ? 'option[value="45000"]' : 'option[value="5500"]')).not.toBeNull());
 }
 
 function submitSearch(category) {
@@ -89,6 +95,8 @@ function getFutureDate() {
 
 describe('WeddingSearch navigation integration', () => {
   beforeEach(() => {
+    getVenues.mockResolvedValue({ venues: [publishedVenue] });
+    getMarketplaceServices.mockResolvedValue([publishedProvider]);
     jest.spyOn(window, 'scrollTo')
       .mockImplementation(() => {});
   });
@@ -99,10 +107,10 @@ describe('WeddingSearch navigation integration', () => {
 
   test.each(SERVICE_CATEGORIES)(
     'navigates to the %s marketplace',
-    (label, category) => {
-      renderSearch();
+    async (label, category) => {
+      await renderSearch();
 
-      selectCategory(label);
+      await selectCategory(label);
       submitSearch(label);
 
       const url = getCurrentUrl();
@@ -118,10 +126,10 @@ describe('WeddingSearch navigation integration', () => {
     }
   );
 
-  test('does not navigate when only selecting a category', () => {
-    renderSearch();
+  test('does not navigate when only selecting a category', async () => {
+    await renderSearch();
 
-    selectCategory('Photography');
+    await selectCategory('Photography');
 
     expect(getCurrentUrl().pathname)
       .toBe('/events/weddings');
@@ -130,8 +138,8 @@ describe('WeddingSearch navigation integration', () => {
       .not.toHaveBeenCalled();
   });
 
-  test('navigates to the venue marketplace', () => {
-    renderSearch();
+  test('navigates to the venue marketplace', async () => {
+    await renderSearch();
 
     submitSearch('Venues');
 
@@ -142,10 +150,10 @@ describe('WeddingSearch navigation integration', () => {
       .toBe('?occasion=wedding');
   });
 
-  test('preserves all selected venue filters', () => {
-    renderSearch();
+  test('preserves all selected venue filters', async () => {
+    await renderSearch();
 
-    const options = getWeddingSearchOptions('venues');
+    const options = liveFixtureOptions('venues');
     const date = getFutureDate();
 
     const location = options.locations[0];
@@ -192,21 +200,19 @@ describe('WeddingSearch navigation integration', () => {
 
   test.each(SERVICE_CATEGORIES)(
     'preserves selected filters for %s',
-    (label, category) => {
-      renderSearch();
+    async (label, category) => {
+      await renderSearch();
 
-      selectCategory(label);
+      await selectCategory(label);
 
-      const options = getWeddingSearchOptions(category);
+      const options = liveFixtureOptions(category);
       const date = getFutureDate();
 
       const location = options.locations[0];
-      const serviceType = options.types[0].value;
       const budget = options.budgets[0].value;
 
       changeField('Location', location);
       changeField('Wedding date', date);
-      changeField(/service type/i, serviceType);
       changeField('Budget', budget);
 
       submitSearch(label);
@@ -225,8 +231,7 @@ describe('WeddingSearch navigation integration', () => {
       expect(url.searchParams.get('date'))
         .toBe(date);
 
-      expect(url.searchParams.get('collection'))
-        .toBe(serviceType);
+      expect(url.searchParams.has('collection')).toBe(false);
 
       expect(url.searchParams.get('maxPrice'))
         .toBe(budget);
@@ -242,10 +247,10 @@ describe('WeddingSearch navigation integration', () => {
     }
   );
 
-  test('prevents navigation when the wedding date is invalid', () => {
-    renderSearch();
+  test('prevents navigation when the wedding date is invalid', async () => {
+    await renderSearch();
 
-    selectCategory('Entertainment');
+    await selectCategory('Entertainment');
 
     const pastDate = new Date();
 
@@ -268,11 +273,11 @@ describe('WeddingSearch navigation integration', () => {
       .not.toHaveBeenCalled();
   });
 
-  test('uses the most recently selected service category', () => {
-    renderSearch();
+  test('uses the most recently selected service category', async () => {
+    await renderSearch();
 
-    selectCategory('Photography');
-    selectCategory('Entertainment');
+    await selectCategory('Photography');
+    await selectCategory('Entertainment');
 
     submitSearch('Entertainment');
 
@@ -280,10 +285,10 @@ describe('WeddingSearch navigation integration', () => {
       .toBe('/services/entertainment');
   });
 
-  test('does not transfer incompatible venue filters', () => {
-    renderSearch();
+  test('does not transfer incompatible venue filters', async () => {
+    await renderSearch();
 
-    const options = getWeddingSearchOptions('venues');
+    const options = liveFixtureOptions('venues');
 
     changeField(
       'Venue type',
@@ -300,7 +305,7 @@ describe('WeddingSearch navigation integration', () => {
       options.budgets[0].value
     );
 
-    selectCategory('Photography');
+    await selectCategory('Photography');
 
     submitSearch('Photography');
 
@@ -311,8 +316,8 @@ describe('WeddingSearch navigation integration', () => {
     expect(params.has('maxPrice')).toBe(false);
   });
 
-  test('preserves special characters in location searches', () => {
-    renderSearch();
+  test('preserves special characters in location searches', async () => {
+    await renderSearch();
 
     const location = 'Cairo & Giza #1?';
 
@@ -328,10 +333,10 @@ describe('WeddingSearch navigation integration', () => {
     expect(url.hash).toBe('');
   });
 
-  test('allows custom locations without matching suggestions', () => {
-    renderSearch();
+  test('allows custom locations without matching suggestions', async () => {
+    await renderSearch();
 
-    selectCategory('Photography');
+    await selectCategory('Photography');
 
     changeField('Location', 'Unknown Location');
 
@@ -345,10 +350,10 @@ describe('WeddingSearch navigation integration', () => {
     ).toBe('Unknown Location');
   });
 
-  test('omits empty optional filters', () => {
-    renderSearch();
+  test('omits empty optional filters', async () => {
+    await renderSearch();
 
-    selectCategory('Catering');
+    await selectCategory('Catering');
 
     submitSearch('Catering');
 
@@ -356,10 +361,10 @@ describe('WeddingSearch navigation integration', () => {
       .toBe('?occasion=wedding&view=providers');
   });
 
-  test('scrolls to the top after successful navigation', () => {
-    renderSearch();
+  test('scrolls to the top after successful navigation', async () => {
+    await renderSearch();
 
-    selectCategory('Photography');
+    await selectCategory('Photography');
 
     submitSearch('Photography');
 

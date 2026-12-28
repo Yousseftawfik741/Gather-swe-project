@@ -11,6 +11,8 @@ import {
   getBirthdaySearchOptions
 } from './birthdaySearchOptions';
 
+import { liveFixtureOptions } from './discoveryTestFixtures';
+
 const today = '2026-12-17';
 
 const createSearch = (overrides = {}) => ({
@@ -183,7 +185,7 @@ describe('Birthday search utilities', () => {
   });
 
   test('preserves all selected venue filters', () => {
-    const options = getBirthdaySearchOptions('venues');
+    const options = liveFixtureOptions('venues');
 
     const guestCount = getOptionValue(
       options.guestCounts[0]
@@ -205,7 +207,8 @@ describe('Birthday search utilities', () => {
         budget,
         venueType
       }),
-      today
+      today,
+      options
     );
 
     expect(result.isValid).toBe(true);
@@ -244,30 +247,18 @@ describe('Birthday search utilities', () => {
     expect(params.get('view')).toBe('providers');
   });
 
-  test('preserves photography collection filters', () => {
-    const options = getBirthdaySearchOptions(
-      'photography'
-    );
-
-    const serviceType = getOptionValue(
-      options.types[0]
-    );
-
-    const result = buildBirthdaySearchDestination(
-      createSearch({
-        category: 'photography',
-        serviceType
-      }),
-      today
-    );
-
+  test('preserves published photography filters without an unsupported collection', () => {
+    const options = liveFixtureOptions('photography');
+    const result = buildBirthdaySearchDestination(createSearch({
+      category: 'photography',
+      location: options.locations[0],
+      budget: options.budgets[0].value
+    }), today, options);
     expect(result.isValid).toBe(true);
-
-    const params = new URLSearchParams(
-      result.destination.split('?')[1]
-    );
-
-    expect(params.get('collection')).toBe(serviceType);
+    const params = new URLSearchParams(result.destination.split('?')[1]);
+    expect(params.has('collection')).toBe(false);
+    expect(params.get('location')).toBe('Cairo');
+    expect(params.get('maxPrice')).toBe('5500');
     expect(params.get('occasion')).toBe('birthday');
     expect(params.get('view')).toBe('providers');
   });
@@ -300,7 +291,8 @@ describe('Birthday search utilities', () => {
     const options = getBirthdaySearchOptions('venues');
 
     expect(options.supportsGuestCount).toBe(true);
-    expect(options.guestCounts.length).toBeGreaterThan(0);
+    expect(options.guestCounts).toEqual([]);
+    expect(liveFixtureOptions('venues').guestCounts[0].value).toBe('300');
   });
 
   test('photography search does not require guest count filtering', () => {

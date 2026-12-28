@@ -16,7 +16,7 @@ import {
   getWeddingSearchOptions
 } from './weddingSearchOptions';
 
-import { venues } from '../data/venues';
+import { liveFixtureOptions } from './discoveryTestFixtures';
 
 const TODAY = '2026-12-10';
 
@@ -54,47 +54,26 @@ describe('Wedding search configuration', () => {
     expect(WEDDING_BUDGET_OPTIONS[0].value).toBe('');
   });
 
-  test('provides venue types from the shared dataset', () => {
-    const expectedTypes = [
-      ...new Set(venues.map((venue) => venue.type))
-    ].sort();
-
-    expect([...WEDDING_VENUE_TYPES].sort())
-      .toEqual(expectedTypes);
+  test('starts with no bundled venue types', () => {
+    expect(WEDDING_VENUE_TYPES).toEqual([]);
   });
 
-  test('provides guest counts from the shared dataset', () => {
-    const expectedCapacities = [
-      ...new Set(venues.map((venue) => venue.capacity))
-    ].sort((a, b) => a - b).map(String);
-
-    expect(
-      WEDDING_GUEST_OPTIONS.slice(1).map(
-        (option) => option.value
-      )
-    ).toEqual(expectedCapacities);
+  test('starts with no bundled guest count options', () => {
+    expect(WEDDING_GUEST_OPTIONS.map(option => option.value)).toEqual(['']);
   });
 
-  test('provides budgets from the shared dataset', () => {
-    const expectedPrices = [
-      ...new Set(venues.map((venue) => venue.price))
-    ].sort((a, b) => a - b).map(String);
-
-    expect(
-      WEDDING_BUDGET_OPTIONS.slice(1).map(
-        (option) => option.value
-      )
-    ).toEqual(expectedPrices);
+  test('starts with no bundled budget options', () => {
+    expect(WEDDING_BUDGET_OPTIONS.map(option => option.value)).toEqual(['']);
   });
 
   test.each(SERVICE_CATEGORIES)(
-    'provides category-specific options for %s',
+    'starts without bundled listings for %s',
     (category) => {
       const options = getWeddingSearchOptions(category);
 
-      expect(options.locations.length).toBeGreaterThan(0);
-      expect(options.types.length).toBeGreaterThan(0);
-      expect(options.budgets.length).toBeGreaterThan(0);
+      expect(options.locations).toEqual([]);
+      expect(options.types).toEqual([]);
+      expect(options.budgets).toEqual([]);
       expect(options.guestCounts).toEqual([]);
       expect(options.supportsGuestCount).toBe(false);
       expect(options.supportsDateAvailability).toBe(false);
@@ -199,7 +178,8 @@ describe('Wedding search validation', () => {
   test('accepts a complete valid venue search', () => {
     const result = validateWeddingSearch(
       VALID_VENUE_SEARCH,
-      TODAY
+      TODAY,
+      liveFixtureOptions('venues')
     );
 
     expect(result.isValid).toBe(true);
@@ -340,15 +320,14 @@ describe('Wedding search validation', () => {
   test.each(SERVICE_CATEGORIES)(
     'accepts valid service filters for %s',
     (category) => {
-      const options = getWeddingSearchOptions(category);
+      const options = liveFixtureOptions(category);
 
       const result = validateWeddingSearch({
         category,
         location: options.locations[0],
-        serviceType: options.types[0].value,
         budget: options.budgets[0].value,
         date: '2027-06-15'
-      }, TODAY);
+      }, TODAY, options);
 
       expect(result.isValid).toBe(true);
       expect(result.errors).toEqual({});
@@ -383,7 +362,8 @@ describe('Wedding search destinations', () => {
   test('preserves all selected venue search criteria', () => {
     const result = buildWeddingSearchDestination(
       VALID_VENUE_SEARCH,
-      TODAY
+      TODAY,
+      liveFixtureOptions('venues')
     );
 
     expect(result.isValid).toBe(true);
@@ -466,15 +446,14 @@ describe('Wedding search destinations', () => {
   test.each(SERVICE_CATEGORIES)(
     'preserves selected filters for %s',
     (category) => {
-      const options = getWeddingSearchOptions(category);
+      const options = liveFixtureOptions(category);
 
       const result = buildWeddingSearchDestination({
         category,
         location: options.locations[0],
         date: '2027-06-15',
-        serviceType: options.types[0].value,
         budget: options.budgets[0].value
-      }, TODAY);
+      }, TODAY, options);
 
       expect(result.isValid).toBe(true);
 
@@ -494,8 +473,7 @@ describe('Wedding search destinations', () => {
       expect(url.searchParams.get('date'))
         .toBe('2027-06-15');
 
-      expect(url.searchParams.get('collection'))
-        .toBe(options.types[0].value);
+      expect(url.searchParams.has('collection')).toBe(false);
 
       expect(url.searchParams.get('maxPrice'))
         .toBe(options.budgets[0].value);
