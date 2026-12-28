@@ -1,67 +1,88 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import VenueDetails from './VenueDetails';
+import { getVenueById } from '../services/venueService';
+
+jest.mock('../services/venueService', () => ({
+  getVenueById: jest.fn()
+}));
 
 const venueCases = [
-  ['venue-001', 'The Grand Garden'],
-  ['venue-002', 'Royal Palace Hotel'],
-  ['venue-003', 'Azure Beach Resort'],
-  ['venue-004', 'The Royal Garden'],
-  ['venue-005', 'The Grand Ballroom'],
-  ['venue-006', 'Garden of Dreams'],
-  ['venue-007', 'The White Palace'],
-  ['venue-008', 'Rosewood Gardens'],
-  ['venue-009', 'The Royal Terrace'],
-  ['venue-010', 'Grand Celebration Hall']
+  ['550e8400-e29b-41d4-a716-446655440001', 'The Grand Garden'],
+  ['550e8400-e29b-41d4-a716-446655440002', 'Royal Palace Hotel'],
+  ['550e8400-e29b-41d4-a716-446655440003', 'Azure Beach Resort'],
+  ['550e8400-e29b-41d4-a716-446655440004', 'The Royal Garden'],
+  ['550e8400-e29b-41d4-a716-446655440005', 'The Grand Ballroom'],
+  ['550e8400-e29b-41d4-a716-446655440006', 'Garden of Dreams'],
+  ['550e8400-e29b-41d4-a716-446655440007', 'The White Palace'],
+  ['550e8400-e29b-41d4-a716-446655440008', 'Rosewood Gardens'],
+  ['550e8400-e29b-41d4-a716-446655440009', 'The Royal Terrace'],
+  ['550e8400-e29b-41d4-a716-446655440010', 'Grand Celebration Hall']
 ];
 
-const renderDetails = (venueId) =>
-  render(
-    <MemoryRouter initialEntries={[`/venues/${venueId}`]}>
-      <Routes>
-        <Route path="/venues" element={<h1>Venue browsing page</h1>} />
-        <Route path="/venues/:venueId" element={<VenueDetails />} />
-      </Routes>
-    </MemoryRouter>
-  );
+function createBackendVenue(id, name) {
+  return {
+    id,
+    name,
+    description: `${name} database venue test record.`,
+    type: 'GARDEN',
+    address: 'Garden Street',
+    city: 'Cairo',
+    capacity: 250,
+    price: '45000.00',
+    currency: 'EGP',
+    supportedEventTypes: ['WEDDING'],
+    images: [{ url: '/images/backend-venue-cover.jpg', isPrimary: true, sortOrder: 0 }],
+    provider: { id: '650e8400-e29b-41d4-a716-446655440000', businessName: 'Gather Venue Provider' }
+  };
+}
 
-describe('Venue details', () => {
+const renderDetails = (venueId) => render(
+  <MemoryRouter initialEntries={[`/venues/${venueId}`]}>
+    <Routes>
+      <Route path="/venues" element={<h1>Venue browsing page</h1>} />
+      <Route path="/venues/:venueId" element={<VenueDetails />} />
+    </Routes>
+  </MemoryRouter>
+);
+
+beforeEach(() => {
+  jest.clearAllMocks();
+});
+
+describe('Database-backed venue details', () => {
   test.each(venueCases)(
     'opens the shared details page for %s (%s)',
-    (venueId, venueName) => {
+    async (venueId, venueName) => {
+      getVenueById.mockResolvedValue(createBackendVenue(venueId, venueName));
       renderDetails(venueId);
-
-      expect(
-        screen.getByRole('heading', { name: venueName, level: 1 })
-      ).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: venueName, level: 1 })).toBeInTheDocument();
+      expect(getVenueById).toHaveBeenCalledWith(venueId);
     }
   );
 
-  test('uses the mapped local cover image for the Royal Garden', () => {
-    const { container } = renderDetails('venue-004');
-
+  test('uses the primary image returned by the backend', async () => {
+    getVenueById.mockResolvedValue(createBackendVenue(venueCases[3][0], venueCases[3][1]));
+    const { container } = renderDetails(venueCases[3][0]);
+    await screen.findByRole('heading', { name: venueCases[3][1], level: 1 });
     expect(container.querySelector('.venue-gallery-main img')).toHaveAttribute(
-      'src',
-      '/images/wedding-venues/f6b603fbf90667c86f520a1ca05a3315.jpg'
+      'src', '/images/backend-venue-cover.jpg'
     );
   });
 
-  test('does not invent extra gallery or video images for single-cover venues', () => {
-    const { container } = renderDetails('venue-004');
-
+  test('does not invent extra gallery or video images for a single-cover venue', async () => {
+    getVenueById.mockResolvedValue(createBackendVenue(venueCases[3][0], venueCases[3][1]));
+    const { container } = renderDetails(venueCases[3][0]);
+    await screen.findByRole('heading', { name: venueCases[3][1], level: 1 });
     expect(container.querySelectorAll('.venue-gallery-side-image')).toHaveLength(0);
     expect(container.querySelectorAll('.venue-gallery-thumbnails button')).toHaveLength(0);
     expect(screen.queryByRole('heading', { name: 'Venue Videos' })).not.toBeInTheDocument();
-    expect(container.querySelector('.venue-details-gallery')).toHaveClass(
-      'venue-details-gallery-single'
-    );
+    expect(container.querySelector('.venue-details-gallery')).toHaveClass('venue-details-gallery-single');
   });
 
-  test('redirects invalid venue IDs to venue browsing', () => {
-    renderDetails('invalid-venue');
-
-    expect(
-      screen.getByRole('heading', { name: 'Venue browsing page' })
-    ).toBeInTheDocument();
+  test('redirects legacy non-UUID demo identifiers to venue browsing', () => {
+    renderDetails('venue-004');
+    expect(screen.getByRole('heading', { name: 'Venue browsing page' })).toBeInTheDocument();
+    expect(getVenueById).not.toHaveBeenCalled();
   });
 });

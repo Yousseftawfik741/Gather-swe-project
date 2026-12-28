@@ -3,6 +3,7 @@ import { demoListingsEnabled } from './demoListings';
 import { getVenues } from '../services/venueService';
 import { normalizeBackendVenue } from '../services/venueAdapter';
 import { getMarketplaceServices } from '../services/serviceMarketplaceApi';
+import { getPublicServiceProvider } from '../services/serviceCustomerApi';
 
 export async function loadPublishedVenues(occasion) {
   const filters = { supportedEventType: occasion.toUpperCase(), limit: 50 };
@@ -37,6 +38,23 @@ export function venueDiscoveryOptions(venues) {
   };
 }
 
+async function serviceDiscoveryOptions(rows, category) {
+  const missingProviderIds = [...new Set(rows.filter(row => !row.location && row.providerId).map(row => row.providerId))];
+  const addresses = new Map();
+  for (let i = 0; i < missingProviderIds.length; i += 5) {
+    await Promise.all(missingProviderIds.slice(i, i + 5).map(async providerId => {
+      const provider = await getPublicServiceProvider(providerId).catch(() => null);
+      const address = typeof provider?.address === 'string' ? provider.address.trim() : '';
+      if (address) addresses.set(providerId, address);
+    }));
+  }
+  return {
+    ...empty(category),
+    locations: unique(rows.map(row => row.location || addresses.get(row.providerId))),
+    budgets: priceOptions(rows.filter(row => row.currency === 'EGP').map(row => row.startingPrice))
+  };
+}
+
 export function useLiveDiscoveryOptions(occasion, category, getFixtureOptions) {
   const key = occasion + ':' + category;
   const [state, setState] = useState({ key: '', data: null });
@@ -45,11 +63,7 @@ export function useLiveDiscoveryOptions(occasion, category, getFixtureOptions) {
     let active = true;
     const request = category === 'venues'
       ? loadPublishedVenues(occasion).then(venueDiscoveryOptions)
-      : getMarketplaceServices({ occasion, categoryId: category }).then(rows => ({
-        ...empty(category),
-        locations: unique(rows.map(row => row.location)),
-        budgets: priceOptions(rows.map(row => row.startingPrice))
-      }));
+      : getMarketplaceServices({ occasion, categoryId: category }).then(rows => serviceDiscoveryOptions(rows, category));
     request.then(data => { if (active) setState({ key, data }); })
       .catch(() => { if (active) setState({ key, data: empty(category) }); });
     return () => { active = false; };

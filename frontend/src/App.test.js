@@ -480,7 +480,8 @@ describe('Application authentication integration', () => {
 
     expect(loginUser).toHaveBeenCalledWith({
       email: 'tester@example.com',
-      password: 'TestPassword123!'
+      password: 'TestPassword123!',
+      accountType: 'customer'
     });
 
     expect(screen.queryByRole('heading', { name: 'Welcome back' }))
@@ -931,7 +932,9 @@ describe('Application logout integration', () => {
 
       await expectGuestNavigation();
 
-      expect(window.location.pathname).toBe(path);
+      expect(window.location.pathname).toBe(
+        path === '/venues/venue-001' ? '/venues' : path
+      );
 
       expect(logoutUser).toHaveBeenCalledTimes(1);
 
@@ -1192,7 +1195,8 @@ describe('Application logout integration', () => {
 
     expect(loginUser).toHaveBeenCalledWith({
       email: registrationData.email,
-      password: registrationData.password
+      password: registrationData.password,
+      accountType: 'customer'
     });
 
     expect(logoutUser).toHaveBeenCalledTimes(1);

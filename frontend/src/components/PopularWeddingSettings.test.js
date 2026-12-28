@@ -12,7 +12,25 @@ import {
 
 import PopularWeddingSettings from './PopularWeddingSettings';
 
-import { venues } from '../data/venues';
+import { loadPublishedVenues } from '../utils/useLiveDiscoveryOptions';
+
+jest.mock('../utils/useLiveDiscoveryOptions', () => ({
+  loadPublishedVenues: jest.fn(),
+  venueDiscoveryOptions: (records) => ({
+    locations: ['Cairo'],
+    types: records.map((venue) => ({ value: venue.type, label: venue.type })),
+    budgets: [{ value: '50000', label: 'Up to EGP 50,000' }],
+    guestCounts: [{ value: '150', label: '150 guests' }],
+    supportsGuestCount: true,
+    supportsDateAvailability: false
+  })
+}));
+
+const publishedVenues = [
+  { id: 'garden-1', name: 'Published Garden', type: 'Gardens', images: ['/images/published-garden.jpg'] },
+  { id: 'hotel-1', name: 'Published Hotel', type: 'Hotels', images: ['/images/published-hotel.jpg'] },
+  { id: 'beach-1', name: 'Published Beach Resort', type: 'Beach Resorts', images: ['/images/published-beach.jpg'] }
+];
 
 const SETTINGS = [
   {
@@ -39,13 +57,14 @@ function LocationDisplay() {
   );
 }
 
-function renderSettings() {
-  return render(
+async function renderSettings() {
+  render(
     <MemoryRouter initialEntries={['/events/weddings']}>
       <PopularWeddingSettings />
       <LocationDisplay />
     </MemoryRouter>
   );
+  await screen.findByRole('heading', { name: 'Garden weddings' });
 }
 
 function getCurrentUrl() {
@@ -57,6 +76,7 @@ function getCurrentUrl() {
 
 describe('PopularWeddingSettings rendering', () => {
   beforeEach(() => {
+    loadPublishedVenues.mockResolvedValue(publishedVenues);
     jest.spyOn(window, 'scrollTo')
       .mockImplementation(() => {});
   });
@@ -65,8 +85,8 @@ describe('PopularWeddingSettings rendering', () => {
     jest.restoreAllMocks();
   });
 
-  test('renders the section heading', () => {
-    renderSettings();
+  test('renders the section heading', async () => {
+    await renderSettings();
 
     expect(
       screen.getByRole('heading', {
@@ -75,16 +95,16 @@ describe('PopularWeddingSettings rendering', () => {
     ).toBeInTheDocument();
   });
 
-  test('renders the section introduction', () => {
-    renderSettings();
+  test('renders the section introduction', async () => {
+    await renderSettings();
 
     expect(
       screen.getByText('FIND YOUR PERFECT SETTING')
     ).toBeInTheDocument();
   });
 
-  test('renders three wedding setting cards', () => {
-    renderSettings();
+  test('renders three wedding setting cards', async () => {
+    await renderSettings();
 
     expect(
       screen.getAllByRole('article')
@@ -93,8 +113,8 @@ describe('PopularWeddingSettings rendering', () => {
 
   test.each(SETTINGS)(
     'renders the $title collection',
-    ({ title }) => {
-      renderSettings();
+    async ({ title }) => {
+      await renderSettings();
 
       expect(
         screen.getByRole('heading', {
@@ -106,10 +126,10 @@ describe('PopularWeddingSettings rendering', () => {
 
   test.each(SETTINGS)(
     'uses the shared venue image for $title',
-    ({ title, venueType }) => {
-      renderSettings();
+    async ({ title, venueType }) => {
+      await renderSettings();
 
-      const venue = venues.find(
+      const venue = publishedVenues.find(
         (item) => item.type === venueType
       );
 
@@ -125,8 +145,8 @@ describe('PopularWeddingSettings rendering', () => {
 
   test.each(SETTINGS)(
     'uses accessible image attributes for $title',
-    ({ title }) => {
-      renderSettings();
+    async ({ title }) => {
+      await renderSettings();
 
       const image = screen.getByRole('img', {
         name: title
@@ -138,8 +158,8 @@ describe('PopularWeddingSettings rendering', () => {
     }
   );
 
-  test('renders one collection button per card', () => {
-    renderSettings();
+  test('renders one collection button per card', async () => {
+    await renderSettings();
 
     const cards = screen.getAllByRole('article');
 
@@ -150,8 +170,8 @@ describe('PopularWeddingSettings rendering', () => {
     });
   });
 
-  test('does not navigate automatically', () => {
-    renderSettings();
+  test('does not navigate automatically', async () => {
+    await renderSettings();
 
     expect(getCurrentUrl().pathname)
       .toBe('/events/weddings');
@@ -159,8 +179,8 @@ describe('PopularWeddingSettings rendering', () => {
     expect(getCurrentUrl().search).toBe('');
   });
 
-  test('does not render unsupported wedding settings', () => {
-    renderSettings();
+  test('does not render unsupported wedding settings', async () => {
+    await renderSettings();
 
     expect(
       screen.queryByRole('heading', {
@@ -178,6 +198,7 @@ describe('PopularWeddingSettings rendering', () => {
 
 describe('PopularWeddingSettings navigation', () => {
   beforeEach(() => {
+    loadPublishedVenues.mockResolvedValue(publishedVenues);
     jest.spyOn(window, 'scrollTo')
       .mockImplementation(() => {});
   });
@@ -188,8 +209,8 @@ describe('PopularWeddingSettings navigation', () => {
 
   test.each(SETTINGS)(
     'navigates to the correct venue type for $title',
-    ({ title, venueType }) => {
-      renderSettings();
+    async ({ title, venueType }) => {
+      await renderSettings();
 
       fireEvent.click(
         screen.getByRole('button', {
@@ -211,8 +232,8 @@ describe('PopularWeddingSettings navigation', () => {
 
   test.each(SETTINGS)(
     'scrolls to the top when exploring $title',
-    ({ title }) => {
-      renderSettings();
+    async ({ title }) => {
+      await renderSettings();
 
       fireEvent.click(
         screen.getByRole('button', {
@@ -225,8 +246,8 @@ describe('PopularWeddingSettings navigation', () => {
     }
   );
 
-  test('updates the destination when switching collections', () => {
-    renderSettings();
+  test('updates the destination when switching collections', async () => {
+    await renderSettings();
 
     fireEvent.click(
       screen.getByRole('button', {
@@ -259,8 +280,8 @@ describe('PopularWeddingSettings navigation', () => {
     ).toBe('Beach Resorts');
   });
 
-  test('handles repeated collection navigation consistently', () => {
-    renderSettings();
+  test('handles repeated collection navigation consistently', async () => {
+    await renderSettings();
 
     const button = screen.getByRole('button', {
       name: 'Explore garden weddings'
@@ -276,8 +297,8 @@ describe('PopularWeddingSettings navigation', () => {
       .toBe(firstDestination);
   });
 
-  test('does not include unselected search filters', () => {
-    renderSettings();
+  test('does not include unselected search filters', async () => {
+    await renderSettings();
 
     fireEvent.click(
       screen.getByRole('button', {

@@ -358,15 +358,18 @@ describe('Navbar authenticated navigation', () => {
     expect(screen.getByText(label, { exact: true })).toBeVisible();
   });
 
-  test('preserves customer account and provider application navigation', () => {
+  test('preserves customer account navigation without offering provider conversion', () => {
     renderNavbar();
     fireEvent.click(getAccountButton());
 
     expect(screen.getByRole('link', { name: 'My Account' }))
       .toHaveAttribute('href', '/account');
 
-    expect(screen.getByRole('link', { name: 'Become a provider' }))
-      .toHaveAttribute('href', '/provider');
+    expect(screen.queryByRole('link', { name: 'Become a provider' }))
+      .not.toBeInTheDocument();
+
+    expect(screen.queryByRole('link', { name: 'Provider account' }))
+      .not.toBeInTheDocument();
   });
 
   test('preserves provider account navigation for providers', () => {

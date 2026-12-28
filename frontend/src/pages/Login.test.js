@@ -219,7 +219,8 @@ describe('Login form', () => {
 
     expect(loginUser).toHaveBeenCalledWith({
       email: 'test@example.com',
-      password: 'Test1234'
+      password: 'Test1234',
+      accountType: 'customer'
     });
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
