@@ -14,6 +14,10 @@ import {
 
 import CorporateEvents from '../pages/CorporateEvents';
 import LiveEntertainment from '../pages/LiveEntertainment';
+import { loadPublishedVenues } from '../utils/useLiveDiscoveryOptions';
+
+jest.mock('../utils/useLiveDiscoveryOptions', () => ({ loadPublishedVenues: jest.fn() }));
+beforeEach(() => loadPublishedVenues.mockResolvedValue([]));
 
 jest.mock('./Navbar', () => () => (
   <nav aria-label="Main navigation" />
@@ -161,7 +165,7 @@ describe('Corporate Events Discovery', () => {
       screen.getByRole('link', {
         name: 'Explore Venues'
       })
-    ).toHaveAttribute('href', '/venues');
+    ).toHaveAttribute('href', '/venues?occasion=conference');
   });
 
   test.each([
@@ -177,7 +181,7 @@ describe('Corporate Events Discovery', () => {
         screen.getByRole('link', {
           name: new RegExp(`^${title}`, 'i')
         })
-      ).toHaveAttribute('href', path);
+      ).toHaveAttribute('href', path + '?occasion=conference');
     }
   );
 });
@@ -288,7 +292,7 @@ describe('Live Entertainment Discovery', () => {
       screen.getByRole('link', {
         name: 'Explore Venues'
       })
-    ).toHaveAttribute('href', '/venues');
+    ).toHaveAttribute('href', '/venues?occasion=other');
   });
 
   test.each([
@@ -304,7 +308,15 @@ describe('Live Entertainment Discovery', () => {
         screen.getByRole('link', {
           name: new RegExp(`^${title}`, 'i')
         })
-      ).toHaveAttribute('href', path);
+      ).toHaveAttribute('href', path + '?occasion=other');
     }
   );
+});
+
+test('shows approved venue photographs and links to venue details', async () => {
+  loadPublishedVenues.mockResolvedValueOnce([{ id: 'venue-1', name: 'Conference venue', city: 'Cairo', type: 'Conference Halls', capacity: 100, images: ['/images/demo-venues/summitevents.jpg'] }]);
+  renderDiscovery(CorporateEvents);
+  const card = await screen.findByRole('link', { name: /Conference venue/i });
+  expect(card).toHaveAttribute('href', '/venues/venue-1');
+  expect(card.querySelector('img')).toHaveAttribute('src', '/images/demo-venues/summitevents.jpg');
 });

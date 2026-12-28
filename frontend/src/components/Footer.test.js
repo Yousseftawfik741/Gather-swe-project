@@ -288,7 +288,7 @@ describe('Footer navigation', () => {
 });
 
 test.each([
-  ['Gather Partners', '/partner/login']
+  ['Gather Partners', '/register?accountType=provider']
 ])('links %s to its separate login portal', (name, destination) => {
   renderNavigation();
   expect(getFooterLink(name)).toHaveAttribute('href', destination);

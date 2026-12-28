@@ -62,13 +62,13 @@ async function submitLogin({ email = 'admin@example.com', password = 'TestPasswo
 
 const adminDashboard = () => screen.findByRole('heading', { name: 'Administrator dashboard test area' });
 
-describe('Independent administrator authentication', () => {
-  test('authenticates an administrator through the dedicated administrator login route', async () => {
-    renderFlow('/admin/login');
-    expect(await screen.findByRole('heading', { name: 'Administrator login' })).toBeInTheDocument();
+describe('Unified account authentication', () => {
+  test('authenticates an administrator through the shared login route', async () => {
+    renderFlow('/login');
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
     await submitLogin();
     expect(await adminDashboard()).toBeInTheDocument();
-    expect(loginUser).toHaveBeenCalledWith({ email: 'admin@example.com', password: 'TestPassword123!', accountType: 'admin' });
+    expect(loginUser).toHaveBeenCalledWith({ email: 'admin@example.com', password: 'TestPassword123!' });
   });
 
   test('does not treat a customer login URL query as administrator authorization', async () => {
@@ -76,18 +76,18 @@ describe('Independent administrator authentication', () => {
     renderFlow('/login?accountType=ADMIN');
     expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
     await submitLogin({ email: 'customer@example.com' });
-    expect(loginUser).toHaveBeenCalledWith({ email: 'customer@example.com', password: 'TestPassword123!', accountType: 'customer' });
+    expect(loginUser).toHaveBeenCalledWith({ email: 'customer@example.com', password: 'TestPassword123!' });
     expect(await screen.findByRole('heading', { name: 'Gather homepage' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Administrator dashboard test area' })).not.toBeInTheDocument();
   });
 
-  test('authenticates providers through the dedicated partner login route', async () => {
+  test('authenticates providers through the shared login route', async () => {
     loginUser.mockResolvedValue(response('PROVIDER'));
-    renderFlow('/partner/login');
-    expect(await screen.findByRole('heading', { name: 'Gather Partners login' })).toBeInTheDocument();
+    renderFlow('/login');
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
     await submitLogin({ email: 'provider@example.com' });
     expect(await screen.findByRole('heading', { name: 'Provider dashboard test area' })).toBeInTheDocument();
-    expect(loginUser).toHaveBeenCalledWith({ email: 'provider@example.com', password: 'TestPassword123!', accountType: 'provider' });
+    expect(loginUser).toHaveBeenCalledWith({ email: 'provider@example.com', password: 'TestPassword123!' });
   });
 
   test('restores an existing administrator session without submitting credentials', async () => {
@@ -97,9 +97,9 @@ describe('Independent administrator authentication', () => {
     expect(loginUser).not.toHaveBeenCalled();
   });
 
-  test('redirects unauthenticated administrator dashboard visitors to the dedicated login route', async () => {
+  test('redirects unauthenticated administrator dashboard visitors to the shared login route', async () => {
     renderFlow('/admin');
-    expect(await screen.findByRole('heading', { name: 'Administrator login' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
   });
 
   test('provides administrator navigation and signs out through shared authentication', async () => {
@@ -109,7 +109,7 @@ describe('Independent administrator authentication', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Account for Gather Administrator' }));
     expect(screen.getByRole('link', { name: 'Admin Dashboard' })).toHaveAttribute('href', '/admin');
     fireEvent.click(screen.getByRole('button', { name: 'Log out' }));
-    expect(await screen.findByRole('heading', { name: 'Administrator login' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
     expect(logoutUser).toHaveBeenCalledTimes(1);
   });
 
@@ -118,7 +118,7 @@ describe('Independent administrator authentication', () => {
     renderFlow('/admin');
     expect(await adminDashboard()).toBeInTheDocument();
     await act(async () => { window.dispatchEvent(new Event('focus')); });
-    expect(await screen.findByRole('heading', { name: 'Administrator login' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
   });
 
   test.each(['CUSTOMER', 'PROVIDER'])('denies an authenticated %s from the administrator dashboard', async (role) => {
@@ -138,10 +138,10 @@ describe('Independent administrator authentication', () => {
 
 test('keeps the administrator login available after invalid credentials', async () => {
   loginUser.mockRejectedValue(new AuthApiError('Invalid credentials', 401));
-  renderFlow('/admin/login');
+  renderFlow('/login');
   await submitLogin();
   expect(await screen.findByText('Invalid credentials')).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Administrator login' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Administrator dashboard test area' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
 });

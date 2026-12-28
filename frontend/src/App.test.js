@@ -480,8 +480,7 @@ describe('Application authentication integration', () => {
 
     expect(loginUser).toHaveBeenCalledWith({
       email: 'tester@example.com',
-      password: 'TestPassword123!',
-      accountType: 'customer'
+      password: 'TestPassword123!'
     });
 
     expect(screen.queryByRole('heading', { name: 'Welcome back' }))
@@ -1195,8 +1194,7 @@ describe('Application logout integration', () => {
 
     expect(loginUser).toHaveBeenCalledWith({
       email: registrationData.email,
-      password: registrationData.password,
-      accountType: 'customer'
+      password: registrationData.password
     });
 
     expect(logoutUser).toHaveBeenCalledTimes(1);

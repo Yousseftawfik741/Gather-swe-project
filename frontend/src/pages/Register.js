@@ -12,7 +12,6 @@ import { isValidEmail } from '../utils/validation';
 
 import {
   getAccountType,
-  getAuthEntryPath,
   getAuthReturnPath
 } from '../routing/accountType';
 
@@ -159,7 +158,7 @@ function Register() {
     isAuthenticated
   } = useAuth();
 
-  const accountType = getAccountType(location);
+  const [accountType, setAccountType] = useState(() => getAccountType(location) === 'provider' || new URLSearchParams(location.search).get('accountType') === 'provider' ? 'provider' : 'customer');
 
   const [businessName, setBusinessName] = useState('');
   const [phone, setPhone] = useState('');
@@ -315,6 +314,12 @@ function Register() {
               aria-busy={isSubmitting || isLoading}
               noValidate
             >
+              <fieldset className="auth-account-type" disabled={fieldsDisabled || requiresVerification}>
+                <legend>Account type</legend>
+                <label><input type="radio" name="accountType" value="customer" checked={accountType === 'customer'} onChange={() => { setAccountType('customer'); setErrors({}); setMessage(''); }} /> Customer</label>
+                <label><input type="radio" name="accountType" value="provider" checked={accountType === 'provider'} onChange={() => { setAccountType('provider'); setErrors({}); setMessage(''); }} /> Provider</label>
+              </fieldset>
+              {accountType === 'provider' && <p className="auth-message">Your business application requires administrator approval before you can publish listings.</p>}
               {accountType === 'provider' && [
                 ['businessName', 'Business name', businessName, setBusinessName, 150],
                 ['phone', 'Business phone', phone, setPhone, 30],
@@ -429,7 +434,7 @@ function Register() {
               <p className="auth-switch">
                 Already have an account?{' '}
                 <Link
-                  to={getAuthEntryPath('/login', location)}
+                  to="/login"
                   state={location.state}
                 >
                   Sign in

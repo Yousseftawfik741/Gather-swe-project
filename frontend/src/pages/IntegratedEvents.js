@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import QRCode from 'qrcode';
+import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { availableEventTypes } from '../services/servicePlanningApi';
@@ -115,7 +116,7 @@ function SelectionList({ path, kind, reloadKey = 0, type, onChange }) {
   </>;
 }
 
-function MarketplacePicker({ path, kind, type, eventType }) {
+function MarketplacePicker({ path, kind, type, eventType, onPreviewSelection }) {
   const [selected, setSelected] = useState('');
   const [selectedPackage, setSelectedPackage] = useState('');
   const loadPackages = useCallback(() => type === 'venue' && selected ? requestData(`/venues/${selected}/packages`) : Promise.resolve([]), [type, selected]);
@@ -143,6 +144,14 @@ function MarketplacePicker({ path, kind, type, eventType }) {
   async function add() {
     const option = state.data?.find(item => item.id === selected);
     if (!option) return;
+    if (onPreviewSelection) {
+      const pack = type === 'venue' && selectedPackage ? packageState.data?.find(item => item.id === selectedPackage) : null;
+      if (selectedPackage && !pack) return;
+      onPreviewSelection(pack ? { ...option, id: pack.id, name: option.name + ' — ' + pack.name, price: pack.price, currency: pack.currency } : option);
+      setSelected('');
+      setSelectedPackage('');
+      return;
+    }
     const result = await action.run(() => addSelection(path, selectedPackage && type === 'venue' ? { venuePackageId: selectedPackage } : { [option.resource]: option.id }), 'Selection saved.');
     if (result) { setSelected(''); setSelectedPackage(''); setReload(old => old + 1); }
   }
@@ -150,9 +159,9 @@ function MarketplacePicker({ path, kind, type, eventType }) {
     <Loading state={state} />
     {state.data && <><label>{type === 'venue' ? 'Available venues' : 'Available service packages'}<select value={selected} onChange={e => { setSelected(e.target.value); setSelectedPackage(''); }}><option value="">Select a listing</option>{state.data.map(item => <option key={item.id} value={item.id}>{item.name} ({money(item.price, item.currency)})</option>)}</select></label>
       {type === 'venue' && selected && <><Loading state={packageState} />{Array.isArray(packageState.data) && <label>Venue package (optional)<select value={selectedPackage} onChange={e => setSelectedPackage(e.target.value)}><option value=''>Venue only</option>{packageState.data.map(pack => <option key={pack.id} value={pack.id}>{pack.name} ({money(pack.price, pack.currency)})</option>)}</select></label>}</>}
-      {!state.data.length && <p>No matching live listings are available.</p>}<div className="gather-integrated-actions"><button className="gi-primary" disabled={!selected || action.busy} onClick={add}>Add selection</button></div></>}
+      {!state.data.length && <p>No matching live listings are available.</p>}<div className="gather-integrated-actions"><button className="gi-primary" disabled={!selected || action.busy} onClick={add}>{onPreviewSelection ? 'Add to preview' : 'Add selection'}</button></div></>}
     <Feedback action={action} />
-    <SelectionList path={path} kind={kind} type={type} reloadKey={reload} />
+    {!onPreviewSelection && <SelectionList path={path} kind={kind} type={type} reloadKey={reload} />}
   </>;
 }
 
@@ -326,7 +335,52 @@ function BuilderWorkspace({ initial, initialType, initialStep = 0 }) {
   </Layout>;
 }
 
+function PlanningPreview({ initialType }) {
+  const [fields, setFields] = useState(() => ({ ...toEventFields(), type: initialType }));
+  const [step, setStep] = useState(0);
+  const [venue, setVenue] = useState(null);
+  const [services, setServices] = useState([]);
+  const [guests, setGuests] = useState([]);
+  const [guestName, setGuestName] = useState('');
+
+  function updateFields(update) {
+    setFields(previous => update(previous));
+  }
+
+  function pickService(item) {
+    setServices(previous => previous.some(row => row.id === item.id) ? previous : [...previous, item]);
+  }
+
+  return <Layout title="Planning preview" subtitle="Explore the customer planning experience. Selections are temporary and are never saved or booked.">
+    <nav className="gather-integrated-steps" aria-label="Event planning steps">
+      {steps.map((label, index) => <button type="button" key={label} aria-current={step === index ? 'step' : undefined} onClick={() => setStep(index)}>{index + 1}. {label}</button>)}
+    </nav>
+    {step === 0 && <section className="gather-integrated-panel"><h2>Event details</h2><Fields fields={fields} setFields={updateFields} /></section>}
+    {step === 1 && <section className="gather-integrated-panel"><MarketplacePicker type="venue" eventType={fields.type} onPreviewSelection={setVenue} />{venue && <p>Selected: {venue.name}</p>}<h2>External venue (optional)</h2><Fields fields={fields} setFields={updateFields} venueOnly /></section>}
+    {step === 2 && <section className="gather-integrated-panel"><MarketplacePicker type="service" eventType={fields.type} onPreviewSelection={pickService} />{services.map(item => <div key={item.id}><p>{item.name} — {money(item.price, item.currency)}</p><button type="button" onClick={() => setServices(previous => previous.filter(row => row.id !== item.id))}>Remove {item.name}</button></div>)}</section>}
+    {step === 3 && <section className="gather-integrated-panel"><h2>Planning budget</h2><label>Planned budget (EGP)<input type="number" min="0" step="0.01" value={fields.plannedBudget} onChange={e => setFields(previous => ({ ...previous, plannedBudget: e.target.value }))} /></label><p>Preview total: {money([venue, ...services].filter(Boolean).reduce((total, item) => total + Number(item.price || 0), 0))}</p></section>}
+    {step === 4 && <section className="gather-integrated-panel"><h2>Guest preview</h2><p>Use sample guest names only.</p><form onSubmit={e => { e.preventDefault(); if (guestName.trim()) { setGuests(previous => [...previous, guestName.trim()]); setGuestName(''); } }}><label>Sample guest name<input value={guestName} onChange={e => setGuestName(e.target.value)} /></label><button type="submit">Add sample guest</button></form><ul>{guests.map((name, index) => <li key={index}>{name}<button type="button" onClick={() => setGuests(previous => previous.filter((_, i) => i !== index))}>Remove guest {index + 1}</button></li>)}</ul></section>}
+    {step === 5 && <section className="gather-integrated-panel"><h2>{fields.title || 'Untitled event'}</h2><p>{availableEventTypes[fields.type] || 'Event type not selected'}</p><p>{fields.city || 'City not specified'}</p><p>Venue: {venue?.name || fields.externalVenueName || 'Not selected'}</p><p>Service packages: {services.length}</p><p>Planned budget: {fields.plannedBudget ? money(fields.plannedBudget) : 'Not set'}</p><p>Sample guests: {guests.length}</p><p>Sign in as a customer to save an event or create a booking.</p></section>}
+    <div className="gather-integrated-actions">
+      {step > 0 && <button type="button" onClick={() => setStep(previous => previous - 1)}>Previous</button>}
+      {step < steps.length - 1 ? <button type="button" className="gi-primary" onClick={() => setStep(previous => previous + 1)}>Continue</button> : <Link className="gi-button gi-primary" to="/">Finish preview</Link>}
+    </div>
+  </Layout>;
+}
+
 export function IntegratedEventBuilder() {
+  const { user } = useAuth();
+  const [params] = useSearchParams();
+  const location = useLocation();
+  const occasionMap = { wedding:'WEDDING', birthday:'BIRTHDAY', engagement:'ENGAGEMENT', corporate:'BUSINESS', conference:'CONFERENCE', graduation:'GRADUATION', anniversary:'OTHER', 'private-party':'OTHER', other:'OTHER' };
+  const initialType = params.get('type') || occasionMap[location.state?.occasion] || '';
+  if (user?.role === 'CUSTOMER') return <CustomerEventBuilder />;
+  if (!['ADMIN', 'PROVIDER'].includes(user?.role)) return <Layout title="Access denied" />;
+  if (params.has('eventId')) return <Layout title="Planning preview"><p role="alert">Existing customer events cannot be opened in preview mode.</p><Link className="gi-button" to="/event-builder">Start a new preview</Link></Layout>;
+  return <PlanningPreview key={user.id + ':' + initialType} initialType={Object.hasOwn(availableEventTypes, initialType) ? initialType : ''} />;
+}
+
+function CustomerEventBuilder() {
   const [params] = useSearchParams();
   const id = params.get('eventId');
   const location = useLocation();

@@ -341,7 +341,8 @@ function Navbar() {
       label: 'My Events',
       href: '/my-events'
     }
-  ].filter((link) => !(signedIn && user.role === 'ADMIN' && link.href === '/my-events'));
+  ].filter((link) => !(signedIn && user.role !== 'CUSTOMER' && link.href === '/my-events'));
+  if (signedIn && ['ADMIN', 'PROVIDER'].includes(user.role)) links.push({ label: 'Plan an event', href: '/event-builder' });
 
   const renderAccountDropdown = () => (
     <div

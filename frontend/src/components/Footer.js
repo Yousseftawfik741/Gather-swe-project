@@ -116,7 +116,7 @@ function Footer() {
         </p>
 
         <nav className="footer-portal-links" aria-label="Business access">
-          <Link to="/partner/login" onClick={() => window.scrollTo(0, 0)}>
+          <Link to="/register?accountType=provider" onClick={() => window.scrollTo(0, 0)}>
             Gather Partners
           </Link>
         </nav>

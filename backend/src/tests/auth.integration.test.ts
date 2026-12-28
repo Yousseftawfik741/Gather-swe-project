@@ -9,6 +9,7 @@ import { ACCESS_TOKEN_COOKIE_OPTIONS } from "../config/auth";
 describe("Authentication integration", () => {
   const email = `auth-${crypto.randomUUID()}@example.com`;
   const password = "GatherSecurePassword123!";
+  const adminEmail = `auth-admin-${crypto.randomUUID()}@example.com`;
 
   before(() => {
     process.env.JWT_SECRET = "GatherDevelopmentTestSecret123456789!";
@@ -16,7 +17,7 @@ describe("Authentication integration", () => {
 
   after(async () => {
     await prisma.user.deleteMany({
-      where: { email },
+      where: { email: { in: [email, adminEmail] } },
     });
   });
 
@@ -62,6 +63,32 @@ describe("Authentication integration", () => {
     assert.equal(response.status, 200);
     assert.equal(response.body.success, true);
     assert.ok(response.headers["set-cookie"]);
+  });
+
+  it("authenticates administrators through the shared login without granting public administrator registration", async () => {
+    await prisma.user.create({
+      data: {
+        firstName: "Admin",
+        lastName: "Test",
+        email: adminEmail,
+        passwordHash: await argon2.hash(password),
+        role: "ADMIN",
+      },
+    });
+    const result = await request(app).post("/api/auth/login").send({ email: adminEmail, password });
+    assert.equal(result.status, 200);
+    assert.equal(result.body.data.user.role, "ADMIN");
+    assert.ok(result.headers["set-cookie"]);
+    const me = await request(app).get("/api/auth/me").set("Cookie", result.headers["set-cookie"]);
+    assert.equal(me.status, 200);
+    assert.equal(me.body.data.user.role, "ADMIN");
+    const registration = await request(app).post("/api/auth/register").send({
+      firstName: "Illegal", lastName: "Admin", email: `invalid-${adminEmail}`, password, accountType: "admin",
+    });
+    assert.equal(registration.status, 400);
+    await prisma.user.update({ where: { email: adminEmail }, data: { isActive: false } });
+    assert.equal((await request(app).post("/api/auth/login").send({ email: adminEmail, password })).status, 401);
+    assert.equal((await request(app).get("/api/auth/me").set("Cookie", result.headers["set-cookie"])).status, 401);
   });
 
   it("sets secure authentication cookie attributes", async () => {

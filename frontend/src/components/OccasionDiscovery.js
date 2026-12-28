@@ -1,8 +1,10 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import { loadPublishedVenues } from '../utils/useLiveDiscoveryOptions';
+import { serviceCategoryImage } from '../utils/serviceCategoryImage';
 import './OccasionDiscovery.css';
 
 function DiscoveryCards({ heading, items, id }) {
@@ -54,8 +56,32 @@ export default function OccasionDiscovery({ config }) {
       (type) => type.id === selectedTypeId
     ) || config.eventTypes[0];
 
-  const venueHref =
-    selectedType.venueHref || config.venueHref;
+  const apiOccasion = selectedType.occasion === 'corporate' ? 'business' : selectedType.occasion === 'private-party' ? 'other' : selectedType.occasion;
+  const venueHref = `/venues?occasion=${encodeURIComponent(apiOccasion)}`;
+  const [liveVenues, setLiveVenues] = useState({ key: '', records: [], status: 'loading' });
+  useEffect(() => {
+    let active = true;
+    loadPublishedVenues(apiOccasion).then(records => {
+      if (active) setLiveVenues({ key: apiOccasion, records, status: 'ready' });
+    }).catch(() => {
+      if (active) setLiveVenues({ key: apiOccasion, records: [], status: 'error' });
+    });
+    return () => { active = false; };
+  }, [apiOccasion]);
+  const venueStatus = liveVenues.key === apiOccasion ? liveVenues.status : 'loading';
+  const venueItems = venueStatus === 'ready' ? liveVenues.records.slice(0, 6).map(venue => ({
+    id: venue.id,
+    title: venue.name,
+    description: [venue.type, venue.city, `Capacity: ${venue.capacity} guests`].filter(Boolean).join(' · '),
+    image: venue.images?.[0],
+    href: `/venues/${encodeURIComponent(venue.id)}`,
+    action: 'View venue'
+  })) : [];
+  const serviceItems = config.services.map(item => ({
+    ...item,
+    href: item.href + '?occasion=' + encodeURIComponent(selectedType.occasion),
+    image: serviceCategoryImage(item.href.split('/').pop())
+  }));
 
   function handleStartPlanning() {
     void navigate('/event-builder?mode=new', {
@@ -163,16 +189,19 @@ export default function OccasionDiscovery({ config }) {
             </div>
           </section>
 
-          <DiscoveryCards
+          {venueStatus === 'loading' && <p role="status">Loading approved venues…</p>}
+          {venueStatus === 'error' && <p role="alert">Unable to load approved venues. <Link to={venueHref}>Browse venues</Link></p>}
+          {venueStatus === 'ready' && !venueItems.length && <p>No approved venues match this occasion yet.</p>}
+          {venueItems.length > 0 && <DiscoveryCards
             id={`${config.id}-venues`}
             heading={config.venuesTitle}
-            items={config.venues}
-          />
+            items={venueItems}
+          />}
 
           <DiscoveryCards
             id={`${config.id}-services`}
             heading={config.servicesTitle}
-            items={config.services}
+            items={serviceItems}
           />
         </div>
 

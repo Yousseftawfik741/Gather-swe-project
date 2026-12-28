@@ -105,3 +105,24 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+.registered-service-image {
+  margin: 0;
+  position: relative;
+}
+.registered-service-image img {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+.registered-service-image figcaption {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 4px 8px;
+  background: rgba(35, 28, 24, .8);
+  color: white;
+  border-radius: 5px;
+  font-size: 11px;
+}

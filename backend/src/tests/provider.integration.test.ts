@@ -347,14 +347,13 @@ describe("Provider management integration", () => {
     assert.equal((await prisma.user.findUniqueOrThrow({ where: { id: customerId } })).role, 'CUSTOMER');
   });
 
-  it('authenticates registered providers only through the partner login portal', async () => {
+  it('authenticates registered providers through shared login without administrator portal access', async () => {
     const credentials = { email: registrationEmail, password: 'ProviderTestPassword123!' };
-    const response = await request(app).post('/api/auth/partner/login').send(credentials);
+    const response = await request(app).post('/api/auth/login').send(credentials);
     assert.equal(response.status, 200);
     assert.equal(response.body.data.user.role, 'PROVIDER');
-    for (const path of ['/api/auth/login', '/api/auth/admin/login']) {
-      assert.equal((await request(app).post(path).send(credentials)).status, 401);
-    }
+    assert.equal((await request(app).post('/api/auth/admin/login').send(credentials)).status, 401);
+    assert.equal((await request(app).post('/api/auth/partner/login').send(credentials)).status, 200);
   });
 
   it("rejects provider registration by an administrator through the retired endpoint", async () => {

@@ -96,7 +96,7 @@ function App() {
             }
           />
 
-          <Route path="/partner" element={<Navigate to="/partner/login" replace />} />
+          <Route path="/partner" element={<Navigate to="/register?accountType=provider" replace />} />
           <Route path="/partner/login" element={<GuestRoute><Login /></GuestRoute>} />
           <Route path="/partner/register" element={<GuestRoute><Register /></GuestRoute>} />
           <Route path="/admin/login" element={<GuestRoute><Login /></GuestRoute>} />
@@ -154,7 +154,7 @@ function App() {
 
           <Route
             path="/event-builder"
-            element={<ProtectedRoute allowedRoles={['CUSTOMER']}><IntegratedEventBuilder /></ProtectedRoute>}
+            element={<ProtectedRoute allowedRoles={['CUSTOMER', 'PROVIDER', 'ADMIN']}><IntegratedEventBuilder /></ProtectedRoute>}
           />
 
           <Route

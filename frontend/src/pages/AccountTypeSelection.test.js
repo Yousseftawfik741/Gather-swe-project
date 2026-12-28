@@ -8,7 +8,7 @@ import { AuthApiError, getCurrentUser, registerUser } from '../services/authServ
 
 import { getAccountType, getAuthEntryPath, getAuthReturnPath } from '../routing/accountType';
 
-describe('Independent Gather account entry points', () => {
+describe('Gather account entry points', () => {
   test.each([
     ['/register', 'customer'],
     ['/login', 'customer'],
@@ -32,8 +32,8 @@ describe('Independent Gather account entry points', () => {
 
   test.each([
     ['/login', '/register'],
-    ['/partner/login', '/partner/register'],
-    ['/admin/login', '/admin/login']
+    ['/partner/login', '/register'],
+    ['/admin/login', '/register']
   ])('generates the correct registration entry from %s', (pathname, expected) => {
     expect(getAuthEntryPath('/register', { pathname, search: '' })).toBe(expected);
   });
@@ -93,8 +93,8 @@ beforeEach(() => {
   registerUser.mockResolvedValue({ success: true, data: { user: customer } });
 });
 
-test('customer registration remains separate even with a privileged URL query', async () => {
-  renderAccount('/register?accountType=provider');
+test('customer registration ignores administrator URL requests', async () => {
+  renderAccount('/register?accountType=admin');
   expect(await screen.findByRole('heading', { name: 'Create an account' })).toBeInTheDocument();
   expect(screen.queryByLabelText('Business name')).not.toBeInTheDocument();
   fireEvent.click(await fillRegistration(false));
@@ -113,9 +113,12 @@ test('partner registration requires the distinct business fields', async () => {
   expect(registerUser).not.toHaveBeenCalled();
 });
 
-test('registers a provider with the business payload and opens the provider dashboard', async () => {
+test('registers a provider from the shared registration page and opens the provider dashboard', async () => {
   registerUser.mockResolvedValue({ success: true, data: { user: provider } });
-  renderAccount('/partner/register');
+  renderAccount('/register');
+  const choice = await screen.findByRole('radio', { name: 'Provider' });
+  await waitFor(() => expect(choice).toBeEnabled());
+  fireEvent.click(choice);
   fireEvent.click(await fillRegistration(true));
   expect(await screen.findByRole('heading', { name: 'Provider dashboard' })).toBeInTheDocument();
   expect(registerUser).toHaveBeenCalledWith({ firstName: 'Test', lastName: 'User', email: 'test@example.com', password: 'Test1234', accountType: 'provider', businessName: 'Gather Test Studio', phone: '+201000000000', address: 'Giza, Egypt' });
@@ -124,14 +127,14 @@ test('registers a provider with the business payload and opens the provider dash
 test('preserves partner registration and sign-in navigation', async () => {
   renderAccount('/partner/register');
   fireEvent.click(await screen.findByRole('link', { name: 'Sign in' }));
-  expect(await screen.findByRole('heading', { name: 'Gather Partners login' })).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', '/partner/register');
+  expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', '/register');
 });
 
 test('never offers public administrator registration', async () => {
-  renderAccount('/admin/login');
-  expect(await screen.findByRole('heading', { name: 'Administrator login' })).toBeInTheDocument();
-  expect(screen.queryByRole('link', { name: 'Create an account' })).not.toBeInTheDocument();
+  renderAccount('/register?accountType=admin');
+  expect(await screen.findByRole('radio', { name: 'Customer' })).toBeChecked();
+  expect(screen.queryByRole('radio', { name: /admin/i })).not.toBeInTheDocument();
 });
 
 test('verifies an uncertain provider registration instead of submitting twice', async () => {

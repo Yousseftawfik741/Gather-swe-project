@@ -1,0 +1,1277 @@
+[
+  {
+    "email": "everbloomevents@example.com",
+    "business": "EverBloom Events",
+    "venue": "EverBloom Events \u2014 Nile View Hotel Ballroom",
+    "image": "everbloomevents.jpg",
+    "occasion": "Weddings",
+    "eventTypes": [
+      "WEDDING",
+      "ENGAGEMENT",
+      "BUSINESS",
+      "CONFERENCE"
+    ],
+    "services": [
+      {
+        "name": "Wedding, Birthday & Corporate Photography",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Essential Photography",
+          "Signature Photography",
+          "Full-Day Photography"
+        ]
+      },
+      {
+        "name": "EverBloom Events \u2014 Ceremony & Floral Styling",
+        "category": "DECORATION",
+        "packages": [
+          "Ceremony & Floral Styling Essential",
+          "Ceremony & Floral Styling Signature",
+          "Ceremony & Floral Styling Premium"
+        ]
+      },
+      {
+        "name": "EverBloom Events \u2014 Wedding Reception Buffet",
+        "category": "CATERING",
+        "packages": [
+          "Wedding Reception Buffet Essential",
+          "Wedding Reception Buffet Signature",
+          "Wedding Reception Buffet Premium"
+        ]
+      },
+      {
+        "name": "EverBloom Events \u2014 Wedding Day Coordination",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Wedding Day Coordination Essential",
+          "Wedding Day Coordination Signature",
+          "Wedding Day Coordination Premium"
+        ]
+      },
+      {
+        "name": "EverBloom Events \u2014 Reception Music & DJ",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Reception Music & DJ Essential",
+          "Reception Music & DJ Signature",
+          "Reception Music & DJ Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "ivorygardenevents@example.com",
+    "business": "Ivory Garden Events",
+    "venue": "Ivory Garden Events \u2014 Lotus Celebration Hall",
+    "image": "ivorygardenevents.jpg",
+    "occasion": "Weddings",
+    "eventTypes": [
+      "WEDDING",
+      "ENGAGEMENT",
+      "GRADUATION"
+    ],
+    "services": [
+      {
+        "name": "Egyptian & Mediterranean Buffet",
+        "category": "CATERING",
+        "packages": [
+          "Intimate Buffet \u2013 25 guests",
+          "Celebration Buffet \u2013 50 guests",
+          "Grand Buffet \u2013 100 guests"
+        ]
+      },
+      {
+        "name": "Ivory Garden Events \u2014 Wedding Portraits",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Wedding Portraits Essential",
+          "Wedding Portraits Signature",
+          "Wedding Portraits Premium"
+        ]
+      },
+      {
+        "name": "Ivory Garden Events \u2014 Ceremony & Floral Styling",
+        "category": "DECORATION",
+        "packages": [
+          "Ceremony & Floral Styling Essential",
+          "Ceremony & Floral Styling Signature",
+          "Ceremony & Floral Styling Premium"
+        ]
+      },
+      {
+        "name": "Ivory Garden Events \u2014 Wedding Day Coordination",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Wedding Day Coordination Essential",
+          "Wedding Day Coordination Signature",
+          "Wedding Day Coordination Premium"
+        ]
+      },
+      {
+        "name": "Ivory Garden Events \u2014 Reception Music & DJ",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Reception Music & DJ Essential",
+          "Reception Music & DJ Signature",
+          "Reception Music & DJ Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "rosewoodweddings@example.com",
+    "business": "Rosewood Weddings",
+    "venue": "Rosewood Weddings \u2014 Jasmine Wedding Hall",
+    "image": "rosewoodweddings.jpg",
+    "occasion": "Weddings",
+    "eventTypes": [
+      "WEDDING",
+      "ENGAGEMENT"
+    ],
+    "services": [
+      {
+        "name": "Wedding & Event Decoration",
+        "category": "DECORATION",
+        "packages": [
+          "Event Backdrop",
+          "Reception & Event Styling",
+          "Complete Event Styling"
+        ]
+      },
+      {
+        "name": "Rosewood Weddings \u2014 Wedding Portraits",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Wedding Portraits Essential",
+          "Wedding Portraits Signature",
+          "Wedding Portraits Premium"
+        ]
+      },
+      {
+        "name": "Rosewood Weddings \u2014 Wedding Reception Buffet",
+        "category": "CATERING",
+        "packages": [
+          "Wedding Reception Buffet Essential",
+          "Wedding Reception Buffet Signature",
+          "Wedding Reception Buffet Premium"
+        ]
+      },
+      {
+        "name": "Rosewood Weddings \u2014 Wedding Day Coordination",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Wedding Day Coordination Essential",
+          "Wedding Day Coordination Signature",
+          "Wedding Day Coordination Premium"
+        ]
+      },
+      {
+        "name": "Rosewood Weddings \u2014 Reception Music & DJ",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Reception Music & DJ Essential",
+          "Reception Music & DJ Signature",
+          "Reception Music & DJ Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "pearlcelebrations@example.com",
+    "business": "Pearl Celebrations",
+    "venue": "Pearl Celebrations \u2014 Acacia Garden",
+    "image": "pearlcelebrations.jpg",
+    "occasion": "Weddings",
+    "eventTypes": [
+      "WEDDING",
+      "BIRTHDAY",
+      "ENGAGEMENT"
+    ],
+    "services": [
+      {
+        "name": "Pearl Celebrations \u2014 Wedding Portraits",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Wedding Portraits Essential",
+          "Wedding Portraits Signature",
+          "Wedding Portraits Premium"
+        ]
+      },
+      {
+        "name": "Pearl Celebrations \u2014 Ceremony & Floral Styling",
+        "category": "DECORATION",
+        "packages": [
+          "Ceremony & Floral Styling Essential",
+          "Ceremony & Floral Styling Signature",
+          "Ceremony & Floral Styling Premium"
+        ]
+      },
+      {
+        "name": "Pearl Celebrations \u2014 Wedding Reception Buffet",
+        "category": "CATERING",
+        "packages": [
+          "Wedding Reception Buffet Essential",
+          "Wedding Reception Buffet Signature",
+          "Wedding Reception Buffet Premium"
+        ]
+      },
+      {
+        "name": "Pearl Celebrations \u2014 Wedding Day Coordination",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Wedding Day Coordination Essential",
+          "Wedding Day Coordination Signature",
+          "Wedding Day Coordination Premium"
+        ]
+      },
+      {
+        "name": "Pearl Celebrations \u2014 Reception Music & DJ",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Reception Music & DJ Essential",
+          "Reception Music & DJ Signature",
+          "Reception Music & DJ Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "joyhouseevents@example.com",
+    "business": "JoyHouse Events",
+    "venue": "JoyHouse Events \u2014 Pyramid View Hotel Reception",
+    "image": "joyhouseevents.jpg",
+    "occasion": "Birthdays",
+    "eventTypes": [
+      "WEDDING",
+      "BIRTHDAY",
+      "BUSINESS"
+    ],
+    "services": [
+      {
+        "name": "Event Videography & Highlights",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Highlight Reel",
+          "Event Film",
+          "Cinema Coverage"
+        ]
+      },
+      {
+        "name": "JoyHouse Events \u2014 Birthday Theme Styling",
+        "category": "DECORATION",
+        "packages": [
+          "Birthday Theme Styling Essential",
+          "Birthday Theme Styling Signature",
+          "Birthday Theme Styling Premium"
+        ]
+      },
+      {
+        "name": "JoyHouse Events \u2014 Birthday Treats & Catering",
+        "category": "CATERING",
+        "packages": [
+          "Birthday Treats & Catering Essential",
+          "Birthday Treats & Catering Signature",
+          "Birthday Treats & Catering Premium"
+        ]
+      },
+      {
+        "name": "JoyHouse Events \u2014 Birthday Party Planning",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Birthday Party Planning Essential",
+          "Birthday Party Planning Signature",
+          "Birthday Party Planning Premium"
+        ]
+      },
+      {
+        "name": "JoyHouse Events \u2014 Birthday Games & Music",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Birthday Games & Music Essential",
+          "Birthday Games & Music Signature",
+          "Birthday Games & Music Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "birthdayboulevard@example.com",
+    "business": "Birthday Boulevard",
+    "venue": "Birthday Boulevard \u2014 Olive Terrace Restaurant",
+    "image": "birthdayboulevard.jpg",
+    "occasion": "Birthdays",
+    "eventTypes": [
+      "BIRTHDAY",
+      "ENGAGEMENT",
+      "OTHER"
+    ],
+    "services": [
+      {
+        "name": "Dessert & Beverage Station",
+        "category": "CATERING",
+        "packages": [
+          "Sweet Corner \u2013 20 guests",
+          "Dessert Bar \u2013 50 guests",
+          "Premium Station \u2013 100 guests"
+        ]
+      },
+      {
+        "name": "Birthday Boulevard \u2014 Birthday Photo Coverage",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Birthday Photo Coverage Essential",
+          "Birthday Photo Coverage Signature",
+          "Birthday Photo Coverage Premium"
+        ]
+      },
+      {
+        "name": "Birthday Boulevard \u2014 Birthday Theme Styling",
+        "category": "DECORATION",
+        "packages": [
+          "Birthday Theme Styling Essential",
+          "Birthday Theme Styling Signature",
+          "Birthday Theme Styling Premium"
+        ]
+      },
+      {
+        "name": "Birthday Boulevard \u2014 Birthday Party Planning",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Birthday Party Planning Essential",
+          "Birthday Party Planning Signature",
+          "Birthday Party Planning Premium"
+        ]
+      },
+      {
+        "name": "Birthday Boulevard \u2014 Birthday Games & Music",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Birthday Games & Music Essential",
+          "Birthday Games & Music Signature",
+          "Birthday Games & Music Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "happymoments@example.com",
+    "business": "Happy Moments",
+    "venue": "Happy Moments \u2014 Creative Event Studio",
+    "image": "happymoments.jpg",
+    "occasion": "Birthdays",
+    "eventTypes": [
+      "BIRTHDAY",
+      "BUSINESS",
+      "OTHER"
+    ],
+    "services": [
+      {
+        "name": "Birthday & Graduation Styling",
+        "category": "DECORATION",
+        "packages": [
+          "Mini Celebration",
+          "Themed Photo Corner",
+          "Full Party Styling"
+        ]
+      },
+      {
+        "name": "Happy Moments \u2014 Birthday Photo Coverage",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Birthday Photo Coverage Essential",
+          "Birthday Photo Coverage Signature",
+          "Birthday Photo Coverage Premium"
+        ]
+      },
+      {
+        "name": "Happy Moments \u2014 Birthday Treats & Catering",
+        "category": "CATERING",
+        "packages": [
+          "Birthday Treats & Catering Essential",
+          "Birthday Treats & Catering Signature",
+          "Birthday Treats & Catering Premium"
+        ]
+      },
+      {
+        "name": "Happy Moments \u2014 Birthday Party Planning",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Birthday Party Planning Essential",
+          "Birthday Party Planning Signature",
+          "Birthday Party Planning Premium"
+        ]
+      },
+      {
+        "name": "Happy Moments \u2014 Birthday Games & Music",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Birthday Games & Music Essential",
+          "Birthday Games & Music Signature",
+          "Birthday Games & Music Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "confettihouse@example.com",
+    "business": "Confetti House",
+    "venue": "Confetti House \u2014 Community Celebration Space",
+    "image": "confettihouse.jpg",
+    "occasion": "Birthdays",
+    "eventTypes": [
+      "BIRTHDAY",
+      "GRADUATION",
+      "OTHER"
+    ],
+    "services": [
+      {
+        "name": "Confetti House \u2014 Birthday Photo Coverage",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Birthday Photo Coverage Essential",
+          "Birthday Photo Coverage Signature",
+          "Birthday Photo Coverage Premium"
+        ]
+      },
+      {
+        "name": "Confetti House \u2014 Birthday Theme Styling",
+        "category": "DECORATION",
+        "packages": [
+          "Birthday Theme Styling Essential",
+          "Birthday Theme Styling Signature",
+          "Birthday Theme Styling Premium"
+        ]
+      },
+      {
+        "name": "Confetti House \u2014 Birthday Treats & Catering",
+        "category": "CATERING",
+        "packages": [
+          "Birthday Treats & Catering Essential",
+          "Birthday Treats & Catering Signature",
+          "Birthday Treats & Catering Premium"
+        ]
+      },
+      {
+        "name": "Confetti House \u2014 Birthday Party Planning",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Birthday Party Planning Essential",
+          "Birthday Party Planning Signature",
+          "Birthday Party Planning Premium"
+        ]
+      },
+      {
+        "name": "Confetti House \u2014 Birthday Games & Music",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Birthday Games & Music Essential",
+          "Birthday Games & Music Signature",
+          "Birthday Games & Music Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "goldenmoments@example.com",
+    "business": "Golden Moments",
+    "venue": "Golden Moments \u2014 Palm Garden",
+    "image": "goldenmoments.jpg",
+    "occasion": "Parties & Celebrations",
+    "eventTypes": [
+      "WEDDING",
+      "BIRTHDAY",
+      "OTHER",
+      "GRADUATION",
+      "ENGAGEMENT",
+      "BUSINESS"
+    ],
+    "services": [
+      {
+        "name": "Celebration & Private Event Coordination",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Event-Day Support",
+          "Celebration Coordination",
+          "Complete Day Coordination"
+        ]
+      },
+      {
+        "name": "Golden Moments \u2014 Celebration Photography",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Celebration Photography Essential",
+          "Celebration Photography Signature",
+          "Celebration Photography Premium"
+        ]
+      },
+      {
+        "name": "Golden Moments \u2014 Milestone Celebration Decor",
+        "category": "DECORATION",
+        "packages": [
+          "Milestone Celebration Decor Essential",
+          "Milestone Celebration Decor Signature",
+          "Milestone Celebration Decor Premium"
+        ]
+      },
+      {
+        "name": "Golden Moments \u2014 Celebration Catering",
+        "category": "CATERING",
+        "packages": [
+          "Celebration Catering Essential",
+          "Celebration Catering Signature",
+          "Celebration Catering Premium"
+        ]
+      },
+      {
+        "name": "Golden Moments \u2014 Party Music & Activities",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Party Music & Activities Essential",
+          "Party Music & Activities Signature",
+          "Party Music & Activities Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "velvetcelebrations@example.com",
+    "business": "Velvet Celebrations",
+    "venue": "Velvet Celebrations \u2014 Cedar Outdoor Courtyard",
+    "image": "velvetcelebrations.jpg",
+    "occasion": "Parties & Celebrations",
+    "eventTypes": [
+      "WEDDING",
+      "BIRTHDAY",
+      "OTHER",
+      "GRADUATION",
+      "ENGAGEMENT",
+      "BUSINESS"
+    ],
+    "services": [
+      {
+        "name": "Interactive Photo Booth",
+        "category": "OTHER",
+        "packages": [
+          "Digital Booth",
+          "Print Booth",
+          "Premium Booth"
+        ]
+      },
+      {
+        "name": "Velvet Celebrations \u2014 Celebration Photography",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Celebration Photography Essential",
+          "Celebration Photography Signature",
+          "Celebration Photography Premium"
+        ]
+      },
+      {
+        "name": "Velvet Celebrations \u2014 Milestone Celebration Decor",
+        "category": "DECORATION",
+        "packages": [
+          "Milestone Celebration Decor Essential",
+          "Milestone Celebration Decor Signature",
+          "Milestone Celebration Decor Premium"
+        ]
+      },
+      {
+        "name": "Velvet Celebrations \u2014 Celebration Catering",
+        "category": "CATERING",
+        "packages": [
+          "Celebration Catering Essential",
+          "Celebration Catering Signature",
+          "Celebration Catering Premium"
+        ]
+      },
+      {
+        "name": "Velvet Celebrations \u2014 Private Event Coordination",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Private Event Coordination Essential",
+          "Private Event Coordination Signature",
+          "Private Event Coordination Premium"
+        ]
+      },
+      {
+        "name": "Velvet Celebrations \u2014 Party Music & Activities",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Party Music & Activities Essential",
+          "Party Music & Activities Signature",
+          "Party Music & Activities Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "grandsocial@example.com",
+    "business": "Grand Social",
+    "venue": "Grand Social \u2014 Sunset Open Air Space",
+    "image": "grandsocial.jpg",
+    "occasion": "Parties & Celebrations",
+    "eventTypes": [
+      "ENGAGEMENT",
+      "GRADUATION",
+      "OTHER",
+      "BIRTHDAY",
+      "BUSINESS"
+    ],
+    "services": [
+      {
+        "name": "Grand Social \u2014 Celebration Photography",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Celebration Photography Essential",
+          "Celebration Photography Signature",
+          "Celebration Photography Premium"
+        ]
+      },
+      {
+        "name": "Grand Social \u2014 Milestone Celebration Decor",
+        "category": "DECORATION",
+        "packages": [
+          "Milestone Celebration Decor Essential",
+          "Milestone Celebration Decor Signature",
+          "Milestone Celebration Decor Premium"
+        ]
+      },
+      {
+        "name": "Grand Social \u2014 Celebration Catering",
+        "category": "CATERING",
+        "packages": [
+          "Celebration Catering Essential",
+          "Celebration Catering Signature",
+          "Celebration Catering Premium"
+        ]
+      },
+      {
+        "name": "Grand Social \u2014 Private Event Coordination",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Private Event Coordination Essential",
+          "Private Event Coordination Signature",
+          "Private Event Coordination Premium"
+        ]
+      },
+      {
+        "name": "Grand Social \u2014 Party Music & Activities",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Party Music & Activities Essential",
+          "Party Music & Activities Signature",
+          "Party Music & Activities Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "celebrationcorner@example.com",
+    "business": "Celebration Corner",
+    "venue": "Celebration Corner \u2014 Social Loft",
+    "image": "celebrationcorner.jpg",
+    "occasion": "Parties & Celebrations",
+    "eventTypes": [
+      "BIRTHDAY",
+      "GRADUATION",
+      "ENGAGEMENT",
+      "OTHER",
+      "BUSINESS"
+    ],
+    "services": [
+      {
+        "name": "Celebration Corner \u2014 Celebration Photography",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Celebration Photography Essential",
+          "Celebration Photography Signature",
+          "Celebration Photography Premium"
+        ]
+      },
+      {
+        "name": "Celebration Corner \u2014 Milestone Celebration Decor",
+        "category": "DECORATION",
+        "packages": [
+          "Milestone Celebration Decor Essential",
+          "Milestone Celebration Decor Signature",
+          "Milestone Celebration Decor Premium"
+        ]
+      },
+      {
+        "name": "Celebration Corner \u2014 Celebration Catering",
+        "category": "CATERING",
+        "packages": [
+          "Celebration Catering Essential",
+          "Celebration Catering Signature",
+          "Celebration Catering Premium"
+        ]
+      },
+      {
+        "name": "Celebration Corner \u2014 Private Event Coordination",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Private Event Coordination Essential",
+          "Private Event Coordination Signature",
+          "Private Event Coordination Premium"
+        ]
+      },
+      {
+        "name": "Celebration Corner \u2014 Party Music & Activities",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Party Music & Activities Essential",
+          "Party Music & Activities Signature",
+          "Party Music & Activities Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "summitevents@example.com",
+    "business": "Summit Events",
+    "venue": "Summit Events \u2014 Innovation Conference Hall",
+    "image": "summitevents.jpg",
+    "occasion": "Corporate Events",
+    "eventTypes": [
+      "BUSINESS",
+      "CONFERENCE",
+      "GRADUATION"
+    ],
+    "services": [
+      {
+        "name": "Corporate & Conference Planning",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Meeting Coordination",
+          "Conference Coordination",
+          "Full-Day Event Management"
+        ]
+      },
+      {
+        "name": "Summit Events \u2014 Corporate Photography",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Corporate Photography Essential",
+          "Corporate Photography Signature",
+          "Corporate Photography Premium"
+        ]
+      },
+      {
+        "name": "Summit Events \u2014 Corporate Event Branding",
+        "category": "DECORATION",
+        "packages": [
+          "Corporate Event Branding Essential",
+          "Corporate Event Branding Signature",
+          "Corporate Event Branding Premium"
+        ]
+      },
+      {
+        "name": "Summit Events \u2014 Business Catering",
+        "category": "CATERING",
+        "packages": [
+          "Business Catering Essential",
+          "Business Catering Signature",
+          "Business Catering Premium"
+        ]
+      },
+      {
+        "name": "Summit Events \u2014 Corporate Reception Entertainment",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Corporate Reception Entertainment Essential",
+          "Corporate Reception Entertainment Signature",
+          "Corporate Reception Entertainment Premium"
+        ]
+      },
+      {
+        "name": "Summit Events \u2014 Event Audio & Lighting",
+        "category": "SOUND_LIGHTING",
+        "packages": [
+          "Event Audio & Lighting Essential",
+          "Event Audio & Lighting Signature",
+          "Event Audio & Lighting Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "nexusconferences@example.com",
+    "business": "Nexus Conferences",
+    "venue": "Nexus Conferences \u2014 Mediterranean Conference Hall",
+    "image": "nexusconferences.jpg",
+    "occasion": "Corporate Events",
+    "eventTypes": [
+      "BUSINESS",
+      "CONFERENCE"
+    ],
+    "services": [
+      {
+        "name": "Event Sound System & Technician",
+        "category": "SOUND_LIGHTING",
+        "packages": [
+          "Small Event Audio",
+          "Conference Audio",
+          "Celebration Audio"
+        ]
+      },
+      {
+        "name": "Nexus Conferences \u2014 Corporate Photography",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Corporate Photography Essential",
+          "Corporate Photography Signature",
+          "Corporate Photography Premium"
+        ]
+      },
+      {
+        "name": "Nexus Conferences \u2014 Corporate Event Branding",
+        "category": "DECORATION",
+        "packages": [
+          "Corporate Event Branding Essential",
+          "Corporate Event Branding Signature",
+          "Corporate Event Branding Premium"
+        ]
+      },
+      {
+        "name": "Nexus Conferences \u2014 Business Catering",
+        "category": "CATERING",
+        "packages": [
+          "Business Catering Essential",
+          "Business Catering Signature",
+          "Business Catering Premium"
+        ]
+      },
+      {
+        "name": "Nexus Conferences \u2014 Conference & Meeting Planning",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Conference & Meeting Planning Essential",
+          "Conference & Meeting Planning Signature",
+          "Conference & Meeting Planning Premium"
+        ]
+      },
+      {
+        "name": "Nexus Conferences \u2014 Corporate Reception Entertainment",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Corporate Reception Entertainment Essential",
+          "Corporate Reception Entertainment Signature",
+          "Corporate Reception Entertainment Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "horizonbusiness@example.com",
+    "business": "Horizon Business",
+    "venue": "Horizon Business \u2014 Harbor Dining Room",
+    "image": "horizonbusiness.jpg",
+    "occasion": "Corporate Events",
+    "eventTypes": [
+      "BIRTHDAY",
+      "BUSINESS",
+      "OTHER",
+      "CONFERENCE"
+    ],
+    "services": [
+      {
+        "name": "Guest Welcome & Registration Support",
+        "category": "OTHER",
+        "packages": [
+          "Welcome Desk",
+          "Registration Team",
+          "Large Event Support"
+        ]
+      },
+      {
+        "name": "Horizon Business \u2014 Corporate Photography",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Corporate Photography Essential",
+          "Corporate Photography Signature",
+          "Corporate Photography Premium"
+        ]
+      },
+      {
+        "name": "Horizon Business \u2014 Corporate Event Branding",
+        "category": "DECORATION",
+        "packages": [
+          "Corporate Event Branding Essential",
+          "Corporate Event Branding Signature",
+          "Corporate Event Branding Premium"
+        ]
+      },
+      {
+        "name": "Horizon Business \u2014 Business Catering",
+        "category": "CATERING",
+        "packages": [
+          "Business Catering Essential",
+          "Business Catering Signature",
+          "Business Catering Premium"
+        ]
+      },
+      {
+        "name": "Horizon Business \u2014 Conference & Meeting Planning",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Conference & Meeting Planning Essential",
+          "Conference & Meeting Planning Signature",
+          "Conference & Meeting Planning Premium"
+        ]
+      },
+      {
+        "name": "Horizon Business \u2014 Corporate Reception Entertainment",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Corporate Reception Entertainment Essential",
+          "Corporate Reception Entertainment Signature",
+          "Corporate Reception Entertainment Premium"
+        ]
+      },
+      {
+        "name": "Horizon Business \u2014 Event Audio & Lighting",
+        "category": "SOUND_LIGHTING",
+        "packages": [
+          "Event Audio & Lighting Essential",
+          "Event Audio & Lighting Signature",
+          "Event Audio & Lighting Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "executivegatherings@example.com",
+    "business": "Executive Gatherings",
+    "venue": "Executive Gatherings \u2014 Executive Meeting Suite",
+    "image": "executivegatherings.jpg",
+    "occasion": "Corporate Events",
+    "eventTypes": [
+      "BUSINESS",
+      "CONFERENCE"
+    ],
+    "services": [
+      {
+        "name": "Executive Gatherings \u2014 Corporate Photography",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Corporate Photography Essential",
+          "Corporate Photography Signature",
+          "Corporate Photography Premium"
+        ]
+      },
+      {
+        "name": "Executive Gatherings \u2014 Corporate Event Branding",
+        "category": "DECORATION",
+        "packages": [
+          "Corporate Event Branding Essential",
+          "Corporate Event Branding Signature",
+          "Corporate Event Branding Premium"
+        ]
+      },
+      {
+        "name": "Executive Gatherings \u2014 Business Catering",
+        "category": "CATERING",
+        "packages": [
+          "Business Catering Essential",
+          "Business Catering Signature",
+          "Business Catering Premium"
+        ]
+      },
+      {
+        "name": "Executive Gatherings \u2014 Conference & Meeting Planning",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Conference & Meeting Planning Essential",
+          "Conference & Meeting Planning Signature",
+          "Conference & Meeting Planning Premium"
+        ]
+      },
+      {
+        "name": "Executive Gatherings \u2014 Corporate Reception Entertainment",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Corporate Reception Entertainment Essential",
+          "Corporate Reception Entertainment Signature",
+          "Corporate Reception Entertainment Premium"
+        ]
+      },
+      {
+        "name": "Executive Gatherings \u2014 Event Audio & Lighting",
+        "category": "SOUND_LIGHTING",
+        "packages": [
+          "Event Audio & Lighting Essential",
+          "Event Audio & Lighting Signature",
+          "Event Audio & Lighting Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "encoreproductions@example.com",
+    "business": "Encore Productions",
+    "venue": "Encore Productions \u2014 Coastal Resort Pavilion",
+    "image": "encoreproductions.jpg",
+    "occasion": "Live Entertainment",
+    "eventTypes": [
+      "WEDDING",
+      "ENGAGEMENT",
+      "OTHER"
+    ],
+    "services": [
+      {
+        "name": "DJ & Live Event Music",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Party Set",
+          "Celebration Set",
+          "Extended DJ Set"
+        ]
+      },
+      {
+        "name": "Encore Productions \u2014 Live Performance Photography",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Live Performance Photography Essential",
+          "Live Performance Photography Signature",
+          "Live Performance Photography Premium"
+        ]
+      },
+      {
+        "name": "Encore Productions \u2014 Stage & Audience Styling",
+        "category": "DECORATION",
+        "packages": [
+          "Stage & Audience Styling Essential",
+          "Stage & Audience Styling Signature",
+          "Stage & Audience Styling Premium"
+        ]
+      },
+      {
+        "name": "Encore Productions \u2014 Show & Festival Catering",
+        "category": "CATERING",
+        "packages": [
+          "Show & Festival Catering Essential",
+          "Show & Festival Catering Signature",
+          "Show & Festival Catering Premium"
+        ]
+      },
+      {
+        "name": "Encore Productions \u2014 Live Production Coordination",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Live Production Coordination Essential",
+          "Live Production Coordination Signature",
+          "Live Production Coordination Premium"
+        ]
+      },
+      {
+        "name": "Encore Productions \u2014 Event Audio & Lighting",
+        "category": "SOUND_LIGHTING",
+        "packages": [
+          "Event Audio & Lighting Essential",
+          "Event Audio & Lighting Signature",
+          "Event Audio & Lighting Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "spotlightentertainment@example.com",
+    "business": "Spotlight Entertainment",
+    "venue": "Spotlight Entertainment \u2014 Coral Beach Resort Lawn",
+    "image": "spotlightentertainment.jpg",
+    "occasion": "Live Entertainment",
+    "eventTypes": [
+      "WEDDING",
+      "BIRTHDAY",
+      "OTHER"
+    ],
+    "services": [
+      {
+        "name": "Live Acoustic Music",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Solo Acoustic Set",
+          "Acoustic Duo",
+          "Acoustic Trio"
+        ]
+      },
+      {
+        "name": "Spotlight Entertainment \u2014 Live Performance Photography",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Live Performance Photography Essential",
+          "Live Performance Photography Signature",
+          "Live Performance Photography Premium"
+        ]
+      },
+      {
+        "name": "Spotlight Entertainment \u2014 Stage & Audience Styling",
+        "category": "DECORATION",
+        "packages": [
+          "Stage & Audience Styling Essential",
+          "Stage & Audience Styling Signature",
+          "Stage & Audience Styling Premium"
+        ]
+      },
+      {
+        "name": "Spotlight Entertainment \u2014 Show & Festival Catering",
+        "category": "CATERING",
+        "packages": [
+          "Show & Festival Catering Essential",
+          "Show & Festival Catering Signature",
+          "Show & Festival Catering Premium"
+        ]
+      },
+      {
+        "name": "Spotlight Entertainment \u2014 Live Production Coordination",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Live Production Coordination Essential",
+          "Live Production Coordination Signature",
+          "Live Production Coordination Premium"
+        ]
+      },
+      {
+        "name": "Spotlight Entertainment \u2014 Event Audio & Lighting",
+        "category": "SOUND_LIGHTING",
+        "packages": [
+          "Event Audio & Lighting Essential",
+          "Event Audio & Lighting Signature",
+          "Event Audio & Lighting Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "rhythmhouse@example.com",
+    "business": "Rhythm House",
+    "venue": "Rhythm House \u2014 Rhythm Performance Hall",
+    "image": "rhythmhouse.jpg",
+    "occasion": "Live Entertainment",
+    "eventTypes": [
+      "OTHER"
+    ],
+    "services": [
+      {
+        "name": "Stage & Live Event Lighting",
+        "category": "SOUND_LIGHTING",
+        "packages": [
+          "Ambient Lighting",
+          "Dance Floor Lighting",
+          "Stage Lighting"
+        ]
+      },
+      {
+        "name": "Rhythm House \u2014 Live Performance Photography",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Live Performance Photography Essential",
+          "Live Performance Photography Signature",
+          "Live Performance Photography Premium"
+        ]
+      },
+      {
+        "name": "Rhythm House \u2014 Stage & Audience Styling",
+        "category": "DECORATION",
+        "packages": [
+          "Stage & Audience Styling Essential",
+          "Stage & Audience Styling Signature",
+          "Stage & Audience Styling Premium"
+        ]
+      },
+      {
+        "name": "Rhythm House \u2014 Show & Festival Catering",
+        "category": "CATERING",
+        "packages": [
+          "Show & Festival Catering Essential",
+          "Show & Festival Catering Signature",
+          "Show & Festival Catering Premium"
+        ]
+      },
+      {
+        "name": "Rhythm House \u2014 Live Production Coordination",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Live Production Coordination Essential",
+          "Live Production Coordination Signature",
+          "Live Production Coordination Premium"
+        ]
+      },
+      {
+        "name": "Rhythm House \u2014 Live Music & DJ Performance",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Live Music & DJ Performance Essential",
+          "Live Music & DJ Performance Signature",
+          "Live Music & DJ Performance Premium"
+        ]
+      }
+    ]
+  },
+  {
+    "email": "starlightevents@example.com",
+    "business": "Starlight Events",
+    "venue": "Starlight Events \u2014 Starlight Open Air Stage",
+    "image": "starlightevents.jpg",
+    "occasion": "Live Entertainment",
+    "eventTypes": [
+      "OTHER"
+    ],
+    "services": [
+      {
+        "name": "Starlight Events \u2014 Live Performance Photography",
+        "category": "PHOTOGRAPHY",
+        "packages": [
+          "Live Performance Photography Essential",
+          "Live Performance Photography Signature",
+          "Live Performance Photography Premium"
+        ]
+      },
+      {
+        "name": "Starlight Events \u2014 Stage & Audience Styling",
+        "category": "DECORATION",
+        "packages": [
+          "Stage & Audience Styling Essential",
+          "Stage & Audience Styling Signature",
+          "Stage & Audience Styling Premium"
+        ]
+      },
+      {
+        "name": "Starlight Events \u2014 Show & Festival Catering",
+        "category": "CATERING",
+        "packages": [
+          "Show & Festival Catering Essential",
+          "Show & Festival Catering Signature",
+          "Show & Festival Catering Premium"
+        ]
+      },
+      {
+        "name": "Starlight Events \u2014 Live Production Coordination",
+        "category": "EVENT_PLANNING",
+        "packages": [
+          "Live Production Coordination Essential",
+          "Live Production Coordination Signature",
+          "Live Production Coordination Premium"
+        ]
+      },
+      {
+        "name": "Starlight Events \u2014 Live Music & DJ Performance",
+        "category": "ENTERTAINMENT",
+        "packages": [
+          "Live Music & DJ Performance Essential",
+          "Live Music & DJ Performance Signature",
+          "Live Music & DJ Performance Premium"
+        ]
+      },
+      {
+        "name": "Starlight Events \u2014 Event Audio & Lighting",
+        "category": "SOUND_LIGHTING",
+        "packages": [
+          "Event Audio & Lighting Essential",
+          "Event Audio & Lighting Signature",
+          "Event Audio & Lighting Premium"
+        ]
+      }
+    ]
+  }
+]

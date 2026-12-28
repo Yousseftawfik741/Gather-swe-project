@@ -469,3 +469,30 @@
 .auth-success-link:hover {
   text-decoration: underline;
 }
+
+.auth-account-type {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e4d5c7;
+  border-radius: 14px;
+}
+.auth-account-type legend {
+  padding: 0 6px;
+  color: #493b34;
+  font-weight: 600;
+}
+.auth-account-type label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #faf7f2;
+  cursor: pointer;
+}
+.auth-account-type input {
+  accent-color: #795c50;
+}

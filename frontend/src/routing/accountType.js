@@ -7,9 +7,8 @@ export function getAccountType(location) {
   return 'customer';
 }
 
-export function getAuthEntryPath(path, location) {
-  const type = getAccountType(location);
-  return type === 'provider' ? `/partner${path}` : type === 'admin' ? '/admin/login' : path;
+export function getAuthEntryPath(path) {
+  return path;
 }
 
 export function getAuthReturnPath(location, user) {

@@ -1,8 +1,8 @@
 # Marketplace approval
 
-A business account created through the partner registration endpoint starts in PENDING status. Existing approved providers keep their status. Customers continue to register and sign in independently. A pending, rejected or suspended provider can sign in to check their application but cannot create or manage marketplace listings.
+A business account created through the partner registration endpoint starts in PENDING status. Existing approved providers keep their status. Customers and providers use the same registration page and sign-in page; provider registration still creates a separate provider profile. A pending, rejected or suspended provider can sign in to check their application but cannot create or manage marketplace listings.
 
-Administrators sign in directly at /admin/login. The public footer only links to the partner portal. Removing a navigation link is not an authorization boundary; the server still enforces the ADMIN role. There is no public administrator registration endpoint.
+All account types sign in at /login and are redirected by their authenticated role. Legacy sign-in URLs remain compatible. Server authorization still enforces the ADMIN role. There is no public administrator registration endpoint.
 
 The admin dashboard includes provider applications, venues, services, venue packages and service packages. Listing queues can be filtered by PENDING, APPROVED and REJECTED. Rejecting a listing in the dashboard requires a reason. A decision writes a provider notification and the reason is displayed to the provider.
 

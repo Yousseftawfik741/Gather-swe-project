@@ -4,6 +4,7 @@ import { getMarketplaceServices } from '../services/serviceMarketplaceApi';
 import { enrichRegisteredServices } from '../services/serviceCustomerApi';
 import useServiceFavorites from '../utils/useServiceFavorites';
 import ServiceFavoriteButton from './ServiceFavoriteButton';
+import { serviceCategoryImage } from '../utils/serviceCategoryImage';
 import './RegisteredServiceMarketplace.css';
 
 function compareServices(a, b, sort) {
@@ -99,6 +100,7 @@ export default function RegisteredServiceMarketplace({ categoryId, occasion, fil
           <div className="sm-provider-grid">
             {visible.map((service) => (
               <article key={service.id} className="sm-provider-card registered-service-card">
+                {serviceCategoryImage(service.categoryId || categoryId) && <figure className="registered-service-image"><img src={serviceCategoryImage(service.categoryId || categoryId)} alt="" loading="lazy" decoding="async" /><figcaption>Illustrative category photo</figcaption></figure>}
                 <div className="sm-provider-content">
                   <h4>{service.name}</h4>
                   <p>{service.providerName}</p>

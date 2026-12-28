@@ -114,8 +114,8 @@ export async function login(
       where: { email },
     });
 
-    const expectedRole = req.path === "/partner/login" ? "PROVIDER" : req.path === "/admin/login" ? "ADMIN" : "CUSTOMER";
-    if (!user || !user.isActive || user.role !== expectedRole) {
+    const expectedRole = req.path === "/partner/login" ? "PROVIDER" : req.path === "/admin/login" ? "ADMIN" : null;
+    if (!user || !user.isActive || (expectedRole !== null && user.role !== expectedRole)) {
       res.status(401).json({
         success: false,
         message: "Invalid email or password",

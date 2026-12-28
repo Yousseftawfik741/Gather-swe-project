@@ -8,8 +8,6 @@ import { AuthApiError } from '../services/authService';
 import { isValidEmail } from '../utils/validation';
 
 import {
-  getAccountType,
-  getAuthEntryPath,
   getAuthReturnPath
 } from '../routing/accountType';
 
@@ -90,8 +88,6 @@ function Login() {
     isAuthenticated
   } = useAuth();
 
-  const accountType = getAccountType(location);
-
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
@@ -137,7 +133,7 @@ function Login() {
     setIsSubmitting(true);
 
     try {
-      await login({ email, password, accountType });
+      await login({ email, password });
 
       setMessage('You have signed in successfully.');
       setMessageType('success');
@@ -189,12 +185,10 @@ function Login() {
 
           <div className="auth-form-content">
             <div className="auth-heading">
-              <h1>{accountType === 'admin' ? 'Administrator login' : accountType === 'provider' ? 'Gather Partners login' : 'Welcome back'}</h1>
+              <h1>Welcome back</h1>
 
               <p>
-                {accountType === 'provider'
-                  ? 'Sign in to continue to your provider account.'
-                  : accountType === 'admin' ? 'Sign in to manage Gather.' : 'Sign in to continue planning.'}
+                Sign in to your Gather account.
               </p>
             </div>
 
@@ -261,17 +255,17 @@ function Login() {
               >
                 Continue to Gather
               </Link>
-            ) : accountType !== 'admin' ? (
+            ) : (
               <p className="auth-switch">
                 New to Gather?{' '}
                 <Link
-                  to={getAuthEntryPath('/register', location)}
+                  to="/register"
                   state={location.state}
                 >
                   Create an account
                 </Link>
               </p>
-            ) : null}
+            )}
           </div>
         </section>
       </div>

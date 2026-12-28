@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import CelebrationsHero from '../components/CelebrationsHero';
@@ -132,6 +132,10 @@ function Celebrations() {
                   <span aria-hidden="true">→</span>
                 </button>
               </div>
+              <nav className="occasion-selection-actions" aria-label="Celebration marketplace">
+                <Link className="occasion-text-link" to={`/venues?occasion=${selectedOccasion === 'corporate' ? 'business' : ['anniversary', 'private-party'].includes(selectedOccasion) ? 'other' : selectedOccasion}`}>Find suitable venues</Link>
+                {['photography', 'decoration', 'catering', 'planning', 'entertainment'].map(category => <Link key={category} className="occasion-text-link" to={`/services/${category}?occasion=${selectedOccasion}`}>{category.charAt(0).toUpperCase() + category.slice(1)}</Link>)}
+              </nav>
             </div>
           </div>
         </section>

@@ -31,6 +31,7 @@ Gather is a full-stack event planning and booking platform that connects custome
 - Availability scheduling
 - Booking management
 - Notifications and business profiles
+- Temporary customer planning preview (no event creation or booking)
 
 ### Administrator
 - Dedicated administrator authentication
@@ -40,6 +41,7 @@ Gather is a full-stack event planning and booking platform that connects custome
 - Account activation and deactivation
 - Review moderation
 - Booking and platform oversight
+- Temporary customer planning preview (no access to private customer event workspaces)
 
 ## Technology Stack
 
@@ -162,7 +164,7 @@ Gather separates customer, provider and administrator authentication.
 - Environment credentials are not committed to the repository.
 - Administrative deactivation preserves historical records.
 
-Administrator provisioning instructions are available in the backend documentation. The administrator login page is not linked from public navigation.
+All account types sign in through /login and are routed according to the authenticated account role. Public registration offers Customer and Provider only; providers require administrator approval. Administrator provisioning instructions are available in the backend documentation; administrator registration is never public.
 
 ## Testing
 
@@ -249,3 +251,9 @@ Gather-swe-project/
 - Final marketplace submission and acceptance testing: In progress
 
 Gather was developed as a university Software Engineering team project.
+
+## Illustrative marketplace photographs
+
+The twenty fictional venue photos in `frontend/public/images/demo-venues` are AI-generated illustrations for the academic demonstration, not photographs of real businesses. Service cards use category illustrations from the project's existing assets. After deploying the application, an authorized administrator can preview and link the twenty venue photos with `node backend/scripts/link-demo-venue-images.cjs` using the verified production database connection. Set `GATHER_IMAGE_CONFIRM=LINK_20_ILLUSTRATIVE_IMAGES` only after reviewing the preview. Existing venue photos and moderation statuses are preserved. No listing, package, or booking is created by this script.
+
+Run `node backend/scripts/verify-live-marketplace.cjs` after linking the venue photos to verify the live website routes, public marketplace entries and packages, occasion filters, images, and anonymous administrator protection.
