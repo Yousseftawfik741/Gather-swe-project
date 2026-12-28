@@ -1,8 +1,8 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ProviderBookings, ProviderReviews, WorkspaceNotifications } from './ProviderOperations';
-import { getProviderBookings, decideBooking, decideCancellation, getProviderListingReviews, getNotifications, getUnreadNotificationCount, markNotificationRead } from '../services/providerOperationsApi';
+import { getProviderBookings, decideBooking, completeBooking, decideCancellation, getProviderListingReviews, getNotifications, getUnreadNotificationCount, markNotificationRead } from '../services/providerOperationsApi';
 
-jest.mock('../services/providerOperationsApi', () => ({ getProviderBookings: jest.fn(), decideBooking: jest.fn(), decideCancellation: jest.fn(), getProviderListingReviews: jest.fn(), getNotifications: jest.fn(), getUnreadNotificationCount: jest.fn(), markNotificationRead: jest.fn(), markAllNotificationsRead: jest.fn() }));
+jest.mock('../services/providerOperationsApi', () => ({ getProviderBookings: jest.fn(), decideBooking: jest.fn(), completeBooking: jest.fn(), decideCancellation: jest.fn(), getProviderListingReviews: jest.fn(), getNotifications: jest.fn(), getUnreadNotificationCount: jest.fn(), markNotificationRead: jest.fn(), markAllNotificationsRead: jest.fn() }));
 
 const runProtectedRequest = (request) => request();
 const booking = { id: 'b1', status: 'PENDING', event: { title: 'Wedding' }, venue: { name: 'Garden' }, totalPrice: '500', currency: 'EGP', cancellations: [] };
@@ -18,6 +18,23 @@ test('accepts a pending booking only after confirmation', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Confirm decision' }));
   expect(await screen.findByText('Decision saved.')).toBeInTheDocument();
   expect(decideBooking).toHaveBeenCalledWith('b1', 'CONFIRMED');
+});
+test('completes a past confirmed booking only after confirmation', async () => {
+  getProviderBookings.mockResolvedValue([{ ...booking, status: 'CONFIRMED', scheduledAt: '2020-01-01T10:00:00Z' }]);
+  completeBooking.mockResolvedValue({ id: 'b1', status: 'COMPLETED' });
+  render(<ProviderBookings providerId="p1" runProtectedRequest={runProtectedRequest} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Mark as completed' }));
+  expect(completeBooking).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm decision' }));
+  expect(await screen.findByText('Decision saved.')).toBeInTheDocument();
+  expect(completeBooking).toHaveBeenCalledWith('b1');
+  expect(decideBooking).not.toHaveBeenCalled();
+});
+test('does not offer completion before the booking date', async () => {
+  getProviderBookings.mockResolvedValue([{ ...booking, status: 'CONFIRMED', scheduledAt: '2999-01-01T10:00:00Z' }]);
+  render(<ProviderBookings providerId="p1" runProtectedRequest={runProtectedRequest} />);
+  expect(await screen.findByText('Garden')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Mark as completed' })).not.toBeInTheDocument();
 });
 test('approves a cancellation with optional response', async () => {
   getProviderBookings.mockResolvedValue([{ ...booking, status: 'CANCELLATION_REQUESTED', cancellations: [{ id: 'c1', status: 'REQUESTED', reason: 'Changed plans' }] }]);

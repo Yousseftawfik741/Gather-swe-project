@@ -28,6 +28,11 @@ export async function decideBooking(bookingId, status) {
   if (booking?.id !== bookingId || booking.status !== status) throw new ApiError('Booking decision could not be confirmed.', 0);
   return booking;
 }
+export async function completeBooking(bookingId) {
+  const booking = data(await apiRequest(`/bookings/provider/${idPath(bookingId)}/complete`, { method: 'PATCH' })).booking;
+  if (booking?.id !== bookingId || booking.status !== 'COMPLETED') throw new ApiError('Booking completion could not be confirmed.', 0);
+  return booking;
+}
 export async function decideCancellation(cancellationId, bookingId, status, response) {
   if (!['COMPLETED', 'PROVIDER_REJECTED'].includes(status)) invalid('Invalid cancellation decision.');
   const providerResponse = String(response || '').trim();

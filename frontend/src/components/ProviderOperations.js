@@ -1,10 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { BOOKING_STATUSES } from '../services/providerDashboardApi';
 import { displayEnum } from '../services/providerListingApi';
-import { getProviderBookings, decideBooking, decideCancellation, getProviderListingReviews, getNotifications, getUnreadNotificationCount, markNotificationRead, markAllNotificationsRead } from '../services/providerOperationsApi';
+import { getProviderBookings, decideBooking, completeBooking, decideCancellation, getProviderListingReviews, getNotifications, getUnreadNotificationCount, markNotificationRead, markAllNotificationsRead } from '../services/providerOperationsApi';
 
 function dateLabel(value) {
   return value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString('en-GB', { timeZone: 'Africa/Cairo' }) + ' (Cairo)' : 'Not specified';
+}
+
+const DECISION_LABELS = {
+  CONFIRMED: 'booking acceptance',
+  REJECTED: 'booking rejection',
+  COMPLETED: 'that this booking has taken place'
+};
+
+function hasStarted(booking) {
+  return Date.parse(booking.scheduledAt) <= Date.now();
+}
+
+function decisionLabel({ status, cancellation }) {
+  if (!cancellation) return DECISION_LABELS[status];
+  return status === 'COMPLETED' ? 'cancellation approval' : 'cancellation rejection';
 }
 
 function useAction(runProtectedRequest) {
@@ -47,7 +62,9 @@ export function ProviderBookings({ providerId, runProtectedRequest, onChanged })
   function refresh() { setSelected(null); setResponse(''); setAttempt((old) => old + 1); }
   function confirm() {
     if (!selected) return;
-    const action = selected.cancellation ? () => decideCancellation(selected.cancellation.id, selected.booking.id, selected.status, response) : () => decideBooking(selected.booking.id, selected.status);
+    let action = () => decideBooking(selected.booking.id, selected.status);
+    if (selected.cancellation) action = () => decideCancellation(selected.cancellation.id, selected.booking.id, selected.status, response);
+    else if (selected.status === 'COMPLETED') action = () => completeBooking(selected.booking.id);
     perform(action, () => { refresh(); onChanged?.(); }, 'Decision saved.');
   }
   function choose(booking, status, cancellation) { setSelected({ booking, status, cancellation }); setResponse(''); }
@@ -62,8 +79,8 @@ export function ProviderBookings({ providerId, runProtectedRequest, onChanged })
       const pending = booking.status === 'PENDING';
       return <li key={booking.id}>
         <div><h3>{booking.venue?.name || booking.servicePackage?.service?.name || 'Booking'}</h3><p>{booking.event?.title || 'Event'}{booking.servicePackage?.name ? ' · ' + booking.servicePackage.name : ''}</p><p>{dateLabel(booking.scheduledAt)}</p><p>{booking.totalPrice} {booking.currency}</p><span className="provider-workspace-pill">{displayEnum(booking.status)}</span>{booking.venuePackageId && <p>Venue package booking</p>}{cancellation && <p>Cancellation reason: {cancellation.reason || 'Not provided'}</p>}</div>
-        <div className="provider-workspace-actions">{pending && <><button type="button" disabled={busy} onClick={() => choose(booking, 'CONFIRMED')}>Accept booking</button><button type="button" disabled={busy} onClick={() => choose(booking, 'REJECTED')}>Reject booking</button></>}{cancellation && booking.status === 'CANCELLATION_REQUESTED' && <><button type="button" disabled={busy} onClick={() => choose(booking, 'COMPLETED', cancellation)}>Approve cancellation</button><button type="button" disabled={busy} onClick={() => choose(booking, 'PROVIDER_REJECTED', cancellation)}>Reject cancellation</button></>}</div>
-        {selected?.booking.id === booking.id && <div className="provider-workspace-confirm"><p>Confirm {selected.cancellation ? selected.status === 'COMPLETED' ? 'cancellation approval' : 'cancellation rejection' : selected.status === 'CONFIRMED' ? 'booking acceptance' : 'booking rejection'}?</p>{selected.cancellation && <label>Response (optional)<textarea maxLength={1000} value={response} disabled={busy} onChange={(event) => setResponse(event.target.value)} /></label>}<button type="button" disabled={busy} onClick={confirm}>Confirm decision</button> <button type="button" disabled={busy} onClick={() => setSelected(null)}>Cancel</button></div>}
+        <div className="provider-workspace-actions">{pending && <><button type="button" disabled={busy} onClick={() => choose(booking, 'CONFIRMED')}>Accept booking</button><button type="button" disabled={busy} onClick={() => choose(booking, 'REJECTED')}>Reject booking</button></>}{booking.status === 'CONFIRMED' && hasStarted(booking) && <button type="button" disabled={busy} onClick={() => choose(booking, 'COMPLETED')}>Mark as completed</button>}{cancellation && booking.status === 'CANCELLATION_REQUESTED' && <><button type="button" disabled={busy} onClick={() => choose(booking, 'COMPLETED', cancellation)}>Approve cancellation</button><button type="button" disabled={busy} onClick={() => choose(booking, 'PROVIDER_REJECTED', cancellation)}>Reject cancellation</button></>}</div>
+        {selected?.booking.id === booking.id && <div className="provider-workspace-confirm"><p>Confirm {decisionLabel(selected)}?</p>{!selected.cancellation && selected.status === 'COMPLETED' && <p>The customer can then leave a review, but can no longer pay online for this booking.</p>}{selected.cancellation && <label>Response (optional)<textarea maxLength={1000} value={response} disabled={busy} onChange={(event) => setResponse(event.target.value)} /></label>}<button type="button" disabled={busy} onClick={confirm}>Confirm decision</button> <button type="button" disabled={busy} onClick={() => setSelected(null)}>Cancel</button></div>}
       </li>;
     })}</ul>}
   </section>;
