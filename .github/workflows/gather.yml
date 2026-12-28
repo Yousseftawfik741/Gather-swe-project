@@ -150,7 +150,7 @@ jobs:
       - name: Deploy production revision
         if: inputs.deploy
         env:
-          APP_NAME: ${{ vars.AZURE_CONTAINER_APP }}
+          APP_NAME: ${{ vars.AZURE_CONTAINER_APP || 'gather-app-spain' }}
         run: |
           test -n "$APP_NAME"
           az extension add --name containerapp --upgrade
@@ -163,7 +163,7 @@ jobs:
       - name: Verify production deployment
         if: inputs.deploy
         env:
-          APP_NAME: ${{ vars.AZURE_CONTAINER_APP }}
+          APP_NAME: ${{ vars.AZURE_CONTAINER_APP || 'gather-app-spain' }}
         run: |
           for attempt in {1..30}; do
             LATEST=$(az containerapp show -n "$APP_NAME" -g rg-gather-spain --query properties.latestRevisionName -o tsv)
