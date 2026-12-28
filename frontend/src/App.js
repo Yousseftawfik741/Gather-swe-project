@@ -23,6 +23,7 @@ import ServiceProviderDetails from './pages/ServiceProviderDetails';
 import { IntegratedMyEvents, IntegratedEventBuilder, IntegratedEventDashboard, PublicInvitation } from './pages/IntegratedEvents';
 import CustomerAccount from './pages/CustomerAccount';
 import CustomerBookings from './pages/CustomerBookings';
+import CustomerNotifications from './pages/CustomerNotifications';
 import { AuthProvider } from './context/AuthContext';
 import { VenueFavoritesProvider } from './context/VenueFavoritesContext';
 import GuestRoute from './routing/GuestRoute';
@@ -123,6 +124,15 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['CUSTOMER']}>
                 <CustomerBookings />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute allowedRoles={['CUSTOMER']}>
+                <CustomerNotifications />
               </ProtectedRoute>
             }
           />

@@ -534,7 +534,10 @@ export async function getCustomerBookingById(
           service: true
         }
       },
-      cancellations: true
+      cancellations: true,
+      review: {
+        select: { id: true, rating: true, comment: true, createdAt: true }
+      }
     }
   });
 }
@@ -693,6 +696,61 @@ export async function respondToBooking(
         id: bookingId
       }
     });
+  });
+}
+
+export async function completeBooking(
+  bookingId: string,
+  providerId: string,
+  now: Date = new Date()
+) {
+  return withSerializableRetry(async (tx) => {
+    const booking = await tx.booking.findFirst({
+      where: {
+        id: bookingId,
+        OR: [
+          { venue: { is: { providerId } } },
+          { servicePackage: { is: { service: { is: { providerId } } } } }
+        ]
+      },
+      include: { event: true }
+    });
+
+    if (!booking) {
+      throw new BookingServiceError("Booking not found", 404);
+    }
+
+    if (booking.status !== "CONFIRMED") {
+      throw new BookingServiceError(
+        "Only confirmed bookings can be completed",
+        409
+      );
+    }
+
+    const endsAt = booking.venueId
+      ? getVenueEndDate(booking.event.startDate, booking.event.endDate)
+      : getServiceEndDate(booking.scheduledAt, booking.serviceDurationMinutes);
+
+    if (endsAt > now) {
+      throw new BookingServiceError(
+        "A booking can be completed only after it has ended",
+        409
+      );
+    }
+
+    const result = await tx.booking.updateMany({
+      where: { id: bookingId, status: "CONFIRMED" },
+      data: { status: "COMPLETED" }
+    });
+
+    if (result.count !== 1) {
+      throw new BookingServiceError(
+        "Only confirmed bookings can be completed",
+        409
+      );
+    }
+
+    return tx.booking.findUniqueOrThrow({ where: { id: bookingId } });
   });
 }
 

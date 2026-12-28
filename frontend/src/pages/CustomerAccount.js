@@ -137,6 +137,20 @@ function CustomerAccount() {
 
               <div className="gather-account-activity">
                 <div>
+                  <h3>My notifications</h3>
+
+                  <p>
+                    Read updates about your booking requests.
+                  </p>
+                </div>
+
+                <Link to="/notifications">
+                  View notifications →
+                </Link>
+              </div>
+
+              <div className="gather-account-activity">
+                <div>
                   <h3>Plan an event</h3>
 
                   <p>

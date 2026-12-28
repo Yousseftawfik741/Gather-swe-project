@@ -26,6 +26,7 @@ Customers can only access bookings belonging to their own events. Providers can 
 | GET | /api/bookings/provider | Approved provider |
 | GET | /api/bookings/provider/:bookingId | Approved provider |
 | PATCH | /api/bookings/provider/:bookingId/decision | Approved provider |
+| PATCH | /api/bookings/provider/:bookingId/complete | Approved provider |
 | POST | /api/bookings/:bookingId/cancellation | Customer |
 | PATCH | /api/bookings/cancellations/:cancellationId/decision | Approved provider |
 
@@ -165,7 +166,7 @@ The response contains `data.bookings`.
 
 GET `/api/bookings/:bookingId`
 
-Returns an individual booking belonging to the authenticated customer's event.
+Returns an individual booking belonging to the authenticated customer's event. It includes the customer's review when one exists.
 
 Successful response: 200 OK.
 
@@ -209,6 +210,24 @@ Supported decisions:
 - REJECTED
 
 Only pending bookings can be accepted or rejected.
+
+Successful response: 200 OK.
+
+The response contains `data.booking`.
+
+## Complete a Booking
+
+PATCH `/api/bookings/provider/:bookingId/complete`
+
+No request body is needed.
+
+Rules:
+
+- The booking must belong to the authenticated provider. Otherwise the response is 404.
+- The booking must be CONFIRMED. Otherwise the response is 409.
+- The booking must have ended. Otherwise the response is 409. A venue booking ends with its event, or four hours after the start when the event has no end date. A service booking ends after its saved duration.
+
+The booking status becomes COMPLETED. The customer can then review it, but can no longer pay for it online.
 
 Successful response: 200 OK.
 
@@ -275,7 +294,7 @@ The response contains `data.cancellation`.
 - CANCELLED
 - COMPLETED
 
-The current API supports booking creation, confirmation, rejection and cancellation. A separate booking completion endpoint is not currently implemented.
+The API supports booking creation, confirmation, rejection, completion and cancellation.
 
 ## Cancellation Statuses
 
@@ -370,6 +389,12 @@ Run booking integration tests:
 npx tsx src/tests/booking.integration.test.ts
 ```
 
+Run booking completion tests:
+
+```bash
+node --import tsx --test src/tests/booking-completion.integration.test.ts
+```
+
 Run booking validation tests:
 
 ```bash
@@ -440,7 +465,7 @@ External venue booking scenarios have now passed runtime verification.
 - Collaborator booking approval workflows are not implemented.
 - Availability protection currently operates per venue or service package, rather than across all packages offered by a provider.
 - Booking service and validation tests are implemented. Dedicated booking HTTP integration tests remain future work.
-- Booking completion and broader availability management require additional implementation.
+- Bookings are completed by the provider. They are not completed automatically when the event ends.
 - External venue availability verification is not implemented.
 - External venue reservation functionality is not implemented.
 

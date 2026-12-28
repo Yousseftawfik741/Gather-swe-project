@@ -10,6 +10,7 @@ import {
   getProviderBookings,
   getProviderBookingById,
   respondToBooking,
+  completeBooking,
   requestBookingCancellation,
   respondToCancellation
 } from "../services/booking.service";
@@ -253,6 +254,42 @@ export async function updateBookingDecision(
     res.status(200).json({
       success: true,
       message: "Booking decision saved successfully",
+      data: { booking }
+    });
+  } catch (error) {
+    handleError(error, next, res);
+  }
+}
+
+export async function completeProviderBooking(
+  req: MarketplaceRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    if (!req.providerId) {
+      res.status(403).json({
+        success: false,
+        message: "Approved provider access required"
+      });
+      return;
+    }
+
+    const parsedId = bookingIdSchema.safeParse(req.params.bookingId);
+
+    if (!parsedId.success) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid booking ID"
+      });
+      return;
+    }
+
+    const booking = await completeBooking(parsedId.data, req.providerId);
+
+    res.status(200).json({
+      success: true,
+      message: "Booking marked as completed",
       data: { booking }
     });
   } catch (error) {

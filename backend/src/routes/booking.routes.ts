@@ -7,6 +7,7 @@ import {
   listProviderBookings,
   getProviderBooking,
   updateBookingDecision,
+  completeProviderBooking,
   requestCancellation,
   updateCancellationDecision
 } from "../controllers/booking.controller";
@@ -36,6 +37,12 @@ router.patch(
   "/provider/:bookingId/decision",
   requireApprovedProvider,
   updateBookingDecision
+);
+
+router.patch(
+  "/provider/:bookingId/complete",
+  requireApprovedProvider,
+  completeProviderBooking
 );
 
 router.post(
