@@ -62,10 +62,16 @@ These items come from the [SRS](../SRS.md) and have no GitHub issue yet.
 
 | Item | Requirement | Suggested owner |
 |---|---|---|
-| Mark a booking as completed after the event | FR-13 | Yasmin |
-| Add a review form for completed bookings | FR-13 | Mohamed |
+| Merge and verify booking-completion backend | FR-13 | Yasmin |
+| Verify the merged booking-completion/review interfaces with the backend | FR-13 | Mohamed |
 | Add notifications for customers | FR-50 | Youssef |
 | Add pages for rebooking, expense payments and guest CSV files | FR-34, FR-42, FR-47 | Youssef |
-| Finish or hide the venue map and video preview | FR-08 | Mohamed |
-| Run the GitHub deploy step successfully | FR-52 | Youssef |
+| Confirm the remaining video preview behavior; venue-list map button removed in PR #114 | FR-08 | Mohamed |
+| Deploy the final integrated revision (previous deployment passed) | FR-52 | Youssef |
 | Run and record the manual end-to-end test | FR-51 | Everyone |
+
+## Verified release updates
+
+- GitHub deployment passed in [run 52340747440](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52340747440).
+- The public marketplace check passed for 20 venues, 110 services and 330 service packages; the separate manual TC-38 remains open.
+- Mohamed’s [PR #114](https://github.com/Yousseftawfik741/Gather-swe-project/pull/114) is merged, with frontend and backend CI passing on merge commit `42afd16`.

@@ -11,10 +11,10 @@
 
 | Member | Responsibility | Scrum role |
 |---|---|---|
-| Omar Hatem | Team leader; accounts, marketplace, security, payments and administration | _to fill in_ |
+| Omar Hatem | Team leader; accounts, marketplace, security, payments and administration | Backend developer and team leader; formal Scrum role to confirm |
 | Yasmin Abdelaziz | Backend events, bookings, budget, guests and tests | _to fill in_ |
 | Youssef Tawfik | Frontend, discovery, event workspace, CI/CD and hosting | _to fill in_ |
-| Mohamed Mostafa | Frontend venues, marketplace, provider and administrator pages | _to fill in_ |
+| Mohamed Mostafa | Frontend venues, marketplace, provider and administrator pages | Developer (frontend; confirmed in Mohamed’s submitted answers) |
 
 ## How the work was organized
 

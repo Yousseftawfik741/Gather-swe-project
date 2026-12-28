@@ -4,8 +4,9 @@
 |---|---|
 | Course | CSCI313 / ECEN 527 Software Engineering, Nile University |
 | Team | Omar Hatem (leader), Yasmin Abdelaziz, Youssef Tawfik, Mohamed Mostafa |
-| Describes | `main` at commit `bf85fe3`, 28 December 2026 |
+| Describes | `main` at commit `42afd16`, reviewed 29 December 2026 |
 | Live website | https://gather-app-spain.politefield-af240def.spaincentral.azurecontainerapps.io |
+| Last verified deployment | `47c8f54`, [run 52340747440](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52340747440). The later frontend changes in PR #114 have passed CI but await the final integrated deployment. |
 
 ## 1. Introduction
 
@@ -97,12 +98,12 @@ Summary: 42 Done, 6 Partial, 1 Not built, 3 API only.
 |---|---|---|---|---|---|
 | FR-06 | Homepage and occasion discovery | Visitor | Responsive navigation; weddings, birthdays, celebrations, corporate and live entertainment are reachable. | **Done** | #1, #33, #63, #67, #69 |
 | FR-07 | Venue search and filters | Visitor / Customer | Filter city, event type, capacity, price and venue type; support pagination. | **Done** | #37, #44; PRs #39, #75 |
-| FR-08 | Venue details and media | Visitor / Customer | Show approved active venue, details, gallery, capacity and pricing; unavailable listings hidden. | **Done**. Venue map and video are placeholders ("coming soon") | #45; PRs #22, #85 |
+| FR-08 | Venue details and media | Visitor / Customer | Show approved active venue, details, gallery, capacity and pricing; unavailable listings hidden. | **Done**. The unfinished venue-list map button was removed in PR #114; a full map and video preview are not verified | #45; PRs #22, #85 |
 | FR-09 | Service category discovery | Visitor / Customer | Browse service categories and event compatibility; details have consistent identifiers. | **Done** | #34, #46, #53; PRs #54, #95 |
 | FR-10 | Service packages and pricing | Visitor / Customer | Show active service packages with prices and durations; unavailable/inactive targets blocked. | **Done** | #47, #76; PRs #78, #95 |
 | FR-11 | Venue packages and included services | Customer / Provider | Package belongs to venue; included service packages reflected in selection and availability. | **Done** | PRs #83, #88 |
 | FR-12 | Favorite venue or service | Customer | Add/remove/list only own favorites; no duplicate or dual-target entry. | **Done** | #64; PRs #66, #87, #95 |
-| FR-13 | Booking-based reviews and ratings | Customer | Eligible completed booking required; one review per booking; aggregate rating updates. | **Partial**. Backend rules and tests exist, but nothing in the app marks a booking COMPLETED and the website has no form for writing a review | #64; PRs #66, #87, #95 |
+| FR-13 | Booking-based reviews and ratings | Customer | Eligible completed booking required; one review per booking; aggregate rating updates. | **Partial**. Booking completion and customer review interfaces are merged in PR #114 and their frontend tests pass. The booking-completion backend update and live integrated journey remain to be verified | #64; PRs #66, #87, #95 |
 
 #### Provider and administration
 
@@ -176,7 +177,7 @@ Summary: 42 Done, 6 Partial, 1 Not built, 3 API only.
 |---|---|---|---|---|---|
 | FR-50 | Booking and user notifications | Authenticated user | List own notifications, mark them read, and create them on booking and moderation decisions. | **Partial**. Providers and administrators have a notification view; customers do not | PRs #24, #25 |
 | FR-51 | Integrated customer/provider workflows | All | Complete real API-driven browser journeys for discovery, booking, payment, provider and guest actions. | **Partial**. Pages use the real API; the manual end-to-end run in TEST_CASES.md is not recorded yet | #51, #68, #49, #50 |
-| FR-52 | Deployment and health | Operator | Public HTTPS frontend and API; managed PostgreSQL; /api/health reachable; migration and smoke checks green. | **Done**. Live on Azure. The GitHub deploy step still needs one successful run | #51 |
+| FR-52 | Deployment and health | Operator | Public HTTPS frontend and API; managed PostgreSQL; /api/health reachable; migration and smoke checks green. | **Done**. Live on Azure; GitHub deployment and health verification passed ([run 52340747440](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52340747440)). Latest source passed CI; final integrated deployment remains | #51 |
 
 ## 4. External interfaces
 
@@ -261,10 +262,10 @@ Likelihood and impact are the team's estimates: Low, Medium or High.
 
 ## 8. Known limits
 
-1. No part of the app marks a booking as completed, so customers cannot leave a review yet (FR-13).
+1. The completion/review interfaces are merged, but the end-to-end booking-completion API and review journey still require final integration verification (FR-13).
 2. Event collaborators and change requests exist only as database tables (FR-29, FR-33).
 3. Rebooking, expense payments and guest CSV files have an API but no page (FR-34, FR-42, FR-47).
-4. The venue map and video preview show "coming soon".
+4. The unfinished venue-list map button was removed; full map/video preview is not verified.
 5. There is no password reset or email verification.
 
 ## 9. Verification
