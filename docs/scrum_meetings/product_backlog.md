@@ -56,24 +56,24 @@ All 51 GitHub issues, as they were on 28 December 2026. All are closed.
 | [#102](https://github.com/Yousseftawfik741/Gather-swe-project/issues/102) | Implement Customer and Provider Authentication | Youssef | - | 21 Dec | 21 Dec |
 | [#105](https://github.com/Yousseftawfik741/Gather-swe-project/issues/105) | Implement Customer Checkout and Payment Integration | Youssef | - | 21 Dec | 21 Dec |
 
-## Remaining work
+## Release follow-up and known limitations
 
 These items come from the [SRS](../SRS.md) and have no GitHub issue yet.
 
 | Item | Requirement | Suggested owner |
 |---|---|---|
-| Verify booking completion, review and customer notifications on the deployed website | FR-13, FR-50 | Everyone |
+| Verify booking completion and customer review on an eligible ended QA booking; notifications passed in reported live acceptance | FR-13, FR-50 | Everyone |
 | Add pages for rebooking, expense payments and guest CSV files | FR-34, FR-42, FR-47 | Youssef |
 | Confirm the remaining video preview behavior; venue-list map button removed in PR #114 | FR-08 | Mohamed |
-| Run and record the manual end-to-end test | FR-51 | Everyone |
+| Complete remaining TC-38 acceptance steps, including verified sandbox payment and cross-browser/mobile checks | FR-51 | Everyone |
 
 ## Verified release updates
 
 - GitHub deployment passed in [run 52340747440](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52340747440).
-- The public marketplace check passed for 20 venues, 110 services and 330 service packages; the separate manual TC-38 remains open.
+- The public marketplace check passed for 20 venues, 110 services and 330 service packages; TC-38 is partially verified.
 - Mohamed’s [PR #114](https://github.com/Yousseftawfik741/Gather-swe-project/pull/114) is merged, with frontend and backend CI passing on merge commit `42afd16`.
 
-- Youssef’s customer notifications and Yasmin’s booking completion are merged in [13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8), integrated by Omar. Local targeted testing and full frontend/backend CI passed; live acceptance remains pending.
+- Youssef’s customer notifications and Yasmin’s booking completion are merged in [13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8), integrated by Omar. Local targeted testing and full frontend/backend CI passed; subsequent account and reported transactional acceptance checks passed.
 
 - Final integrated release `e6366d0` was deployed and verified in [GitHub Actions run 52422211229](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52422211229); FR-52 deployment task is complete.
-- Service image variety and venue hero transition passed sampled public checks. Remaining acceptance includes authorized three-role workflows, mobile/cross-browser checks and Paymob sandbox abandonment/retry. See [final release verification](../testing/FINAL_RELEASE_VERIFICATION.md).
+- Service image variety and venue hero transition passed sampled public checks. Three-role authentication, booking confirmation, notifications, scheduling validation and listing rejection passed in reported acceptance. Outstanding acceptance includes mobile/cross-browser checks, Paymob sandbox abandonment/retry and booking completion/review after an eligible QA booking ends. See [final release verification](../testing/FINAL_RELEASE_VERIFICATION.md).

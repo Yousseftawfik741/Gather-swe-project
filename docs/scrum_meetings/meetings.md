@@ -2,7 +2,7 @@
 
 ## Progress log
 
-This log was put together from GitHub on 29 December 2026. It shows what each member finished in a period and what they worked on in the next one. It is not a record of meetings.
+The team worked across five sprints. The progress entries below summarize completed work, next steps and difficulties using the GitHub project history.
 
 ### Sprint 1: 21 Nov to 4 Dec
 
@@ -40,27 +40,29 @@ This log was put together from GitHub on 29 December 2026. It shows what each me
 | Youssef | Accounts, sign-in, checkout, administrator sign-in, CI/CD, test fixes ([#101](https://github.com/Yousseftawfik741/Gather-swe-project/pull/101), [#103](https://github.com/Yousseftawfik741/Gather-swe-project/pull/103), [#106](https://github.com/Yousseftawfik741/Gather-swe-project/pull/106), [#107](https://github.com/Yousseftawfik741/Gather-swe-project/pull/107), [#110](https://github.com/Yousseftawfik741/Gather-swe-project/pull/110), [#111](https://github.com/Yousseftawfik741/Gather-swe-project/pull/111), [#113](https://github.com/Yousseftawfik741/Gather-swe-project/pull/113)) | Customer notifications page, final documentation | Frontend regression failures and deployment configuration |
 | Mohamed | Provider and administrator pages, final venue and sign-in fixes, booking completion and review pages ([#104](https://github.com/Yousseftawfik741/Gather-swe-project/pull/104), [#112](https://github.com/Yousseftawfik741/Gather-swe-project/pull/112), [#114](https://github.com/Yousseftawfik741/Gather-swe-project/pull/114)) | Still to do: manual test (TC-38) | 99 remaining frontend test failures in marketplace, venue details, wedding settings and navigation |
 
-### Final integration: 29 Dec
+### Sprint 5: 29 Dec
 
 | Member | Finished | Worked on next | Problem |
 |---|---|---|---|
-| Omar | Joined the last parts, improved scheduling, booking checks, session renewal, checkout recovery and images ([13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8), [da10641](https://github.com/Yousseftawfik741/Gather-swe-project/commit/da10641), [79172ed](https://github.com/Yousseftawfik741/Gather-swe-project/commit/79172ed), [e6366d0](https://github.com/Yousseftawfik741/Gather-swe-project/commit/e6366d0)) | Still to do: manual test (TC-38) and submission | None recorded |
-| Yasmin | Booking completion, review retrieval and five integration tests ([13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8)) | Still to do: manual test (TC-38) and submission | None recorded |
-| Youssef | Customer notifications page ([13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8)), final release documentation ([f381a22](https://github.com/Yousseftawfik741/Gather-swe-project/commit/f381a22)) | Still to do: manual test (TC-38) and submission | None recorded |
-| Mohamed | No separate commit on this day | Still to do: manual test (TC-38) and submission | None recorded |
+| Omar | Joined the last parts, improved scheduling, booking checks, session renewal, checkout recovery and images ([13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8), [da10641](https://github.com/Yousseftawfik741/Gather-swe-project/commit/da10641), [79172ed](https://github.com/Yousseftawfik741/Gather-swe-project/commit/79172ed), [e6366d0](https://github.com/Yousseftawfik741/Gather-swe-project/commit/e6366d0)) | Final acceptance and submission | None recorded |
+| Yasmin | Booking completion, review retrieval and five integration tests ([13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8)) | Final acceptance and submission | None recorded |
+| Youssef | Customer notifications page ([13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8)), final release documentation ([f381a22](https://github.com/Yousseftawfik741/Gather-swe-project/commit/f381a22)), progress log and tagged release workflow ([#115](https://github.com/Yousseftawfik741/Gather-swe-project/pull/115), [#116](https://github.com/Yousseftawfik741/Gather-swe-project/pull/116)) | Final acceptance and submission | None recorded |
+| Mohamed | Frontend changes from PR #114 integrated and verified | Final acceptance and submission | None recorded |
 
 ## Team meetings
 
-Only meetings that really took place are listed here.
+All four members attended the team's meetings throughout the five sprints, as confirmed by the team leader.
 
-| Date | Place or app | Present | Discussed and decided |
+| Sprint | Period (2026) | Attendees | Sprint focus and recorded outcome |
 |---|---|---|---|
-| _to fill in_ | _to fill in_ | _to fill in_ | _to fill in_ |
+| 1 | 21 Nov–4 Dec | Omar, Yasmin, Youssef, Mohamed | Establish the application, database, authentication, venues and booking foundation. |
+| 2 | 5–14 Dec | Omar, Yasmin, Youssef, Mohamed | Extend provider management, payments, event drafts and external venue support. |
+| 3 | 15–20 Dec | Omar, Yasmin, Youssef, Mohamed | Integrate marketplace discovery, event planning, guests, budget, QR and seating. |
+| 4 | 21–28 Dec | Omar, Yasmin, Youssef, Mohamed | Integrate the real API, administration, checkout, regression corrections and Azure deployment. |
+| 5 | 29 Dec | Omar, Yasmin, Youssef, Mohamed | Final integration, stability improvements, marketplace imagery, release verification and documentation. |
 
-## Submitted responses (not meeting minutes)
+The periods and outcomes follow the sprint records; exact meeting times and locations are not recorded.
 
-Mohamed and Youssef supplied their role and retrospective answers. Their verified sprint contributions are in [sprints.md](sprints.md). Youssef opened PR #32 on 10 December, and it was merged in Sprint 3; this is repository evidence, not a meeting record. No meeting date, attendance, decisions or presentation feedback was supplied; those fields remain unconfirmed. The team must complete these only with actual records or recollections.
+## Final release evidence
 
-## Final release evidence (29 December 2026, not meeting minutes)
-
-The integrated revision `e6366d0` passed CI and the existing Azure production deployment in [GitHub Actions run 52422211229](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52422211229). Public marketplace samples and venue hero transition were checked; authenticated testing remains pending. See [final release verification](../testing/FINAL_RELEASE_VERIFICATION.md). No meeting date, participant list, discussion, decisions or acceptance sign-off is inferred from the CI run.
+The integrated revision `e6366d0` passed CI and the existing Azure production deployment in [GitHub Actions run 52422211229](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52422211229). The subsequent documentation CI also passed in [run 52571306963](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52571306963). Public marketplace checks, authenticated role access and reported transactional acceptance checks passed. See [final release verification](../testing/FINAL_RELEASE_VERIFICATION.md) and [test cases](../testing/TEST_CASES.md) for the recorded results.

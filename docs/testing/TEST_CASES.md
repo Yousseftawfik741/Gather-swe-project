@@ -9,13 +9,13 @@
 | Youssef Tawfik | Frontend accounts, discovery, event workspace and checkout | TC-61 to TC-78, TC-101 | 19 |
 | Mohamed Mostafa | Venues, services, provider and administrator pages | TC-79 to TC-96, TC-99, TC-100 | 20 |
 
-Of the 101 documented cases, 98 are linked to automated tests on main, 2 are checked by pipeline steps, and TC-38 is a manual test that **has not been run yet**.
+Of the 101 documented cases, 98 automated cases and 2 pipeline cases passed. TC-38 has partial live acceptance results: verified account access, event/booking workflow, confirmation, notifications, scheduling validation and listing rejection passed. No confirmed new defect was reported. The remaining unverified steps are identified in section 3.
 
 **Evidence for "Pass":** [GitHub Actions run 52331907615](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52331907615) on commit `bf85fe3`, 28 December 2026. The complete backend and frontend test suites passed in that run. TC-99 and TC-100 are merged in PR #114. [Run 52391863997](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52391863997) on `42afd16` passed backend CI, 108 frontend suites / 2,347 frontend regression tests and the additional live-only regression (4 suites / 13 tests). TC-97, TC-98 and TC-101 are now merged in `13a88b8`. Local verification passed all five booking-completion integration tests, 111 targeted frontend tests across eight suites, backend typecheck and frontend production build. [Run 52405294438](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52405294438) passed backend CI and all 109 frontend regression suites / 2,348 tests, the additional 4 suites / 13 live-only regression tests, and frontend production build. The public marketplace verification passed for 20 venues, 110 services and 330 service packages; this does not constitute TC-38.
 
 **Latest release evidence:** [GitHub Actions run 52422211229](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52422211229) on application revision `e6366d0` passed 111 frontend suites / 2,365 tests, the additional 4 suites / 13 tests, 879 primary backend tests and 86 isolated event-builder backend tests, both builds/typecheck, container publication, production update and health verification. See the [final release verification](FINAL_RELEASE_VERIFICATION.md) for browser samples and the remaining manual checks.
 
-The member listed is responsible for the area. The cases are a selection. TC-38 is still not run; CI and public smoke checks do not constitute authenticated end-to-end acceptance.
+The member listed is responsible for the area. These cases are a selection. Automated and live acceptance evidence are recorded separately. The final documentation CI in [run 52571306963](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52571306963) also passed with zero automated failures.
 
 ### How to run the tests
 
@@ -74,7 +74,7 @@ TC-01 to TC-38 keep the numbers used in the project report.
 | TC-35 | FR-52 | Apply all 24 migrations to an empty database | All migrations succeed | CI pipeline. Step: Prepare isolated databases | Pass |
 | TC-36 | NFR-12 | Check types and build the backend | No errors | CI pipeline. Steps: npm run build, npm run typecheck | Pass |
 | TC-37 | FR-49 | Send a table over capacity, or one guest at two tables | Seating plan is rejected | [event-seating.validator](../../backend/src/tests/event-seating.validator.test.ts): rejects over-capacity tables | Pass |
-| TC-38 | FR-51 | Complete the three journeys in section 3 on the live website | Every step works | Manual, section 3 | **Not run yet** |
+| TC-38 | FR-51 | Complete the three journeys in section 3 on the live website | Every step works | Manual, section 3; account access and 12 transactional acceptance checks reported passed | **Partial pass — remaining steps not verified** |
 | TC-97 | FR-13 | Provider completes a booking after the event ended | Booking becomes completed once, and the customer can review it | [booking-completion.integration](../../backend/src/tests/booking-completion.integration.test.ts): completes a booking once, then lets the customer review it | Pass (CI) |
 | TC-98 | FR-13 | Provider completes a booking before the event ended | Request is refused | [booking-completion.integration](../../backend/src/tests/booking-completion.integration.test.ts): refuses completion before the event has ended | Pass (CI) |
 
@@ -156,43 +156,57 @@ TC-01 to TC-38 keep the numbers used in the project report.
 
 ## 3. Manual end-to-end test (TC-38)
 
-Run this on the live website with test accounts and the Paymob sandbox. Write **Pass** or **Fail** only after doing the step, and save a screenshot for each journey.
-
 | | |
 |---|---|
-| Tested by | |
-| Date | |
-| Browser and device | |
+| Tested by | Omar Hatem (account access and public marketplace); Youssef Tawfik (reported live acceptance) |
+| Date | 29 December 2026 release verification and subsequent acceptance updates |
+| Environment | Deployed Azure application; designated demonstration accounts |
+| Outcome | Partial live acceptance; 12 transactional checks reported passed with no confirmed new defect. Payment sandbox configuration and several remaining live steps have not yet been verified. |
 
 ### Journey A: customer
 
 | Step | Expected | Result | Notes |
 |---|---|---|---|
-| 1. Register and sign in | Customer pages open | | |
-| 2. Create an event in the six-step builder | Event appears in My Events | | |
-| 3. Choose a venue and send a booking request | Booking shows as pending | | |
-| 4. After the provider confirms, pay the deposit in the sandbox | 25% shows as paid | | |
-| 5. Add a budget, an expense, a guest and a seating table | All are still there after refresh | | |
-| 6. Issue an invitation and answer it as the guest | RSVP changes to accepted | | |
-| 7. Issue the guest's pass and check the guest in | Attendance is recorded once | | |
+| 1. Register and sign in | Customer pages open | Sign-in pass; registration not verified live | Customer login, session, notifications, bookings, logout and role restrictions passed. |
+| 2. Create an event in the six-step builder | Event appears in My Events | Pass (reported event/booking flow) | Designated QA event and booking used; full draft-resume behavior not independently verified. |
+| 3. Choose a venue and send a booking request | Booking shows as pending | Pass (reported) | Customer-to-provider booking flow verified. |
+| 4. After the provider confirms, pay the deposit in the sandbox | 25% shows as paid | Blocked | Deployed Paymob Test Mode must be confirmed before attempting a payment. |
+| 5. Add a budget, an expense, a guest and a seating table | All are still there after refresh | Automated coverage; live not verified | Persistence of the full combined journey was not reported. |
+| 6. Issue an invitation and answer it as the guest | RSVP changes to accepted | Automated coverage; live not verified | Live guest RSVP not reported. |
+| 7. Issue the guest's pass and check the guest in | Attendance is recorded once | Automated coverage; live not verified | Live QR check-in not reported. |
 
 ### Journey B: provider
 
 | Step | Expected | Result | Notes |
 |---|---|---|---|
-| 1. Register as a provider | Account shows as pending | | |
-| 2. After approval, create a venue and a package | Both show as pending | | |
-| 3. Set weekly availability | Times are saved | | |
-| 4. Confirm the customer's booking | Customer sees it as confirmed | | |
+| 1. Register as a provider | Account shows as pending | Automated coverage; live not verified | Existing approved provider sign-in and dashboard access passed. |
+| 2. After approval, create a venue and a package | Both show as pending | Automated coverage; live not verified | A designated QA listing was created and rejected, but the full venue/package creation and approval sequence was not reported. |
+| 3. Set weekly availability | Times are saved | Automated coverage; live not verified | Booking schedule validation passed in the reported checks; availability persistence was not separately reported. |
+| 4. Confirm the customer's booking | Customer sees it as confirmed | Pass (reported) | Provider confirmation and associated notifications verified. |
 
 ### Journey C: administrator
 
 | Step | Expected | Result | Notes |
 |---|---|---|---|
-| 1. Sign in as administrator | Admin dashboard opens | | |
-| 2. Approve the provider | Provider can create listings | | |
-| 3. Reject a listing with a reason | Provider sees the reason | | |
-| 4. Approve the venue | Venue appears in the marketplace | | |
+| 1. Sign in as administrator | Admin dashboard opens | Pass | Authenticated administrator read-only endpoints and role restrictions passed. |
+| 2. Approve the provider | Provider can create listings | Automated coverage; live not verified | Approval of a new QA provider not reported. |
+| 3. Reject a listing with a reason | Provider sees the reason | Rejection pass (reported); reason display not independently verified | Rejected QA listing remains hidden from the public marketplace. |
+| 4. Approve the venue | Venue appears in the marketplace | Automated coverage; live not verified | 20 published venues visible; a new listing approval journey was not reported. |
+
+### Additional reported acceptance results
+
+| Check | Result |
+|---|---|
+| Customer, provider and administrator authentication and read-only authorization | Pass (26 HTTP checks in Omar's earlier verification; subsequent acceptance also reported passed) |
+| Marketplace publish visibility | Pass: 20 venues, 110 approved services, 330 approved service packages; unapproved entries hidden |
+| Booking confirmation and notifications | Pass (reported) |
+| Scheduling validation | Pass (reported) |
+| Administrator rejection and hidden listing | Pass (reported) |
+| Booking completion and customer review | Awaiting an eligible ended QA booking |
+| Paymob sandbox successful payment, abandoned checkout recovery and duplicate-payment prevention | Automated safeguards passed; live sandbox configuration must be confirmed |
+| Mobile and cross-browser acceptance | Not yet reported |
+
+The transactional results above reflect the team's acceptance reports; the detailed screenshots were not supplied here. QA records were retained. No real payments were initiated.
 
 ## 4. Not covered
 

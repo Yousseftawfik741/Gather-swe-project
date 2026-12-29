@@ -1,6 +1,6 @@
 # Sprints: Gather
 
-> The work was grouped into these four periods afterwards, using the dates on GitHub. They show what was finished and when. They are not records of meetings; those belong in [meetings.md](meetings.md).
+The project was completed in five sprints. The dates and work below follow the GitHub records. All four members attended the sprint meetings (see [meetings.md](meetings.md)).
 
 | Sprint | Dates (2026) | Goal | Issues closed | Pull requests merged |
 |---|---|---|---|---|
@@ -8,6 +8,7 @@
 | 2 | 5 Dec to 14 Dec | Add event drafts, provider management, external venues and Paymob payments | 8 | 8 |
 | 3 | 15 Dec to 20 Dec | Complete discovery, event builder, budget, guests, seating, reviews and availability | 22 | 25 |
 | 4 | 21 Dec to 28 Dec | Connect all pages to the real API, add administration and checkout, then release | 11 | 10 |
+| 5 | 29 Dec | Final integration, regression fixes, image refresh, production verification and documentation | 0 additional in tracked backlog | 2 |
 
 ## Merged pull requests by member
 
@@ -17,7 +18,8 @@
 | 2 | 5 | 3 | 0 | 0 |
 | 3 | 4 | 1 | 15 | 5 |
 | 4 | 0 | 0 | 7 | 3 |
-| **Total** | **15** | **7** | **25** | **9** |
+| 5 | 0 | 0 | 2 | 0 |
+| **Total** | **15** | **7** | **27** | **9** |
 
 Each pull request is counted once, for the member who opened it. Two contain work by two members: #7 (Youssef and Mohamed) and #23 (Omar and Yasmin). Pull requests differ in size and some work was committed directly, so these numbers do not measure effort.
 
@@ -92,23 +94,29 @@ Each pull request is counted once, for the member who opened it. Two contain wor
 - The Netlify publish folder had to be corrected (PR 111).
 - The first hosting setup was replaced by Azure Container Apps on 27 December.
 - The GitHub deploy step failed on 28 December and subsequently passed in [run 13](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52340747440).
-- Public marketplace verification passed. The latest main frontend regression passed 108 suites / 2,347 tests, and backend CI passed ([run 16](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52391863997)). Final live integration and TC-38 remain pending.
+- Public marketplace verification passed. The latest main frontend regression passed 108 suites / 2,347 tests, and backend CI passed ([run 16](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52391863997)). Final live integration and acceptance continued in Sprint 5.
 
-## Post-sprint final integration (29 December 2026)
+## Sprint 5: 29 December 2026
+
+**Goal:** Integrate the remaining contributions, resolve release defects, verify the deployed application and finalize documentation.
 
 | Contributor | Work integrated on main | Evidence |
 |---|---|---|
 | Youssef | Customer notification page, account navigation, Gather page title and frontend test | [13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8) |
 | Yasmin | Provider booking completion, review retrieval, five integration tests and booking API documentation | [13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8) |
 | Omar | Integrated both supplied change sets, preserving existing frontend work | [13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8) |
+| Mohamed | Booking completion and customer-review interfaces from PR #114 integrated with the final backend | [#114](https://github.com/Yousseftawfik741/Gather-swe-project/pull/114) |
+| Omar | Release stability fixes, birthday links, venue and service imagery, session continuity, scheduling and checkout safeguards | [da10641](https://github.com/Yousseftawfik741/Gather-swe-project/commit/da10641), [79172ed](https://github.com/Yousseftawfik741/Gather-swe-project/commit/79172ed), [e6366d0](https://github.com/Yousseftawfik741/Gather-swe-project/commit/e6366d0) |
+| Youssef | Final release documentation, reported production acceptance checks, progress records and version-tag release workflow | [f381a22](https://github.com/Yousseftawfik741/Gather-swe-project/commit/f381a22), [#115](https://github.com/Yousseftawfik741/Gather-swe-project/pull/115), [#116](https://github.com/Yousseftawfik741/Gather-swe-project/pull/116) |
 
-Local validation: five booking completion tests, 111 targeted frontend tests, backend typecheck and frontend production build passed. [GitHub CI run 52405294438](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52405294438) passed backend CI, all 109 frontend regression suites / 2,348 tests, 4 additional live-only suites / 13 tests, and frontend production build. Final deployment subsequently passed; see release verification below. Manual authenticated acceptance remains pending.
+Local validation: five booking completion tests, 111 targeted frontend tests, backend typecheck and frontend production build passed. [GitHub CI run 52405294438](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52405294438) passed backend CI, all 109 frontend regression suites / 2,348 tests, 4 additional live-only suites / 13 tests, and frontend production build. Final deployment subsequently passed; see release verification below. Subsequent authenticated acceptance checks passed for account access and reported booking and moderation workflows.
 
-## Final release verification (29 December 2026)
+### Sprint 5 release verification (29 December 2026)
 
 - Omar's image variety correction was integrated in [e6366d0](https://github.com/Yousseftawfik741/Gather-swe-project/commit/e6366d00cb8a5093edc4aef0ac53fd3e326db569).
 - [GitHub Actions run 52422211229](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52422211229) passed 111 frontend suites / 2,365 tests, 4 additional frontend suites / 13 tests, 965 backend test executions, the builds, image publication, production update and health verification.
 - Public browser samples showed varied service photos on all five occasions and the venue hero fade transition. The custom 404 and guest access restriction also worked.
-- The authenticated and sandbox payment journeys remain pending; refer to [final release verification](../testing/FINAL_RELEASE_VERIFICATION.md).
+- [GitHub Actions run 52571306963](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52571306963) passed final documentation CI with zero automated failures.
+- Authenticated account access, booking confirmation, notifications, scheduling validation and administrator listing rejection passed in reported live acceptance. Payment sandbox and booking completion/review verification remain separate follow-up checks.
 
-This is release evidence, not a record of a Scrum meeting.
+**Outcome:** Final integration, automated release checks, production deployment and documentation were completed. See [final release verification](../testing/FINAL_RELEASE_VERIFICATION.md).

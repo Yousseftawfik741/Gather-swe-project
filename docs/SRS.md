@@ -6,7 +6,7 @@
 | Team | Omar Hatem (leader), Yasmin Abdelaziz, Youssef Tawfik, Mohamed Mostafa |
 | Describes | Application revision `e6366d0`, reviewed 29 December 2026 |
 | Live website | https://gather-app-spain.politefield-af240def.spaincentral.azurecontainerapps.io |
-| Last verified deployment | `e6366d0`, [GitHub Actions run 52422211229](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52422211229). Frontend/backend CI, container publish, deployment and production health verification passed. Authenticated manual TC-38 remains pending. |
+| Last verified deployment | `e6366d0`, [GitHub Actions run 52422211229](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52422211229). Frontend/backend CI, container publish, deployment and production health verification passed. Authenticated account access and reported booking/moderation checks passed; TC-38 remains partially verified. |
 
 ## 1. Introduction
 
@@ -18,7 +18,7 @@ This document states what Gather must do, how well it must do it, and which part
 
 Gather is a web platform for planning events and booking venues and services in one place. Customers plan an event, book providers, pay a deposit or the full price, and manage budget, guests and seating. Providers publish venues and services and answer bookings. Administrators approve providers and listings.
 
-Payments run in the **Paymob sandbox**, so no real money is charged.
+Paymob is intended for sandbox demonstration payments. The active deployed Test Mode configuration must be independently confirmed before attempting live sandbox tests; no real payments were initiated.
 
 ### 1.3 Definitions
 
@@ -176,7 +176,7 @@ Summary: 44 Done, 4 Partial, 1 Not built, 3 API only.
 | ID | Requirement | Actor | Acceptance criteria | Status | Issues / PRs |
 |---|---|---|---|---|---|
 | FR-50 | Booking and user notifications | Authenticated user | List own notifications, mark them read, and create them on booking and moderation decisions. | **Done**. Providers and administrators have a notification view; Youssef’s customer notifications page is merged in `13a88b8`, with the targeted frontend test passing | PRs #24, #25; `13a88b8` |
-| FR-51 | Integrated customer/provider workflows | All | Complete real API-driven browser journeys for discovery, booking, payment, provider and guest actions. | **Partial**. Pages use the real API; the manual end-to-end run in TEST_CASES.md is not recorded yet | #51, #68, #49, #50 |
+| FR-51 | Integrated customer/provider workflows | All | Complete real API-driven browser journeys for discovery, booking, payment, provider and guest actions. | **Partial**. Pages use the real API; TC-38 records successful authenticated access and reported booking, notification, scheduling and listing-rejection checks. Remaining payment and other live acceptance steps are not yet verified | #51, #68, #49, #50 |
 | FR-52 | Deployment and health | Operator | Public HTTPS frontend and API; managed PostgreSQL; /api/health reachable; migration and smoke checks green. | **Done**. Existing Azure Container App updated and verified at `e6366d0` ([GitHub Actions run 52422211229](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52422211229)). | #51 |
 
 ## 4. External interfaces
@@ -196,7 +196,7 @@ Summary: 44 Done, 4 Partial, 1 Not built, 3 API only.
 | NFR-01 | Security | Authentication and secret handling | Hash passwords using Argon2; signed JWT in HttpOnly cookie; set secure production policy; no credentials in repo or logs. | Done: Argon2id, 15-minute JWT in an HttpOnly cookie, secrets kept in environment variables |
 | NFR-02 | Security | Authorization and tenant isolation | Check role and ownership at each protected resource; deny cross-account access. | Done: covered by automated tests |
 | NFR-03 | Security | Input validation / transport | Validate request bodies, queries and IDs; CORS allowlist, Helmet, HTTPS; test rate limits and abuse. | Done: Zod validation, CORS allowlist, Helmet, HTTPS, rate limits (10 logins / 15 min, 5 registrations / hour) |
-| NFR-04 | Security | Payment authenticity | Require HMAC verification and matching signed data; no raw card data in Gather; replay safe. | Done in the Paymob sandbox, covered by automated tests |
+| NFR-04 | Security | Payment authenticity | Require HMAC verification and matching signed data; no raw card data in Gather; replay safe. | Done in automated payment authenticity tests; deployed sandbox acceptance is not yet verified |
 | NFR-05 | Privacy | Limit guest and account exposure | Minimize PII, redact credential errors, limit invitation data, restrict exports. | Done: guest contacts and tokens are hidden from public responses and exports |
 | NFR-06 | Reliability | Atomicity and financial integrity | Transactions, database constraints, unique payment/review keys, immutable snapshots; no overpayment. | Done: covered by automated tests |
 | NFR-07 | Reliability | Recovery and availability | Use managed database backups, restore rehearsal, health monitoring and documented rollback. | Partial: hosted database and health check exist; a restore rehearsal is not recorded |
@@ -270,4 +270,4 @@ Likelihood and impact are the team's estimates: Low, Medium or High.
 
 ## 9. Verification
 
-Requirements are traced to the cases in [TEST_CASES.md](testing/TEST_CASES.md). The automated tests run in GitHub Actions on every push and pull request. See [final release verification](testing/FINAL_RELEASE_VERIFICATION.md) for actual automated and public-browser results, remaining authenticated acceptance and limitations.
+Requirements are traced to the cases in [TEST_CASES.md](testing/TEST_CASES.md). The automated tests run in GitHub Actions on every push and pull request. See [final release verification](testing/FINAL_RELEASE_VERIFICATION.md) for actual automated, public-browser and authenticated acceptance results, remaining checks and limitations.

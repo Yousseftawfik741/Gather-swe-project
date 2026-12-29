@@ -20,7 +20,7 @@
 | Update existing Azure Container App | Deployment step successful | Pass |
 | Production deployment smoke / health verification | Verification step successful, health response successful | Pass |
 
-The additional frontend regression is automated, not a live browser end-to-end test. Backend total: 965 passing test executions. Tests and builds are based on the completed CI logs; they were not rerun locally for this report.
+The subsequent documentation CI also passed in [run 52571306963](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52571306963), reporting the same frontend and backend totals. The additional frontend regression is automated, not a live browser end-to-end test. Backend total: 965 passing test executions. Tests and builds are based on the completed CI logs; they were not rerun locally for this report.
 
 ## 2. Service images and venue hero
 
@@ -48,25 +48,25 @@ The main payment service reserves a pending payment under a serializable transac
 
 The operator reconciliation script (`backend/scripts/reconcile-expired-checkout.cjs`) previews a matching unresolved Paymob order older than 24 hours by default, locks the selected row, and rolls back unless a specific confirmation argument is supplied. Only an operator who has independently verified the Paymob order is closed, can accept no payments, and has no successful, pending or authorized transactions should invoke the write path. It is not automatic abandonment recovery. The operator script was reviewed, not executed against production; a live Paymob sandbox abandoned-checkout recovery and successful retry are still required.
 
-## 4. Acceptance tests still to be performed with authorized test accounts
+## 4. Live acceptance verification
 
-These test steps are **not live passes** merely because source and automated checks passed.
+Authenticated read-only and transactional acceptance checks have since been reported. The 12 transactional checks passed with no confirmed new defect; results are separated from automated test evidence.
 
 | Test area | Expected acceptance result | Actual evidence / status |
 |---|---|---|
 | Form persistence on tab switches | Unsaved form state remains correct, no unintended submission | Live not run |
 | Session renewal during activity | Active valid session renewed according to policy; expired session handled safely | Live not run |
-| Past event dates, venue capacity, service scheduling | Invalid choices rejected with clear errors; valid choices proceed | Automated regression passed; live boundary checks not run |
-| Customer, provider, administrator authentication and permissions | Correct dashboards; protected actions denied to wrong roles | Automated regression passed; guest gate observed; authenticated live tests not run |
-| Create event, save/resume/complete draft | Draft and event persist; repeated completion creates no duplicates | Automated regression passed; live not run |
+| Past event dates, venue capacity, service scheduling | Invalid choices rejected with clear errors; valid choices proceed | Automated regression passed; scheduling validation passed (reported). Individual capacity and past-date boundary results were not separately reported. |
+| Customer, provider, administrator authentication and permissions | Correct dashboards; protected actions denied to wrong roles | Pass: account authentication and role access verified for all three roles; guest gate observed. Omar's earlier role checks passed 26/26. |
+| Create event, save/resume/complete draft | Draft and event persist; repeated completion creates no duplicates | Pass (reported event/booking flow); complete draft-resume and repeat-completion checks remain automated only |
 | Budget and guests | Authorized edits persist; access constrained | Automated regression passed; live not run |
-| Booking submission and provider confirmation | Customer submits one booking, correct provider confirms | Automated regression passed; live not run |
-| Customer and provider notifications | Corresponding notifications arrive and mark-as-read persists | Automated regression passed; live not run |
-| Test payment and abandoned recovery | Sandbox payment succeeds only on trusted callback; abandoned order cannot be charged twice; operator verifies closed/unpaid before retry | Automated safeguards passed; live sandbox not run |
-| Booking completion and review | Eligible ended booking completes once, customer can submit one review | Automated regression passed; live not run |
-| Admin moderation | Pending listing hidden; authorized approval makes it visible | Automated regression passed; live not run |
+| Booking submission and provider confirmation | Customer submits one booking, correct provider confirms | Pass (reported): customer-to-provider request and provider confirmation |
+| Customer and provider notifications | Corresponding notifications arrive and mark-as-read persists | Pass (reported): booking notifications; mark-as-read persistence not separately reported |
+| Test payment and abandoned recovery | Sandbox payment succeeds only on trusted callback; abandoned order cannot be charged twice; operator verifies closed/unpaid before retry | Automated safeguards passed; blocked until deployed Test Mode credentials, integration ID, callbacks and active revision are verified |
+| Booking completion and review | Eligible ended booking completes once, customer can submit one review | Automated regression passed; live completion/review awaits an eligible ended QA booking |
+| Admin moderation | Pending listing hidden; authorized approval makes it visible | Pass (reported): QA listing rejection and public exclusion; new approval journey not separately reported |
 
-Complete the manual three-role journey in [TEST_CASES.md](TEST_CASES.md#3-manual-end-to-end-test-tc-38) plus the remaining checks above. Use existing designated test accounts and legitimate sandbox-only payments; do not reset accounts, disclose credentials, change production database directly or make a real payment. Capture screenshots and actual results during the authorized session. Do not invent acceptance results or meeting attendance.
+Complete the remaining steps of the manual three-role journey in [TEST_CASES.md](TEST_CASES.md#3-manual-end-to-end-test-tc-38) plus the remaining checks above. Use existing designated test accounts and legitimate sandbox-only payments; do not reset accounts, disclose credentials, change production database directly or make a real payment. Capture screenshots and actual results during the authorized session. QA records were retained. The public marketplace contains 20 venues, 110 approved services and 330 approved service packages. No unapproved services or packages were exposed. No real payment was initiated.
 
 ## 5. Submission readiness
 
@@ -74,8 +74,10 @@ Complete the manual three-role journey in [TEST_CASES.md](TEST_CASES.md#3-manual
 - [x] Full frontend/backend CI and production build verified from logs.
 - [x] Existing Azure production deployment verified.
 - [x] Public sample checks and image catalog verification recorded.
-- [ ] Complete authenticated and mobile/cross-browser acceptance, including Paymob sandbox recovery.
-- [ ] Team confirms actual Scrum meeting dates/attendance, retrospective responses and any course submission checklist not present in the repository.
+- [x] Customer, provider and administrator authentication/access checks and reported booking, notification, scheduling and listing rejection checks recorded.
+- [x] Five sprint records, complete team attendance (confirmed by Omar), and project retrospective documented.
+- [ ] Remaining live acceptance steps, including sandbox recovery, eligible booking completion/review, mobile and cross-browser acceptance.
+- [ ] Confirm any official course submission checklist not present in the repository.
 - [ ] Omar confirms final acceptance and submits the project.
 
-This verification did not perform a local checkout or rerun CI, change application source or hosting settings, reset accounts, modify database data, or execute real or sandbox payments. Known SRS limitations remain explicitly documented.
+This documentation update uses existing CI and team-reported acceptance evidence. It did not rerun CI, change application source or hosting settings, reset accounts, modify the database directly, or execute real or sandbox payments. Known SRS limitations remain explicitly documented.
