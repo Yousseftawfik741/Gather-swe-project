@@ -3,6 +3,7 @@ name: Gather CI/CD
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -57,6 +58,14 @@ jobs:
           INLINE_RUNTIME_CHUNK: "false"
         run: npm run build
 
+      - name: Save the frontend build
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-build
+          path: frontend/build
+          if-no-files-found: error
+
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -109,6 +118,55 @@ jobs:
       - run: npm run build
       - run: npm run typecheck
       - run: npm test
+
+      - name: Save the backend build
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-build
+          path: backend/dist
+          if-no-files-found: error
+
+  release:
+    needs: [frontend, backend]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Get the frontend build
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-build
+          path: package/frontend
+
+      - name: Get the backend build
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-build
+          path: package/dist
+
+      - name: Pack the application
+        run: |
+          cp backend/package.json backend/package-lock.json backend/prisma7.config.ts backend/.env.example package/
+          mkdir -p package/prisma
+          cp backend/prisma/schema.prisma package/prisma/
+          cp -r backend/prisma/migrations package/prisma/
+          mv package "gather-${GITHUB_REF_NAME}"
+          zip -qr "gather-${GITHUB_REF_NAME}.zip" "gather-${GITHUB_REF_NAME}"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" "gather-${GITHUB_REF_NAME}.zip" --verify-tag --title "Gather $GITHUB_REF_NAME" --generate-notes
 
   publish:
     needs: [frontend, backend]
