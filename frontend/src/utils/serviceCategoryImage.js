@@ -46,18 +46,24 @@ export function serviceCategoryImage(category, occasion, service = {}) {
   if (!candidates) return Object.hasOwn(photos, category) ? root + photos[category] : null;
 
   const terms = new Set(words(name + ' ' + type));
+  const video = terms.has('video');
+  const booth = terms.has('booth');
   const choices = candidates.filter(file =>
-    (!/Videography/.test(file) || terms.has('video')) &&
-    (!/Photo_Booth/.test(file) || terms.has('booth'))
+    (!/Videography/.test(file) || video) &&
+    (!/Photo_Booth/.test(file) || booth)
   );
+  if (!choices.length) return Object.hasOwn(photos, category) ? root + photos[category] : null;
   const scores = choices.map(file => [...new Set(words(file))].reduce((score, term) => {
     if (!terms.has(term) || ['and', 'event', 'service', 'the'].includes(term)) return score;
     return score + (/^(booth|video|cake|dj|acoustic|portrait|jazz|graduation|buffet|lighting|sound|dessert|games)$/.test(term) ? 10 : 1);
   }, 0));
   const best = Math.max(...scores);
+  const generalPhotography = photoCategory === 'photography' && !video && !booth &&
+    !/portrait|headshot|graduation|anniversary|equipment|backstage|concert/i.test(name);
   const variation = !home || /cake|booth|videography|acoustic|dessert|sound system/i.test(name) ? 0 : 2;
-  const matches = choices.filter((_, index) => scores[index] >= best - variation);
-  const position = providerGroups[group].indexOf(provider);
+  const matches = generalPhotography ? choices.filter(file => !/Equipment/.test(file))
+    : choices.filter((_, index) => scores[index] >= best - variation);
+  const position = Object.values(providerGroups).flat().indexOf(provider);
   const seed = Array.from(provider + name).reduce((hash, letter) => (hash * 31 + letter.charCodeAt(0)) >>> 0, 0);
   return root + '/images/services/' + key + '/' + matches[(position < 0 ? seed : position) % matches.length] + '.jpg';
 }

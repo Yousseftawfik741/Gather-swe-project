@@ -21,3 +21,18 @@ test('does not substitute videography or a booth for photo coverage', () => {
   });
   expect(image).toMatch(/Photo_Coverage|Portrait_Studio/);
 });
+
+test('varies birthday photography across providers including other occasion groups', () => {
+  const providers = ['Birthday Boulevard', 'Happy Moments', 'Confetti House', 'Golden Moments', 'Velvet Celebrations', 'Grand Social', 'Celebration Corner'];
+  const images = providers.map(providerName => serviceCategoryImage('photography', 'birthday', {
+    name: 'Birthday Photo Coverage', providerName
+  }));
+  expect(new Set(images).size).toBe(2);
+  expect(images.every(image => /Photo_Coverage|Portrait_Studio/.test(image))).toBe(true);
+  expect(images[0]).not.toBe(images[1]);
+});
+
+test('keeps video and booth images specific', () => {
+  expect(serviceCategoryImage('photography', 'birthday', { name: 'Event Videography' })).toContain('Videography');
+  expect(serviceCategoryImage('photography', 'birthday', { name: 'Photo Booth' })).toContain('Photo_Booth');
+});
