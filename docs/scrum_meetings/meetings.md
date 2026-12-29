@@ -151,3 +151,7 @@ GitHub facts are already included to help you remember.
 ## Submitted responses (not meeting minutes)
 
 Mohamed and Youssef supplied their role and retrospective answers. Their verified sprint contributions are in [sprints.md](sprints.md). Youssef opened PR #32 on 10 December, and it was merged in Sprint 3; this is repository evidence, not a meeting record. No meeting date, attendance, decisions or presentation feedback was supplied; those fields remain unconfirmed. The team must complete these only with actual records or recollections.
+
+## Final release evidence (29 December 2026, not meeting minutes)
+
+The integrated revision `e6366d0` passed CI and the existing Azure production deployment in [GitHub Actions run 52422211229](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52422211229). Public marketplace samples and venue hero transition were checked; authenticated testing remains pending. See [final release verification](../testing/FINAL_RELEASE_VERIFICATION.md). No meeting date, participant list, discussion, decisions or acceptance sign-off is inferred from the CI run.

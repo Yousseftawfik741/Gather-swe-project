@@ -16,6 +16,10 @@ These facts come from GitHub. They are starting points, not the team's conclusio
 - From 26 December, most changes were committed without a pull request.
 - Hosting changed from Netlify and Vercel to Azure during the last week.
 
+## Verified release outcome (29 December)
+
+The final integrated application revision `e6366d0` passed frontend and backend CI and was deployed on the existing Azure Container App. Public samples confirmed the service image variety and venue hero animation. The evidence and open acceptance checks are in [final release verification](../testing/FINAL_RELEASE_VERIFICATION.md). These are factual outcomes, not personal retrospective answers; the team must confirm their own responses and agreed improvements.
+
 ## Team answers
 
 | Question | Omar | Yasmin | Youssef | Mohamed |

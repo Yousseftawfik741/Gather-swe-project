@@ -65,7 +65,6 @@ These items come from the [SRS](../SRS.md) and have no GitHub issue yet.
 | Verify booking completion, review and customer notifications on the deployed website | FR-13, FR-50 | Everyone |
 | Add pages for rebooking, expense payments and guest CSV files | FR-34, FR-42, FR-47 | Youssef |
 | Confirm the remaining video preview behavior; venue-list map button removed in PR #114 | FR-08 | Mohamed |
-| Deploy the final integrated revision (previous deployment passed) | FR-52 | Youssef |
 | Run and record the manual end-to-end test | FR-51 | Everyone |
 
 ## Verified release updates
@@ -75,3 +74,6 @@ These items come from the [SRS](../SRS.md) and have no GitHub issue yet.
 - Mohamed’s [PR #114](https://github.com/Yousseftawfik741/Gather-swe-project/pull/114) is merged, with frontend and backend CI passing on merge commit `42afd16`.
 
 - Youssef’s customer notifications and Yasmin’s booking completion are merged in [13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8), integrated by Omar. Local targeted testing and full frontend/backend CI passed; live acceptance remains pending.
+
+- Final integrated release `e6366d0` was deployed and verified in [GitHub Actions run 52422211229](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52422211229); FR-52 deployment task is complete.
+- Service image variety and venue hero transition passed sampled public checks. Remaining acceptance includes authorized three-role workflows, mobile/cross-browser checks and Paymob sandbox abandonment/retry. See [final release verification](../testing/FINAL_RELEASE_VERIFICATION.md).

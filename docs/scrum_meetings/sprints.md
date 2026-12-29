@@ -102,4 +102,13 @@ Each pull request is counted once, for the member who opened it. Two contain wor
 | Yasmin | Provider booking completion, review retrieval, five integration tests and booking API documentation | [13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8) |
 | Omar | Integrated both supplied change sets, preserving existing frontend work | [13a88b8](https://github.com/Yousseftawfik741/Gather-swe-project/commit/13a88b8) |
 
-Local validation: five booking completion tests, 111 targeted frontend tests, backend typecheck and frontend production build passed. [GitHub CI run 52405294438](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52405294438) passed backend CI, all 109 frontend regression suites / 2,348 tests, 4 additional live-only suites / 13 tests, and frontend production build. Final deployment and manual acceptance remain pending.
+Local validation: five booking completion tests, 111 targeted frontend tests, backend typecheck and frontend production build passed. [GitHub CI run 52405294438](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52405294438) passed backend CI, all 109 frontend regression suites / 2,348 tests, 4 additional live-only suites / 13 tests, and frontend production build. Final deployment subsequently passed; see release verification below. Manual authenticated acceptance remains pending.
+
+## Final release verification (29 December 2026)
+
+- Omar's image variety correction was integrated in [e6366d0](https://github.com/Yousseftawfik741/Gather-swe-project/commit/e6366d00cb8a5093edc4aef0ac53fd3e326db569).
+- [GitHub Actions run 52422211229](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52422211229) passed 111 frontend suites / 2,365 tests, 4 additional frontend suites / 13 tests, 965 backend test executions, the builds, image publication, production update and health verification.
+- Public browser samples showed varied service photos on all five occasions and the venue hero fade transition. The custom 404 and guest access restriction also worked.
+- The authenticated and sandbox payment journeys remain pending; refer to [final release verification](../testing/FINAL_RELEASE_VERIFICATION.md).
+
+This is release evidence, not a record of a Scrum meeting.

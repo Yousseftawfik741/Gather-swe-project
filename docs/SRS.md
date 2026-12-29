@@ -4,9 +4,9 @@
 |---|---|
 | Course | CSCI313 / ECEN 527 Software Engineering, Nile University |
 | Team | Omar Hatem (leader), Yasmin Abdelaziz, Youssef Tawfik, Mohamed Mostafa |
-| Describes | `main` at commit `13a88b8`, reviewed 29 December 2026 |
+| Describes | Application revision `e6366d0`, reviewed 29 December 2026 |
 | Live website | https://gather-app-spain.politefield-af240def.spaincentral.azurecontainerapps.io |
-| Last verified deployment | `47c8f54`, [run 52340747440](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52340747440). PR #114 and the booking-completion/customer-notifications integration in `13a88b8` are merged; final integrated deployment and live TC-38 remain pending. |
+| Last verified deployment | `e6366d0`, [GitHub Actions run 52422211229](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52422211229). Frontend/backend CI, container publish, deployment and production health verification passed. Authenticated manual TC-38 remains pending. |
 
 ## 1. Introduction
 
@@ -73,7 +73,7 @@ The website and the API share one address. The website calls the API under `/api
 
 ## 3. Functional requirements
 
-Status is based on the source code and automated tests at commit `13a88b8`:
+Status is based on the source code and automated tests at application commit `e6366d0`:
 
 - **Done**: implemented in the applicable interfaces and API, with automated evidence; final live acceptance is recorded separately.
 - **Partial**: some of the requirement is missing; the missing part is named.
@@ -98,8 +98,8 @@ Summary: 44 Done, 4 Partial, 1 Not built, 3 API only.
 |---|---|---|---|---|---|
 | FR-06 | Homepage and occasion discovery | Visitor | Responsive navigation; weddings, birthdays, celebrations, corporate and live entertainment are reachable. | **Done** | #1, #33, #63, #67, #69 |
 | FR-07 | Venue search and filters | Visitor / Customer | Filter city, event type, capacity, price and venue type; support pagination. | **Done** | #37, #44; PRs #39, #75 |
-| FR-08 | Venue details and media | Visitor / Customer | Show approved active venue, details, gallery, capacity and pricing; unavailable listings hidden. | **Done**. The unfinished venue-list map button was removed in PR #114; a full map and video preview are not verified | #45; PRs #22, #85 |
-| FR-09 | Service category discovery | Visitor / Customer | Browse service categories and event compatibility; details have consistent identifiers. | **Done** | #34, #46, #53; PRs #54, #95 |
+| FR-08 | Venue details and media | Visitor / Customer | Show approved active venue, details, gallery, capacity and pricing; unavailable listings hidden. | **Done**. The venue page has three loaded hero slides with observed CSS fade transitions. The unfinished venue-list map button was removed in PR #114; a full map and video preview are not verified | #45; PRs #22, #85 |
+| FR-09 | Service category discovery | Visitor / Customer | Browse service categories and event compatibility; details have consistent identifiers. | **Done**. The image catalog maps 89 distinct service photos across 30 occasion/category pairs; browser samples on all five occasions showed variety | #34, #46, #53; PRs #54, #95 |
 | FR-10 | Service packages and pricing | Visitor / Customer | Show active service packages with prices and durations; unavailable/inactive targets blocked. | **Done** | #47, #76; PRs #78, #95 |
 | FR-11 | Venue packages and included services | Customer / Provider | Package belongs to venue; included service packages reflected in selection and availability. | **Done** | PRs #83, #88 |
 | FR-12 | Favorite venue or service | Customer | Add/remove/list only own favorites; no duplicate or dual-target entry. | **Done** | #64; PRs #66, #87, #95 |
@@ -149,7 +149,7 @@ Summary: 44 Done, 4 Partial, 1 Not built, 3 API only.
 | FR-36 | Pay full price or unpaid balance | Customer | FULL means remaining unpaid amount after deposit; total never exceeds snapshot. | **Done** | PR #86, #106 |
 | FR-37 | Hosted checkout and signed callback | Customer / Paymob | Return checkout URL; verify HMAC, integration, amount, currency and order; only trusted callback updates status. | **Done** | PRs #43, #86, #106 |
 | FR-38 | Payment history and status | Customer | Return owned booking payments, paid and remaining totals; reject unauthorized view. | **Done** | PR #86, #106 |
-| FR-39 | Concurrency and uncertainty handling | System | One pending payment; duplicate callbacks idempotent; uncertain gateway outcome prevents second charge. | **Done** | PR #86 |
+| FR-39 | Concurrency and uncertainty handling | System | One pending payment; duplicate callbacks idempotent; uncertain gateway outcome prevents second charge. | **Done** for automated safeguards. Expired checkout recovery is an operator-verified workflow, not automatic; live sandbox recovery remains unverified | PR #86 |
 
 #### Budget and expenses
 
@@ -177,7 +177,7 @@ Summary: 44 Done, 4 Partial, 1 Not built, 3 API only.
 |---|---|---|---|---|---|
 | FR-50 | Booking and user notifications | Authenticated user | List own notifications, mark them read, and create them on booking and moderation decisions. | **Done**. Providers and administrators have a notification view; Youssef’s customer notifications page is merged in `13a88b8`, with the targeted frontend test passing | PRs #24, #25; `13a88b8` |
 | FR-51 | Integrated customer/provider workflows | All | Complete real API-driven browser journeys for discovery, booking, payment, provider and guest actions. | **Partial**. Pages use the real API; the manual end-to-end run in TEST_CASES.md is not recorded yet | #51, #68, #49, #50 |
-| FR-52 | Deployment and health | Operator | Public HTTPS frontend and API; managed PostgreSQL; /api/health reachable; migration and smoke checks green. | **Done**. Live on Azure; GitHub deployment and health verification passed ([run 52340747440](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52340747440)). Final source integration is recorded in `13a88b8`; [run 52405294438](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52405294438) passed frontend and backend CI. Final integrated deployment remains | #51 |
+| FR-52 | Deployment and health | Operator | Public HTTPS frontend and API; managed PostgreSQL; /api/health reachable; migration and smoke checks green. | **Done**. Existing Azure Container App updated and verified at `e6366d0` ([GitHub Actions run 52422211229](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52422211229)). | #51 |
 
 ## 4. External interfaces
 
@@ -270,4 +270,4 @@ Likelihood and impact are the team's estimates: Low, Medium or High.
 
 ## 9. Verification
 
-Each requirement is checked by the cases in [TEST_CASES.md](testing/TEST_CASES.md). The automated tests run in GitHub Actions on every push and pull request.
+Requirements are traced to the cases in [TEST_CASES.md](testing/TEST_CASES.md). The automated tests run in GitHub Actions on every push and pull request. See [final release verification](testing/FINAL_RELEASE_VERIFICATION.md) for actual automated and public-browser results, remaining authenticated acceptance and limitations.
