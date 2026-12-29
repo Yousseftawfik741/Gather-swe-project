@@ -99,7 +99,31 @@ function Fields({ fields, setFields, venueOnly = false }) {
 
 function selectionLabel(item) { return item.venuePackage?.name || item.venue?.name || item.servicePackage?.name || 'Marketplace selection'; }
 
-function SelectionList({ path, kind, reloadKey = 0, type, onChange }) {
+function scheduleIso(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  return Number.isFinite(+date) ? date.toISOString() : '';
+}
+
+function SelectionSchedule({ item, eventStartDate, disabled, onSave }) {
+  const isVenue = Boolean(item.venueId || item.venuePackageId);
+  const [serviceSchedule, setServiceSchedule] = useState(() =>
+    toEventFields({ startDate: item.scheduledAt || eventStartDate }).startDate);
+  const scheduledAt = isVenue ? scheduleIso(eventStartDate) : scheduleIso(serviceSchedule);
+  const changed = Boolean(scheduledAt && scheduledAt !== scheduleIso(item.scheduledAt));
+  return <div>
+    <p>{item.scheduledAt ? 'Scheduled: ' + dateLabel(item.scheduledAt) : 'Schedule not set'}</p>
+    {isVenue ? <>
+      {changed && <button type="button" disabled={disabled} onClick={() => onSave(scheduledAt)}>Use event start time</button>}
+      {!scheduledAt && <p>Set the event start date first.</p>}
+    </> : <>
+      <label>Service date and time<input type="datetime-local" value={serviceSchedule} onChange={e => setServiceSchedule(e.target.value)} /></label>
+      <button type="button" disabled={disabled || !changed} onClick={() => onSave(scheduledAt)}>Save schedule</button>
+    </>}
+  </div>;
+}
+
+function SelectionList({ path, kind, reloadKey = 0, type, eventStartDate, onChange }) {
   const loader = useCallback(() => requestData(`${path}/selections`), [path]);
   const state = useLoad(loader, reloadKey);
   const action = useMutation();
@@ -108,17 +132,27 @@ function SelectionList({ path, kind, reloadKey = 0, type, onChange }) {
     const result = await action.run(() => requestData(`${path}/selections/${item.id}`, { method: 'DELETE' }), 'Selection removed.');
     if (result) { state.refresh(); onChange?.(); }
   }
+  async function saveSchedule(item, scheduledAt) {
+    const result = await action.run(() => requestData(`${path}/selections/${item.id}`, {
+      method: 'PATCH', body: { scheduledAt }
+    }), 'Selection schedule saved.');
+    if (result) { state.refresh(); onChange?.(); }
+  }
   return <><Loading state={state} /><Feedback action={action} />
-    {state.data && <ul className="gather-integrated-list">{items.map(item => <li key={item.id}><div><strong>{selectionLabel(item)}</strong><p>{money(item.estimatedPrice, item.currency)} · {item.status}</p></div>
+    {state.data && <ul className="gather-integrated-list">{items.map(item => <li key={item.id}><div><strong>{selectionLabel(item)}</strong><p>{money(item.estimatedPrice, item.currency)} · {item.status}</p>
+      {!item.bookingId && item.status === 'SELECTED' && !item.supersededAt &&
+        <SelectionSchedule item={item} eventStartDate={eventStartDate} disabled={action.busy} onSave={scheduledAt => saveSchedule(item, scheduledAt)} />}</div>
       {item.bookingId ? <Link to={`/bookings/${item.bookingId}`}>View booking</Link> :
         item.status === 'SELECTED' && !item.supersededAt && <button disabled={action.busy} onClick={() => remove(item)}>Remove</button>}</li>)}
       {items.length === 0 && <li>No {type === 'venue' ? 'venue' : type === 'service' ? 'service' : 'marketplace'} selections yet.</li>}</ul>}
   </>;
 }
 
-function MarketplacePicker({ path, kind, type, eventType, onPreviewSelection }) {
+function MarketplacePicker({ path, kind, type, eventType, eventStartDate, onPreviewSelection }) {
   const [selected, setSelected] = useState('');
   const [selectedPackage, setSelectedPackage] = useState('');
+  const [serviceSchedule, setServiceSchedule] = useState(() => toEventFields({ startDate: eventStartDate }).startDate);
+  const scheduledAt = type === 'venue' ? scheduleIso(eventStartDate) : scheduleIso(serviceSchedule);
   const loadPackages = useCallback(() => type === 'venue' && selected ? requestData(`/venues/${selected}/packages`) : Promise.resolve([]), [type, selected]);
   const packageState = useLoad(loadPackages, selected);
   const [reload, setReload] = useState(0);
@@ -152,16 +186,19 @@ function MarketplacePicker({ path, kind, type, eventType, onPreviewSelection }) 
       setSelectedPackage('');
       return;
     }
-    const result = await action.run(() => addSelection(path, selectedPackage && type === 'venue' ? { venuePackageId: selectedPackage } : { [option.resource]: option.id }), 'Selection saved.');
+    if (!scheduledAt) return;
+    const resource = selectedPackage && type === 'venue' ? { venuePackageId: selectedPackage } : { [option.resource]: option.id };
+    const result = await action.run(() => addSelection(path, { ...resource, scheduledAt }), 'Selection saved.');
     if (result) { setSelected(''); setSelectedPackage(''); setReload(old => old + 1); }
   }
   return <><h2>{type === 'venue' ? 'Choose a marketplace venue' : 'Choose service packages'}</h2>
     <Loading state={state} />
     {state.data && <><label>{type === 'venue' ? 'Available venues' : 'Available service packages'}<select value={selected} onChange={e => { setSelected(e.target.value); setSelectedPackage(''); }}><option value="">Select a listing</option>{state.data.map(item => <option key={item.id} value={item.id}>{item.name} ({money(item.price, item.currency)})</option>)}</select></label>
       {type === 'venue' && selected && <><Loading state={packageState} />{Array.isArray(packageState.data) && <label>Venue package (optional)<select value={selectedPackage} onChange={e => setSelectedPackage(e.target.value)}><option value=''>Venue only</option>{packageState.data.map(pack => <option key={pack.id} value={pack.id}>{pack.name} ({money(pack.price, pack.currency)})</option>)}</select></label>}</>}
-      {!state.data.length && <p>No matching live listings are available.</p>}<div className="gather-integrated-actions"><button className="gi-primary" disabled={!selected || action.busy} onClick={add}>{onPreviewSelection ? 'Add to preview' : 'Add selection'}</button></div></>}
+      {!onPreviewSelection && (type === 'venue' ? <p>{scheduledAt ? 'Venue scheduled for event start: ' + dateLabel(scheduledAt) : 'Set the event start date before adding a venue.'}</p> : <label>Service date and time<input type="datetime-local" value={serviceSchedule} onChange={e => setServiceSchedule(e.target.value)} /></label>)}
+      {!state.data.length && <p>No matching live listings are available.</p>}<div className="gather-integrated-actions"><button className="gi-primary" disabled={!selected || action.busy || (!onPreviewSelection && !scheduledAt)} onClick={add}>{onPreviewSelection ? 'Add to preview' : 'Add selection'}</button></div></>}
     <Feedback action={action} />
-    {!onPreviewSelection && <SelectionList path={path} kind={kind} type={type} reloadKey={reload} />}
+    {!onPreviewSelection && <SelectionList path={path} kind={kind} type={type} reloadKey={reload} eventStartDate={eventStartDate} />}
   </>;
 }
 
@@ -275,7 +312,7 @@ function ChecklistPanel({ path }) {
   </section>;
 }
 
-function ReviewPanel({ path, kind }) {
+function ReviewPanel({ path, kind, eventStartDate }) {
   const loader = useCallback(() => fetchReview(path), [path]);
   const state = useLoad(loader, path);
   const action = useMutation();
@@ -290,7 +327,7 @@ function ReviewPanel({ path, kind }) {
       }}>Submit booking requests</button>}
       {kind === 'draft' && <p>Complete your event first. Booking requests are separate and require your confirmation.</p>}
       <div className="gather-integrated-actions"><button onClick={state.refresh}>Refresh quote</button>{kind === 'event' && <Link to="/bookings">My bookings</Link>}</div>
-      <SelectionList path={path} kind={kind} onChange={state.refresh} />
+      <SelectionList path={path} kind={kind} eventStartDate={eventStartDate} onChange={state.refresh} />
     </>}
   </section>;
 }
@@ -322,11 +359,11 @@ function BuilderWorkspace({ initial, initialType, initialStep = 0 }) {
     <nav className="gather-integrated-steps" aria-label="Event planning steps">{steps.map((label, i) => <button type="button" key={label} aria-current={step === i ? 'step' : undefined} disabled={action.busy || (i !== 0 && !path)} onClick={() => save(i)}>{i + 1}. {label}</button>)}</nav>
     <Feedback action={action} />
     {step === 0 && <section className="gather-integrated-panel"><h2>Event details</h2><Fields fields={fields} setFields={setFields} /><p className="gi-note">Dates are entered in your device time zone.</p></section>}
-    {step === 1 && path && <section className="gather-integrated-panel"><MarketplacePicker path={path} kind={record.kind} type="venue" eventType={fields.type} /><h2>External venue (optional)</h2><Fields fields={fields} setFields={setFields} venueOnly /></section>}
-    {step === 2 && path && <section className="gather-integrated-panel"><MarketplacePicker path={path} kind={record.kind} type="service" eventType={fields.type} /></section>}
+    {step === 1 && path && <section className="gather-integrated-panel"><MarketplacePicker path={path} kind={record.kind} type="venue" eventType={fields.type} eventStartDate={record.startDate} /><h2>External venue (optional)</h2><Fields fields={fields} setFields={setFields} venueOnly /></section>}
+    {step === 2 && path && <section className="gather-integrated-panel"><MarketplacePicker path={path} kind={record.kind} type="service" eventType={fields.type} eventStartDate={record.startDate} /></section>}
     {step === 3 && (record?.kind === 'event' ? <BudgetPanel path={path} record={record} /> : <section className="gather-integrated-panel"><h2>Planning budget</h2><label>Planned budget (EGP)<input type="number" min="0" step="0.01" value={fields.plannedBudget} onChange={e => setFields(old => ({ ...old, plannedBudget:e.target.value }))} /></label><p>Record expenses after completing the draft.</p></section>)}
     {step === 4 && path && <GuestPanel path={path} kind={record.kind} />}
-    {step === 5 && path && <><section className="gather-integrated-panel"><h2>{fields.title || 'Untitled event'}</h2><p>{availableEventTypes[fields.type]} · {fields.startDate.replace('T',' ')}</p><p>{fields.city}</p><p>Expected guests: {fields.guestCount || 'Not set'}</p></section><ReviewPanel path={path} kind={record.kind} /></>}
+    {step === 5 && path && <><section className="gather-integrated-panel"><h2>{fields.title || 'Untitled event'}</h2><p>{availableEventTypes[fields.type]} · {fields.startDate.replace('T',' ')}</p><p>{fields.city}</p><p>Expected guests: {fields.guestCount || 'Not set'}</p></section><ReviewPanel path={path} kind={record.kind} eventStartDate={record.startDate} /></>}
     <div className="gather-integrated-actions">
       {step > 0 && <button disabled={action.busy} onClick={() => save(step - 1)}>Previous</button>}
       <button disabled={action.busy} onClick={() => save()}>Save {record?.kind === 'event' ? 'event' : 'draft'}</button>
@@ -410,7 +447,7 @@ function EventSummary({ record, section }) {
       <Link className="gi-button" to={`/event-builder?eventId=${record.id}`}>Edit event</Link>
     </nav>
     <Feedback action={action} />
-    {section === 'dashboard' && <><section className="gather-integrated-panel"><h2>Event details</h2><p>{availableEventTypes[record.type]} · {record.city || 'City not specified'}</p><p>{record.description}</p><p>{record.externalVenueName && `External venue: ${record.externalVenueName}`}</p><p>Expected guests: {record.guestCount ?? 'Not set'}</p>{record.kind === 'event' && <button disabled={action.busy} onClick={async () => { const data = await action.run(() => requestData(`${path}/export`)); if (data) exportJson(data, `event-${record.id}.json`); }}>Export event summary</button>}</section><ChecklistPanel path={path} /><ReviewPanel path={path} kind={record.kind} /></>}
+    {section === 'dashboard' && <><section className="gather-integrated-panel"><h2>Event details</h2><p>{availableEventTypes[record.type]} · {record.city || 'City not specified'}</p><p>{record.description}</p><p>{record.externalVenueName && `External venue: ${record.externalVenueName}`}</p><p>Expected guests: {record.guestCount ?? 'Not set'}</p>{record.kind === 'event' && <button disabled={action.busy} onClick={async () => { const data = await action.run(() => requestData(`${path}/export`)); if (data) exportJson(data, `event-${record.id}.json`); }}>Export event summary</button>}</section><ChecklistPanel path={path} /><ReviewPanel path={path} kind={record.kind} eventStartDate={record.startDate} /></>}
     {section === 'guests' && <GuestPanel path={path} kind={record.kind} />}
     {section === 'budget' && (record.kind === 'event' ? <BudgetPanel path={path} record={record} /> : <p>Complete your draft before recording expenses.</p>)}
     {section === 'seating' && <SeatingPanel path={path} kind={record.kind} />}
