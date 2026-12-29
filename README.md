@@ -238,11 +238,12 @@ Gather-swe-project/
 - [Software Requirements Specification](docs/SRS.md)
 - [UML Diagrams](docs/UML/README.md)
 - [Test Cases](docs/testing/TEST_CASES.md)
+- [Final Release Verification](docs/testing/FINAL_RELEASE_VERIFICATION.md)
 - [Scrum Records](docs/scrum_meetings/README.md)
 - Milestones: [Phase 1](docs/milestones/phase-1.md), [Phase 2](docs/milestones/phase-2.md)
 - [Backend Documentation](backend/README.md)
 - [Frontend Documentation](frontend/README.md)
-- [API Documentation](docs/api/)
+- [API Documentation](docs/api/README.md)
 - [Security Notes](docs/security/SECURITY-NOTES.md)
 - [Dependency Security](docs/security/DEPENDENCY_SECURITY.md)
 
