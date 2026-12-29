@@ -35,6 +35,8 @@ flowchart LR
     U6(["Manage budget and expenses"])
     U7(["Manage guests, checklist and seating"])
     U8(["Issue invitations and check in guests"])
+    U9(["Review a completed booking"])
+    U10(["Read notifications"])
   end
   A --- U1
   A --- U2
@@ -44,6 +46,8 @@ flowchart LR
   A --- U6
   A --- U7
   A --- U8
+  A --- U9
+  A --- U10
   C(["Check availability"])
   S(["Verify payment signature"])
   P["💳 Paymob"]
@@ -78,7 +82,8 @@ flowchart LR
     U3(["Set weekly availability and exceptions"])
     U4(["Accept or reject bookings"])
     U5(["Answer cancellation requests"])
-    U6(["Read notifications"])
+    U6(["Mark past bookings as completed"])
+    U7(["Read notifications"])
   end
   A --- U1
   A --- U2
@@ -86,6 +91,7 @@ flowchart LR
   A --- U4
   A --- U5
   A --- U6
+  A --- U7
 ```
 
 ## Administrator
@@ -100,18 +106,20 @@ flowchart LR
     U3(["Activate or deactivate accounts"])
     U4(["Oversee bookings"])
     U5(["Handle reported reviews"])
+    U6(["Read notifications"])
   end
   A --- U1
   A --- U2
   A --- U3
   A --- U4
   A --- U5
+  A --- U6
 ```
 
 | Actor | Requirements |
 |---|---|
 | Visitor | FR-01, FR-02, FR-06 to FR-11, FR-14 |
-| Customer | FR-12, FR-22 to FR-28, FR-30, FR-33, FR-35 to FR-41, FR-43 to FR-46, FR-48, FR-49 |
+| Customer | FR-12, FR-13, FR-22 to FR-28, FR-30, FR-33, FR-35 to FR-41, FR-43 to FR-46, FR-48, FR-49, FR-50 |
 | Guest | FR-45 |
-| Provider | FR-14 to FR-19, FR-31, FR-33, FR-50 |
+| Provider | FR-13 to FR-19, FR-31, FR-33, FR-50 |
 | Administrator | FR-14, FR-20, FR-50 |
