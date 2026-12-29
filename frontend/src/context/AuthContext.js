@@ -54,14 +54,14 @@ export function AuthProvider({ children }) {
   const mounted = useRef(false);
   const mutationInProgress = useRef(false);
 
-  const restoreSession = useCallback(async () => {
+  const restoreSession = useCallback(async (background = false) => {
     if (mutationInProgress.current) {
       return null;
     }
 
     const version = ++requestVersion.current;
 
-    setStatus('loading');
+    if (background !== true) setStatus('loading');
     setAuthError(null);
     setErrorSource(null);
 
@@ -76,7 +76,8 @@ export function AuthProvider({ children }) {
         return null;
       }
 
-      setUser(currentUser);
+      setUser(previous => previous && Object.keys(currentUser).every(key => previous[key] === currentUser[key])
+        ? previous : currentUser);
       setStatus('authenticated');
 
       return currentUser;
@@ -85,6 +86,7 @@ export function AuthProvider({ children }) {
         mounted.current &&
         version === requestVersion.current
       ) {
+        if (background === true && ![401, 403].includes(error?.status)) return null;
         setUser(null);
 
         if (error?.status === 401) {
@@ -121,18 +123,27 @@ export function AuthProvider({ children }) {
       return undefined;
     }
 
+    let lastCheck = Date.now();
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'input', 'pointermove'];
+    function onActivity() {
+      if (Date.now() - lastCheck >= 5 * 60 * 1000) verifyActiveSession();
+    }
+
     function verifyActiveSession() {
       if (
         document.visibilityState === 'visible' &&
         !mutationInProgress.current
       ) {
-        restoreSession();
+        lastCheck = Date.now();
+        restoreSession(true);
       }
     }
 
+    events.forEach(name => window.addEventListener(name, onActivity, { passive: true }));
     window.addEventListener('focus', verifyActiveSession);
 
     return () => {
+      events.forEach(name => window.removeEventListener(name, onActivity));
       window.removeEventListener(
         'focus',
         verifyActiveSession

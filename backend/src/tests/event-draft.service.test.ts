@@ -180,12 +180,12 @@ test("prevents another user from updating a draft", async () => {
 
 test("validates dates against previously saved information", async () => {
   const draft = await createEventDraft(ownerId, {
-    startDate: "2026-12-20T15:00:00+02:00"
+    startDate: `${new Date().getUTCFullYear() + 1}-12-20T15:00:00+02:00`
   });
 
   await assert.rejects(
     () => updateEventDraft(draft.id, ownerId, {
-      endDate: "2026-12-19T15:00:00+02:00"
+      endDate: `${new Date().getUTCFullYear() + 1}-12-19T15:00:00+02:00`
     }),
     /End date must be after start date/
   );
@@ -260,7 +260,7 @@ test("converts a complete draft into an actual event", async () => {
   const draft = await createEventDraft(ownerId, {
     title: "Complete Wedding",
     type: "WEDDING",
-    startDate: "2026-12-20T15:00:00+02:00",
+    startDate: `${new Date().getUTCFullYear() + 1}-12-20T15:00:00+02:00`,
     timeZone: "Africa/Cairo",
     guestCount: 150,
     plannedBudget: 25000,
@@ -295,7 +295,7 @@ test("prevents updates to a completed draft", async () => {
   const draft = await createEventDraft(ownerId, {
     title: "Protected Event",
     type: "WEDDING",
-    startDate: "2026-12-20T15:00:00+02:00",
+    startDate: `${new Date().getUTCFullYear() + 1}-12-20T15:00:00+02:00`,
     timeZone: "Africa/Cairo"
   });
 
@@ -317,7 +317,7 @@ test("prevents deletion of a completed draft", async () => {
   const draft = await createEventDraft(ownerId, {
     title: "Protected Draft",
     type: "BIRTHDAY",
-    startDate: "2026-12-21T15:00:00+02:00",
+    startDate: `${new Date().getUTCFullYear() + 1}-12-21T15:00:00+02:00`,
     timeZone: "Africa/Cairo"
   });
 
@@ -333,7 +333,7 @@ test("repeated conversion returns the same event", async () => {
   const draft = await createEventDraft(ownerId, {
     title: "Repeated Conversion Event",
     type: "WEDDING",
-    startDate: "2026-12-22T15:00:00+02:00",
+    startDate: `${new Date().getUTCFullYear() + 1}-12-22T15:00:00+02:00`,
     timeZone: "Africa/Cairo"
   });
 
@@ -356,7 +356,7 @@ test("concurrent conversion creates only one event", async () => {
   const draft = await createEventDraft(ownerId, {
     title: "Concurrent Conversion Event",
     type: "WEDDING",
-    startDate: "2026-12-23T15:00:00+02:00",
+    startDate: `${new Date().getUTCFullYear() + 1}-12-23T15:00:00+02:00`,
     timeZone: "Africa/Cairo"
   });
 
@@ -393,7 +393,7 @@ test("prevents repeated conversion after event deletion", async () => {
   const draft = await createEventDraft(ownerId, {
     title: "Deleted Completed Event",
     type: "BIRTHDAY",
-    startDate: "2026-12-24T15:00:00+02:00",
+    startDate: `${new Date().getUTCFullYear() + 1}-12-24T15:00:00+02:00`,
     timeZone: "Africa/Cairo"
   });
 

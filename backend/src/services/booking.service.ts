@@ -106,6 +106,22 @@ function getServiceEndDate(startDate: Date, durationMinutes: number | null) {
   return new Date(startDate.getTime() + duration * 60 * 1000);
 }
 
+function checkSchedule(event: { startDate: Date; endDate: Date | null }, start: Date, end?: Date) {
+  const now = Date.now();
+  if (event.startDate.getTime() <= now || start.getTime() <= now) {
+    throw new BookingServiceError("Event and booking must be in the future", 400);
+  }
+  if (end && (start < event.startDate || end > getVenueEndDate(event.startDate, event.endDate))) {
+    throw new BookingServiceError("Service must fit within the event schedule", 400);
+  }
+}
+
+function checkCapacity(guests: number | null, capacity: number) {
+  if (guests != null && guests > capacity) {
+    throw new BookingServiceError("Guest count exceeds venue capacity", 400);
+  }
+}
+
 async function assertBookingAvailability(
   resource: AvailabilityResource,
   resourceId: string,
@@ -221,6 +237,8 @@ export async function createBookingInTransaction(
     throw new BookingServiceError("Invalid scheduled date", 400);
   }
 
+  checkSchedule(event, scheduledAt);
+
   if (input.venueId) {
     const venue = await tx.venue.findFirst({
       where: {
@@ -242,6 +260,7 @@ export async function createBookingInTransaction(
       );
     }
 
+    checkCapacity(event.guestCount, venue.capacity);
     const requestedStart = event.startDate;
     const requestedEnd = getVenueEndDate(event.startDate, event.endDate);
 
@@ -456,6 +475,7 @@ export async function createBookingInTransaction(
   const requestedEnd = getServiceEndDate(
     scheduledAt, serviceDurationMinutes
   );
+  checkSchedule(event, scheduledAt, requestedEnd);
 
   await assertServiceResourceFree(
     tx, servicePackage.serviceId, scheduledAt, requestedEnd
@@ -654,7 +674,8 @@ export async function respondToBooking(
         ]
       },
       include: {
-        event: true
+        event: true,
+        venue: { select: { capacity: true } }
       }
     });
 
@@ -663,6 +684,12 @@ export async function respondToBooking(
         "Booking not found",
         404
       );
+    }
+
+    if (status === "CONFIRMED" && booking.status === "PENDING") {
+      checkSchedule(booking.event, booking.scheduledAt, booking.venue ? undefined :
+        getServiceEndDate(booking.scheduledAt, booking.serviceDurationMinutes));
+      if (booking.venue) checkCapacity(booking.event.guestCount, booking.venue.capacity);
     }
 
     const result = await tx.booking.updateMany({

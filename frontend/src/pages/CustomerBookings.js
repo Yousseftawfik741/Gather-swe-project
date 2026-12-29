@@ -605,7 +605,9 @@ function PaymentAvailability({
 
         <p>
           A payment is awaiting confirmation. Do not submit
-          another payment while this request is pending.
+          another payment while this request is pending. If checkout has closed
+          and you cannot resume, contact support with your booking ID to verify
+          the payment before retrying.
         </p>
       </section>
     );
@@ -938,7 +940,7 @@ function BookingDetails({ bookingId }) {
                 <PaymentAvailability
                   booking={booking}
                   payment={payment}
-                  checkout={checkout}
+                  checkout={checkout || data.payment?.resume}
                   busy={busy}
                   locked={locked}
                   onPay={pay}

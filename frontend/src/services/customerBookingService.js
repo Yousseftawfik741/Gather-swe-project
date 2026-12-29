@@ -130,6 +130,13 @@ export async function getBookingPaymentStatus(
     throw new Error('The payment status could not be verified.');
   }
 
+  if (data.checkoutUrl) {
+    const pending = data.payments.find(item => item.status === 'PENDING');
+    if (pending) {
+      return { ...data, resume: { paymentId: pending.id, amount: pending.amount,
+        currency: pending.currency, checkoutUrl: validateCheckoutUrl(data.checkoutUrl) } };
+    }
+  }
   return data;
 }
 

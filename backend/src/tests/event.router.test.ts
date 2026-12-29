@@ -82,8 +82,8 @@ const identities = new Map<string, string>([
     const input = {
       title: "HTTP Test Wedding",
       type: "WEDDING",
-      startDate: "2026-12-20T15:00:00+02:00",
-      endDate: "2026-12-20T22:00:00+02:00",
+      startDate: `${new Date().getUTCFullYear() + 1}-12-20T15:00:00+02:00`,
+      endDate: `${new Date().getUTCFullYear() + 1}-12-20T22:00:00+02:00`,
       timeZone: "Africa/Cairo",
       city: "Cairo"
     };

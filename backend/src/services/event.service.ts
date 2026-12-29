@@ -77,6 +77,18 @@ export async function updateEvent(
             current.timeZone !== input.timeZone ||
             current.type !== input.type;
 
+          if (input.guestCount != null && input.guestCount !== current.guestCount) {
+            const tooSmall = await tx.booking.findFirst({
+              where: {
+                eventId,
+                status: { in: ["PENDING", "CONFIRMED", "CANCELLATION_REQUESTED"] },
+                venue: { is: { capacity: { lt: input.guestCount } } }
+              },
+              select: { id: true }
+            });
+            if (tooSmall) throw new EventLifecycleError("Guest count exceeds booked venue capacity", 409);
+          }
+
           if (scheduleChanged) {
             const activeBooking = await tx.booking.findFirst({
               where: {

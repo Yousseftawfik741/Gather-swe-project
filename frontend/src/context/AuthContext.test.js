@@ -32,6 +32,16 @@ describe('AuthContext expired session handling', () => {
     expect(getCurrentUser).toHaveBeenCalledTimes(1);
   });
 
+  test('keeps protected forms mounted while checking focus', async () => {
+    getCurrentUser.mockResolvedValue(userResponse);
+    const { result } = renderAuth();
+    await waitForStatus(result, 'authenticated');
+    getCurrentUser.mockImplementationOnce(() => new Promise(() => {}));
+    act(() => { window.dispatchEvent(new Event('focus')); });
+    expect(result.current.status).toBe('authenticated');
+    expect(getCurrentUser).toHaveBeenCalledTimes(2);
+  });
+
   test('preserves authentication when focus verification succeeds', async () => {
     getCurrentUser.mockResolvedValue(userResponse);
 
@@ -64,10 +74,9 @@ describe('AuthContext expired session handling', () => {
       window.dispatchEvent(new Event('focus'));
     });
 
-    await waitForStatus(result, 'error');
-
-    expect(result.current.errorSource).toBe('session');
-    expect(result.current.isAuthenticated).toBe(false);
+    await waitForStatus(result, 'authenticated');
+    expect(result.current.user).toEqual(testUser);
+    expect(result.current.isAuthenticated).toBe(true);
   });
 
   test('revalidates the session after a protected request returns 401', async () => {

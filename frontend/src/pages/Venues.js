@@ -411,6 +411,11 @@ function Venues() {
   return (
     <main className="venues-page">
       <section className="venues-hero">
+        <div className="venue-slides" aria-hidden="true">
+          {['garden', 'ballroom', 'rooftop'].map(scene =>
+            <img key={scene} alt="" src={(process.env.PUBLIC_URL || '') + '/images/venue-' + scene + '.jpg'} />
+          )}
+        </div>
         <div className="venues-hero-content">
           <span className="venues-eyebrow">
             DISCOVER GATHER VENUES

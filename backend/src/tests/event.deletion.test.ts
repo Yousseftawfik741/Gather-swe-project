@@ -55,7 +55,7 @@ async function runTests() {
     const input = eventSchema.parse({
       title: "Deletion Test Event",
       type: "WEDDING",
-      startDate: "2026-12-20T15:00:00+02:00",
+      startDate: `${new Date().getUTCFullYear() + 1}-12-20T15:00:00+02:00`,
       timeZone: "Africa/Cairo"
     });
 

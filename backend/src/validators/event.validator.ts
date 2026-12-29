@@ -39,6 +39,9 @@ export const eventSchema = z.object({
 
   externalVenueCity: z.string().trim().min(1).nullable().optional()
 }).strict().refine(
+  data => Date.parse(data.startDate) > Date.now(),
+  { message: "Event start must be in the future", path: ["startDate"] }
+).refine(
   (data) => {
     if (!data.endDate) {
       return true;

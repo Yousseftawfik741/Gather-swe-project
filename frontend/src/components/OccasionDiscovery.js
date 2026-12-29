@@ -80,7 +80,7 @@ export default function OccasionDiscovery({ config }) {
   const serviceItems = config.services.map(item => ({
     ...item,
     href: item.href + '?occasion=' + encodeURIComponent(selectedType.occasion),
-    image: serviceCategoryImage(item.href.split('/').pop())
+    image: serviceCategoryImage(item.href.split('/').pop(), config.id === 'entertainment' ? 'live' : selectedType.occasion)
   }));
 
   function handleStartPlanning() {

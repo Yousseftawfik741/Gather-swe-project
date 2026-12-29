@@ -131,11 +131,11 @@ async function runTests() {
     });
 
     const eventDates = [
-      ["2027-01-10T10:00:00.000Z", "2027-01-10T14:00:00.000Z"],
-      ["2027-01-10T12:00:00.000Z", "2027-01-10T16:00:00.000Z"],
-      ["2027-01-12T10:00:00.000Z", "2027-01-12T14:00:00.000Z"],
-      ["2027-01-12T11:00:00.000Z", "2027-01-12T15:00:00.000Z"],
-      ["2027-01-14T10:00:00.000Z", "2027-01-14T14:00:00.000Z"]
+      [`${new Date().getUTCFullYear() + 1}-01-10T10:00:00.000Z`, `${new Date().getUTCFullYear() + 1}-01-10T14:00:00.000Z`],
+      [`${new Date().getUTCFullYear() + 1}-01-10T12:00:00.000Z`, `${new Date().getUTCFullYear() + 1}-01-10T16:00:00.000Z`],
+      [`${new Date().getUTCFullYear() + 1}-01-12T10:00:00.000Z`, `${new Date().getUTCFullYear() + 1}-01-12T14:00:00.000Z`],
+      [`${new Date().getUTCFullYear() + 1}-01-12T11:00:00.000Z`, `${new Date().getUTCFullYear() + 1}-01-12T15:00:00.000Z`],
+      [`${new Date().getUTCFullYear() + 1}-01-14T10:00:00.000Z`, `${new Date().getUTCFullYear() + 1}-01-14T14:00:00.000Z`]
     ];
 
     await prisma.event.createMany({
@@ -151,10 +151,18 @@ async function runTests() {
       }))
     });
 
+    const venueInput = { eventId: eventIds[0], venueId, scheduledAt: eventDates[0][0] };
+    await assert.rejects(() => createBooking(customerId, {
+      ...venueInput, scheduledAt: "2020-01-01T00:00:00.000Z"
+    }), /future/);
+    await prisma.event.update({ where: { id: eventIds[0] }, data: { guestCount: 201 } });
+    await assert.rejects(() => createBooking(customerId, venueInput), /capacity/);
+    await prisma.event.update({ where: { id: eventIds[0] }, data: { guestCount: 200 } });
+
     const venueBooking = await createBooking(customerId, {
       eventId: eventIds[0],
       venueId,
-      scheduledAt: "2027-01-10T10:00:00.000Z"
+      scheduledAt: `${new Date().getUTCFullYear() + 1}-01-10T10:00:00.000Z`
     });
 
     assert.equal(venueBooking.status, "PENDING");
@@ -181,7 +189,7 @@ console.log("PASS: Create venue booking notification");
       () => createBooking(customerId, {
         eventId: eventIds[1],
         venueId,
-        scheduledAt: "2027-01-10T12:00:00.000Z"
+        scheduledAt: `${new Date().getUTCFullYear() + 1}-01-10T12:00:00.000Z`
       }),
       (error: unknown) =>
         error instanceof BookingServiceError &&
@@ -243,6 +251,10 @@ console.log("PASS: Create venue booking notification");
 
     console.log("PASS: Prevent unauthorized provider decision");
 
+    await prisma.venue.update({ where: { id: venueId }, data: { capacity: 199 } });
+    await assert.rejects(() => respondToBooking(venueBooking.id, providerId, "CONFIRMED"), /capacity/);
+    await prisma.venue.update({ where: { id: venueId }, data: { capacity: 200 } });
+
     const confirmedBooking = await respondToBooking(
       venueBooking.id,
       providerId,
@@ -279,10 +291,14 @@ console.log("PASS: Notify customer when booking is confirmed");
 
     console.log("PASS: Prevent repeated booking decisions");
 
+    await assert.rejects(() => createBooking(customerId, {
+      eventId: eventIds[2], servicePackageId: packageId, scheduledAt: eventDates[2][1]
+    }), /within the event schedule/);
+
     const serviceBooking = await createBooking(customerId, {
       eventId: eventIds[2],
       servicePackageId: packageId,
-      scheduledAt: "2027-01-12T10:00:00.000Z"
+      scheduledAt: `${new Date().getUTCFullYear() + 1}-01-12T10:00:00.000Z`
     });
 
     assert.equal(serviceBooking.status, "PENDING");
@@ -295,7 +311,7 @@ console.log("PASS: Notify customer when booking is confirmed");
       () => createBooking(customerId, {
         eventId: eventIds[3],
         servicePackageId: packageId,
-        scheduledAt: "2027-01-12T11:00:00.000Z"
+        scheduledAt: `${new Date().getUTCFullYear() + 1}-01-12T11:00:00.000Z`
       }),
       (error: unknown) =>
         error instanceof BookingServiceError &&
@@ -486,8 +502,8 @@ console.log("PASS: Cancellation approval notification");
         ownerId: index === 0 ? customerId : otherCustomerId,
         title: `Concurrent Test Wedding ${index + 1}`,
         type: "WEDDING",
-        startDate: new Date("2027-02-10T10:00:00.000Z"),
-        endDate: new Date("2027-02-10T14:00:00.000Z"),
+        startDate: new Date(`${new Date().getUTCFullYear() + 1}-02-10T10:00:00.000Z`),
+        endDate: new Date(`${new Date().getUTCFullYear() + 1}-02-10T14:00:00.000Z`),
         timeZone: "Africa/Cairo",
         city: "Cairo"
       }))
@@ -523,12 +539,12 @@ console.log("PASS: Cancellation approval notification");
       createBooking(customerId, {
         eventId: concurrentEventIds[0],
         venueId,
-        scheduledAt: "2027-02-10T10:00:00.000Z"
+        scheduledAt: `${new Date().getUTCFullYear() + 1}-02-10T10:00:00.000Z`
       }),
       createBooking(otherCustomerId, {
         eventId: concurrentEventIds[1],
         venueId,
-        scheduledAt: "2027-02-10T10:00:00.000Z"
+        scheduledAt: `${new Date().getUTCFullYear() + 1}-02-10T10:00:00.000Z`
       })
     ]);
 

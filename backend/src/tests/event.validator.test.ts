@@ -9,8 +9,8 @@ const validEvent = {
   title: "Wedding Event",
   description: "Wedding celebration",
   type: "WEDDING",
-  startDate: "2026-12-20T15:00:00+02:00",
-  endDate: "2026-12-20T22:00:00+02:00",
+  startDate: `${new Date().getUTCFullYear() + 1}-12-20T15:00:00+02:00`,
+  endDate: `${new Date().getUTCFullYear() + 1}-12-20T22:00:00+02:00`,
   timeZone: "Africa/Cairo",
   city: "Cairo"
 };
@@ -48,7 +48,7 @@ console.log("PASS: Reject invalid start date");
 assert.equal(
   eventSchema.safeParse({
     ...validEvent,
-    endDate: "2026-12-19T22:00:00+02:00"
+    endDate: `${new Date().getUTCFullYear() + 1}-12-19T22:00:00+02:00`
   }).success,
   false
 );
@@ -202,3 +202,5 @@ for (const field of externalVenueFields) {
 console.log("PASS: Reject invalid external venue data types");
 
 console.log("All 18 validation checks passed!");
+
+assert.equal(eventSchema.safeParse({ ...validEvent, startDate: "2020-01-01T00:00:00Z" }).success, false);

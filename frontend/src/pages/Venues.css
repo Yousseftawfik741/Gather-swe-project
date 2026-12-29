@@ -617,3 +617,24 @@
 .venue-card:hover .venue-image-placeholder img {
   transform: scale(1.05);
 }
+
+.venue-slides, .venue-slides img, .venue-slides::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.venue-slides::after { content: ""; background: rgba(30, 15, 10, .57); }
+.venue-slides img + img { opacity: 0; }
+.venues-hero .venues-hero-content :is(h1, p, .venues-eyebrow) { color: #fffaf4; }
+.venues-hero .venues-hero-content h1 span { color: #ffdbc7; }
+@media (prefers-reduced-motion: no-preference) {
+  .venue-slides img:nth-child(2) { animation: venue-fade 33s ease-in-out 8.4s infinite; }
+  .venue-slides img:nth-child(3) { animation: venue-fade 33s ease-in-out 19.4s infinite; }
+}
+@keyframes venue-fade {
+  0%, 41.21%, 100% { opacity: 0; }
+  7.88%, 33.33% { opacity: 1; }
+}

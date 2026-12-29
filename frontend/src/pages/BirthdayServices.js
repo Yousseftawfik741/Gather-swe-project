@@ -628,15 +628,20 @@ function BirthdayServices() {
 
 export default function BirthdayServicesPage() {
   if (demoListingsEnabled) return <BirthdayServices />;
-  return <section className="birthday-editorial"><div className="birthday-editorial-bottom">
-    <h2>Plan your birthday celebration</h2>
-    <p>Choose published venues and services from Gather providers.</p>
-    <div className="gather-integrated-actions">
-      <Link to="/venues?occasion=birthday">Browse birthday venues ↗</Link>
-      {['photography','decoration','catering','entertainment','planning','sound-lighting','other'].map(category =>
-        <Link key={category} to={'/services/' + category + '?occasion=birthday'}>{category.replace('-', ' ')} ↗</Link>
-      )}
-      <Link to="/event-builder?mode=new&type=BIRTHDAY">Plan your birthday ↗</Link>
-    </div>
-  </div></section>;
+  return (
+    <section className="birthday-plan" aria-label="Plan your birthday celebration">
+      <div>
+        <p><span aria-hidden="true">✦</span> Choose venues and services for your birthday celebration.</p>
+        <Link to="/event-builder?mode=new&type=BIRTHDAY">Start Planning <span aria-hidden="true">→</span></Link>
+      </div>
+      <nav aria-label="Birthday marketplace">
+        <Link to="/venues?occasion=birthday">Browse birthday venues</Link>
+        {['photography', 'decoration', 'catering', 'entertainment', 'planning', 'sound-lighting', 'other'].map(category =>
+          <Link key={category} to={'/services/' + category + '?occasion=birthday'}>
+            {category === 'sound-lighting' ? 'Sound & lighting' : category[0].toUpperCase() + category.slice(1)}
+          </Link>
+        )}
+      </nav>
+    </section>
+  );
 }

@@ -136,6 +136,15 @@ describe('customerBookingService', () => {
     );
   });
 
+  test('resumes a pending checkout using its original payment', async () => {
+    apiRequest.mockResolvedValue({ success: true, data: {
+      ...paymentStatus, checkoutUrl, paymentInProgress: true,
+      payments: [{ ...paymentResult, id: paymentResult.paymentId }]
+    } });
+    const status = await getBookingPaymentStatus(bookingId);
+    expect(status.resume).toMatchObject({ checkoutUrl, paymentId: paymentResult.paymentId });
+  });
+
   test('rejects an incomplete payment status', async () => {
     apiRequest.mockResolvedValue({
       success: true,

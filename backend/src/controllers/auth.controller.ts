@@ -206,6 +206,8 @@ export async function getCurrentUser(
       return;
     }
 
+    res.setHeader("Cache-Control", "no-store");
+    res.cookie(ACCESS_TOKEN_COOKIE, generateAccessToken(user.id), ACCESS_TOKEN_COOKIE_OPTIONS);
     const { isActive: _isActive, ...publicUser } = user;
 
     res.status(200).json({

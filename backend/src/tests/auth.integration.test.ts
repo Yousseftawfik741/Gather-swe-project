@@ -81,6 +81,7 @@ describe("Authentication integration", () => {
     assert.ok(result.headers["set-cookie"]);
     const me = await request(app).get("/api/auth/me").set("Cookie", result.headers["set-cookie"]);
     assert.equal(me.status, 200);
+    assert.ok(String(me.headers["set-cookie"]).includes("accessToken="));
     assert.equal(me.body.data.user.role, "ADMIN");
     const registration = await request(app).post("/api/auth/register").send({
       firstName: "Illegal", lastName: "Admin", email: `invalid-${adminEmail}`, password, accountType: "admin",

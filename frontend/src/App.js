@@ -1,5 +1,6 @@
 import {
   BrowserRouter,
+  Link,
   Navigate,
   Route,
   Routes
@@ -253,7 +254,11 @@ function App() {
 
           <Route
             path="*"
-            element={<Navigate to="/" replace />}
+            element={<main style={{ textAlign: 'center', padding: '15vh 1rem' }}>
+              <h1>404 — Page not found</h1>
+              <p>The page you requested could not be found.</p>
+              <Link to="/">Return to Gather</Link>
+            </main>}
           />
         </Routes>
       </AuthProvider>

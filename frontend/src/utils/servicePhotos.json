@@ -1,0 +1,151 @@
+{
+  "weddings/photography": [
+    "Wedding_Photography_and_Bridal_Bouquet",
+    "Wedding_Portrait_Studio",
+    "Wedding_Videography_and_Highlights",
+    "Wedding_Photo_Booth"
+  ],
+  "weddings/catering": [
+    "Modern_Wedding_Plated_Dinner",
+    "Wedding_Cake_and_Dessert_Station",
+    "Wedding_Reception_Buffet",
+    "Wedding_Canapes_and_Beverage_Station"
+  ],
+  "weddings/decoration": [
+    "Wedding_Ceremony_and_Floral_Styling",
+    "Wedding_Reception_Tablescape",
+    "Wedding_Ballroom_Floral_Installation"
+  ],
+  "weddings/planning": [
+    "Wedding_Planning_and_Design",
+    "Wedding_Day_Coordination"
+  ],
+  "weddings/sound-lighting": [
+    "Wedding_Audio_and_Microphone_Setup",
+    "Wedding_Reception_Lighting"
+  ],
+  "weddings/entertainment": [
+    "Wedding_Harp_and_String_Instruments",
+    "Wedding_Reception_Music_and_DJ",
+    "Wedding_Live_String_Quartet"
+  ],
+  "birthdays/photography": [
+    "Birthday_Photo_Coverage",
+    "Birthday_Portrait_Studio",
+    "Birthday_Videography_and_Highlights",
+    "Birthday_Photo_Booth"
+  ],
+  "birthdays/catering": [
+    "Birthday_Cake_Service",
+    "Birthday_Dessert_and_Pastry_Station",
+    "Birthday_Treats_and_Catering",
+    "Birthday_Dessert_and_Beverage_Station"
+  ],
+  "birthdays/decoration": [
+    "Birthday_Theme_and_Balloon_Styling",
+    "Birthday_Tablescape_Styling",
+    "Milestone_Birthday_Cake_Display"
+  ],
+  "birthdays/planning": [
+    "Birthday_Party_Planning",
+    "Birthday_Event_Coordination"
+  ],
+  "birthdays/sound-lighting": [
+    "Birthday_Sound_and_Microphone_Setup",
+    "Birthday_Ambient_Lighting"
+  ],
+  "birthdays/entertainment": [
+    "Birthday_Games_and_Activities",
+    "Birthday_Party_DJ"
+  ],
+  "celebrations/photography": [
+    "Anniversary_Celebration_Photography",
+    "Graduation_Photography",
+    "Celebration_Videography_and_Highlights",
+    "Celebration_Photo_Booth"
+  ],
+  "celebrations/catering": [
+    "Celebration_Cake_Service",
+    "Celebration_Dessert_Station",
+    "Celebration_Catering_and_Mediterranean_Buffet",
+    "Celebration_Canapes_and_Mocktails"
+  ],
+  "celebrations/decoration": [
+    "Graduation_Balloon_and_Backdrop_Styling",
+    "Milestone_Celebration_Decor",
+    "Private_Party_Decoration"
+  ],
+  "celebrations/planning": [
+    "Celebration_Event_Planning",
+    "Private_Event_Coordination"
+  ],
+  "celebrations/sound-lighting": [
+    "Private_Event_Audio_Setup",
+    "Celebration_Ambient_Lighting"
+  ],
+  "celebrations/entertainment": [
+    "Acoustic_Music_Instrument_Setup",
+    "Celebration_Party_DJ",
+    "Celebration_Live_Acoustic_Music"
+  ],
+  "corporate/photography": [
+    "Corporate_Event_Photography",
+    "Corporate_Professional_Headshot_Studio",
+    "Conference_Videography",
+    "Corporate_Photography_Equipment"
+  ],
+  "corporate/catering": [
+    "Executive_Business_Lunch_Catering",
+    "Conference_Coffee_Break_Catering",
+    "Corporate_Gala_Dinner_Catering",
+    "Business_Reception_Canapes_and_Refreshments"
+  ],
+  "corporate/decoration": [
+    "Corporate_Event_Branding",
+    "Conference_Stage_and_Podium_Styling",
+    "Corporate_Reception_Table_Decoration"
+  ],
+  "corporate/planning": [
+    "Conference_and_Meeting_Planning",
+    "Corporate_Event_Coordination"
+  ],
+  "corporate/sound-lighting": [
+    "Corporate_Event_Audio_and_Microphones",
+    "Conference_Stage_Lighting"
+  ],
+  "corporate/entertainment": [
+    "Corporate_Jazz_Instrument_Setup",
+    "Corporate_Reception_DJ",
+    "Corporate_Reception_Live_Jazz"
+  ],
+  "live_entertainment/photography": [
+    "Live_Performance_Photography",
+    "Concert_Stage_Photography",
+    "Live_Show_Videography",
+    "Backstage_Photography_Equipment"
+  ],
+  "live_entertainment/catering": [
+    "Show_and_Festival_Gourmet_Catering",
+    "Production_Crew_Catering",
+    "Backstage_Hospitality_Catering",
+    "Festival_Concessions_and_Snacks"
+  ],
+  "live_entertainment/decoration": [
+    "Stage_and_Audience_Styling",
+    "Outdoor_Festival_Stage_Styling",
+    "Indoor_Performance_Stage_Design"
+  ],
+  "live_entertainment/planning": [
+    "Live_Production_Coordination",
+    "Technical_Event_Planning"
+  ],
+  "live_entertainment/sound-lighting": [
+    "Event_Audio_and_Sound_Mixing",
+    "Concert_Stage_Lighting"
+  ],
+  "live_entertainment/entertainment": [
+    "Live_Acoustic_Instrument_Setup",
+    "Live_Event_DJ",
+    "Live_Acoustic_Music"
+  ]
+}
