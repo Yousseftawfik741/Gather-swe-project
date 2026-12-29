@@ -28,8 +28,12 @@ The final integrated application revision `e6366d0` passed frontend and backend 
 | What was difficult? | Draft for confirmation: regression stability, authorization and Azure release permissions | _to fill in_ | Evolving API contracts, regression failures, Azure configuration, secure Neon connectivity and marketplace approval workflow. | Aligning frontend with changing backend contracts, roles and moderation. Resolved the final 99 frontend regression failures. |
 | What would you change? | Proposed: agree API contracts and validate deployment settings earlier | _to fill in_ | Run CI and integration tests earlier and more frequently, agree API contracts and test data sooner, and plan deployment and marketplace data responsibilities earlier. (Youssef’s supplied draft; confirm before submission.) | Proposed, pending Mohamed’s personal confirmation: coordinate API contracts earlier, run full regression before integration and integrate smaller changes regularly. |
 
-## Agreed improvements
+## Proposed improvements
 
-| Improvement | Owner |
-|---|---|
-| _to fill in_ | _to fill in_ |
+These points were proposed in the members' own answers above. The team still has to agree on them.
+
+| Proposed improvement | Proposed by | Owner |
+|---|---|---|
+| Agree on the API contracts earlier | Omar, Youssef, Mohamed | _to fill in_ |
+| Run CI and the integration tests earlier and more often | Youssef, Mohamed | _to fill in_ |
+| Check the deployment settings earlier | Omar, Youssef | _to fill in_ |
