@@ -202,6 +202,8 @@ GitHub Actions performs frontend regression testing, backend regression testing 
 
 Production publishing and deployment are initiated through the authorized workflow rather than automatically releasing every commit.
 
+Pushing a version tag such as `v1.0.0` runs the same tests and then publishes the built application on the [Releases page](https://github.com/Yousseftawfik741/Gather-swe-project/releases).
+
 [GitHub Actions](https://github.com/Yousseftawfik741/Gather-swe-project/actions)
 
 ## Project Structure
