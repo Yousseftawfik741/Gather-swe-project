@@ -206,6 +206,25 @@ Pushing a version tag such as `v1.0.0` runs the same tests and then publishes th
 
 [GitHub Actions](https://github.com/Yousseftawfik741/Gather-swe-project/actions)
 
+### Deploy to the Live Website
+
+1. Open **Actions**, choose **Gather CI/CD** and press **Run workflow**.
+2. Choose `main`, tick the deploy option and start the run.
+3. Wait until `frontend`, `backend` and `publish` are green. The last step checks the live website.
+
+### Database Changes
+
+The deployment updates the production database before the new version starts. This needs a secret named `PRODUCTION_DATABASE_URL` in the `production` environment on GitHub, holding the direct (not pooled) database connection.
+
+Without the secret, a deployment works only when there are no new migrations. If there are, it stops before changing the live website.
+
+### Undo a Deployment
+
+1. Revert the change in a new pull request and merge it.
+2. Deploy `main` again with the steps above.
+
+This does not undo a database change. Keep the old migration files and add a new migration instead.
+
 ## Project Structure
 
 ```text
@@ -256,7 +275,8 @@ Gather-swe-project/
 - Automated regression testing: Passed
 - Production deployment: Complete
 - Marketplace data preparation: Complete
-- Final marketplace submission and acceptance testing: In progress
+- Live acceptance testing: Partly complete. The remaining steps are in [TC-38](docs/testing/TEST_CASES.md#3-manual-end-to-end-test-tc-38)
+- Final submission: Not yet confirmed
 
 Gather was developed as a university Software Engineering team project.
 

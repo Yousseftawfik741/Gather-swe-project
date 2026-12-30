@@ -98,3 +98,12 @@ Backend typechecking, Prisma Client generation, backend compilation and frontend
 Compatible remediation and isolated regression testing remain pending before final release.
 
 This assessment supersedes the earlier vulnerability counts.
+
+## Audit Repeated on December 30, 2026
+
+The counts did not change: 2 high in the backend, and 4 high and 11 moderate in the frontend. There are no critical findings.
+
+- Backend: `mysql2`, installed through `prisma`. Gather uses PostgreSQL.
+- Frontend: `css-select`, `domutils`, `htmlparser2` and `renderkid`, which belong to the build tools.
+
+The findings are still open. The automatic fix for the backend needs a new major version of Prisma, so it was not applied.
