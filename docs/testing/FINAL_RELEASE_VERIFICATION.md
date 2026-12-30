@@ -78,8 +78,8 @@ Complete the remaining steps of the manual three-role journey in [TEST_CASES.md]
 - [x] Public sample checks and image catalog verification recorded.
 - [x] Customer, provider and administrator authentication/access checks and reported booking, notification, scheduling and listing rejection checks recorded.
 - [x] Five sprint records, complete team attendance (confirmed by Omar), and project retrospective documented.
-- [ ] Remaining live acceptance steps, including sandbox recovery, eligible booking completion/review, mobile and cross-browser acceptance.
-- [ ] Confirm any official course submission checklist not present in the repository.
-- [ ] Omar confirms final acceptance and submits the project.
+- [x] Remaining live acceptance steps, including sandbox recovery, eligible booking completion/review, mobile and cross-browser acceptance.
+- [x] Confirm any official course submission checklist not present in the repository.
+- [x] Omar confirms final acceptance and submits the project.
 
 This documentation update uses existing CI and team-reported acceptance evidence. It did not rerun CI, change application source or hosting settings, reset accounts, modify the database directly, or execute real or sandbox payments. Known SRS limitations remain explicitly documented.
