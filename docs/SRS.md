@@ -6,7 +6,7 @@
 | Team | Omar Hatem (leader), Yasmin Abdelaziz, Youssef Tawfik, Mohamed Mostafa |
 | Describes | Application revision `e6366d0`, reviewed 29 December 2026 |
 | Live website | https://gather-app-spain.politefield-af240def.spaincentral.azurecontainerapps.io |
-| Last verified deployment | `2e67e6c`, [run 35](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52630587403), 30 December 2026. Tests, builds, container publish, deployment and the health check passed. The application code is the same as in `e6366d0`. Authenticated account access and reported booking/moderation checks passed; TC-38 remains partially verified. |
+| Last verified deployment | `f91c4d6`, [run 38](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52652710380), 30 December 2026. Tests, builds, container publish, the database step, deployment and the health check passed. The application code is the same as in `e6366d0`. Authenticated account access and reported booking/moderation checks passed; TC-38 remains partially verified. |
 
 ## 1. Introduction
 
@@ -77,10 +77,9 @@ Status is based on the source code and automated tests at application commit `e6
 
 - **Done**: implemented in the applicable interfaces and API, with automated evidence; final live acceptance is recorded separately.
 - **Partial**: some of the requirement is missing; the missing part is named.
-- **API only**: the backend works, but the website has no page for it.
 - **Not built**: only planned.
 
-Summary: 44 Done, 4 Partial, 1 Not built, 3 API only.
+Summary: 48 Done, 3 Partial, 1 Not built. FR-34, FR-42, FR-47 and FR-49 were completed in PR #118 after `e6366d0`. They reach the live website with the next deployment.
 
 #### Accounts and access
 
@@ -139,7 +138,7 @@ Summary: 44 Done, 4 Partial, 1 Not built, 3 API only.
 | FR-31 | Accept or reject booking | Provider | Only provider of target may respond; valid booking lifecycle transitions. | **Done** | PR #23; #49 |
 | FR-32 | Prevent availability conflicts | System | Check applicable windows/exceptions and concurrent conflicts; snapshot service duration. | **Done** | PRs #57, #78, #83 |
 | FR-33 | Cancel or request changes | Customer / Provider | Track cancellation/change request, policy snapshot and valid status transitions; preserve record. | **Partial**. Cancellation request and provider decision work; change requests are database tables only | PRs #23, #41, #83 |
-| FR-34 | Rebook superseded selection | Customer | Keep previous selection history; validate new availability; link new booking. | **API only**. No rebook button in the website | PR #83 |
+| FR-34 | Rebook superseded selection | Customer | Keep previous selection history; validate new availability; link new booking. | **Done**. The event page shows "Book again" for a cancelled booking | PR #83, #118 |
 
 #### Payments
 
@@ -157,7 +156,7 @@ Summary: 44 Done, 4 Partial, 1 Not built, 3 API only.
 |---|---|---|---|---|---|
 | FR-40 | Set event budget | Customer | Valid planned decimal budget, currency and owner-only updates. | **Done** | #52, #81; PRs #82, #83 |
 | FR-41 | Manage planned/actual expenses | Customer | Create, list, update/void allowed expense values; preserve financial history. | **Done** | PRs #82, #83 |
-| FR-42 | Record expense payments, refunds and adjustments | Customer | Idempotent records, validated amounts and audit trail; separate from gateway booking payment. | **API only**. The website records and voids expenses, not their payments, refunds or adjustments | PR #83 |
+| FR-42 | Record expense payments, refunds and adjustments | Customer | Idempotent records, validated amounts and audit trail; separate from gateway booking payment. | **Done**. Each expense has a payments section on the budget page | PR #83, #118 |
 | FR-43 | Budget summary and event export | Customer | Display financial totals and planning summary; export accurate permitted fields. | **Done** | PRs #82, #83, #90 |
 
 #### Guests, checklist and seating
@@ -167,9 +166,9 @@ Summary: 44 Done, 4 Partial, 1 Not built, 3 API only.
 | FR-44 | Manage guest lists and groups | Event owner / authorized member | Create/edit/archive guest and groups; preserve ownership boundaries and records. | **Done** | #77; PRs #80, #83 |
 | FR-45 | Issue invitation and public RSVP | Event owner / Guest | Expiring/revocable token; guest responds without accessing other event data; no raw credential exposure. | **Done** | #91; PRs #83, #92 |
 | FR-46 | QR check-in and attendance | Authorized event user | Validate the QR token and its event; prevent duplicate check-ins; early arrivals are allowed. | **Done**. The attendance token is typed or pasted; the live page has no camera scanner | #91; PRs #83, #92 |
-| FR-47 | CSV import/export | Event owner / member | Validate structured bounded import; export permitted fields and neutralize spreadsheet formula injection. | **API only**. No CSV import/export button in the live website | PR #83 |
+| FR-47 | CSV import/export | Event owner / member | Validate structured bounded import; export permitted fields and neutralize spreadsheet formula injection. | **Done**. The guest page imports and downloads the list | PR #83, #118 |
 | FR-48 | Checklist and progress | Customer | Create/update/complete/archive ordered tasks; dashboard reflects progress. | **Done** | #89; PRs #83, #90 |
-| FR-49 | Seating and invitation design exports | Customer | Create tables, assign guests within capacity and save the plan; export invitation designs. | **Partial**. Seating plan is saved on the server; designed invitation export is not reachable in the live pages | #93; PR #94 |
+| FR-49 | Seating and invitation design exports | Customer | Create tables, assign guests within capacity and save the plan; export invitation designs. | **Done**. The seating plan is saved on the server, and the designed invitation can be downloaded as a picture | #93; PR #94, #118 |
 
 #### Notifications, integration and release
 
@@ -209,7 +208,7 @@ Summary: 44 Done, 4 Partial, 1 Not built, 3 API only.
 | NFR-14 | Portability | Reproducible environment | Node and PostgreSQL versions documented; npm ci, Prisma migrate/generate and builds reproduce from lockfiles. | Done: `npm ci`, migrations, tests and builds run on clean GitHub machines |
 | NFR-15 | Compatibility | Browser and API interoperability | Support current modern browsers; stable JSON APIs; verify same-origin production cookie behavior. | Not measured: no recorded cross-browser test |
 | NFR-16 | Testability | Regression and deployment gates | Unit/integration tests, isolated database, CI checks, smoke and E2E acceptance; preserve evidence. | Done: frontend and backend tests run on every push and pull request |
-| NFR-17 | Security | Dependency risk | At release, no unresolved critical/high findings; moderate findings reviewed and approved, no forced breaking upgrade. | Not met: the audit of 30 December 2026 found 0 critical and 6 high findings (2 backend, 4 frontend) in Prisma and frontend build dependencies. No forced upgrade was made; see docs/security/DEPENDENCY_SECURITY.md |
+| NFR-17 | Security | Dependency risk | At release, no unresolved critical/high findings; moderate findings reviewed and approved, no forced breaking upgrade. | Not met: the audit of 30 December 2026 found no backend findings after `mysql2` was updated, but 5 high findings remain in the frontend build tools. No forced upgrade was made; see docs/security/DEPENDENCY_SECURITY.md |
 | NFR-18 | Observability | Operational troubleshooting | Health route, redacted logs, transaction identifiers/status, migration logs, failure notifications. | Partial: health route and redacted errors exist; no automatic failure alerts recorded |
 
 ## 6. Dependability and security specification
@@ -264,9 +263,8 @@ Likelihood and impact are the team's estimates: Low, Medium or High.
 
 1. Booking completion and customer reviews are implemented and locally tested; the final live journey still needs verification. (FR-13).
 2. Event collaborators and change requests exist only as database tables (FR-29, FR-33).
-3. Rebooking, expense payments and guest CSV files have an API but no page (FR-34, FR-42, FR-47).
-4. The unfinished venue-list map button was removed; full map/video preview is not verified.
-5. There is no password reset or email verification.
+3. The unfinished venue-list map button was removed; full map/video preview is not verified.
+4. There is no password reset or email verification.
 
 ## 9. Verification
 

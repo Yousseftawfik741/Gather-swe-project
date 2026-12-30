@@ -63,7 +63,6 @@ These items come from the [SRS](../SRS.md) and have no GitHub issue yet.
 | Item | Requirement | Suggested owner |
 |---|---|---|
 | Verify booking completion and customer review on an eligible ended QA booking; notifications passed in reported live acceptance | FR-13, FR-50 | Everyone |
-| Add pages for rebooking, expense payments and guest CSV files | FR-34, FR-42, FR-47 | Youssef |
 | Confirm the remaining video preview behavior; venue-list map button removed in PR #114 | FR-08 | Mohamed |
 | Complete remaining TC-38 acceptance steps, including verified sandbox payment and cross-browser/mobile checks | FR-51 | Everyone |
 

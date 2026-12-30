@@ -6,7 +6,7 @@
 
 **Evidence:** [GitHub Actions run 52422211229](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52422211229). The manually dispatched run built and published the Gather image, updated the existing production Container App, and verified the deployed revision and health endpoint. This report records evidence for that revision, not a new deployment.
 
-**Later deployment:** the same application code was deployed again from commit `2e67e6c` on 30 December 2026 in [run 35](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52630587403). Tests, deployment and the health check passed.
+**Later deployment:** the same application code was deployed again from commit `2e67e6c` on 30 December 2026 in [run 35](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52630587403). Tests, deployment and the health check passed. It was deployed once more from `f91c4d6` on the same day in [run 38](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52652710380), with the new database step. All steps passed.
 
 ## 1. Automated release checks
 

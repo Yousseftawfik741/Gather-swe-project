@@ -66,20 +66,20 @@ Gather is a full-stack event planning and booking platform that connects custome
 ## System Architecture
 
 ```text
-Customer / Provider / Administrator
+Customer / Provider / Administrator / Guest
                  |
                HTTPS
                  |
          Azure Container Apps
                  |
-      React Frontend + Express API
+      React Frontend + Express API ------- Paymob (payments)
                  |
              Prisma ORM
                  |
           Neon PostgreSQL
 ```
 
-The production frontend and backend are served from the same origin. The frontend communicates with the backend through the `/api` path.
+The production frontend and backend are served from the same origin. The frontend communicates with the backend through the `/api` path. Guests open their invitation with a private link and do not need an account. Paymob shows the payment page and reports the result to the API in a signed message.
 
 ## Marketplace Approval Workflow
 

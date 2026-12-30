@@ -107,3 +107,10 @@ The counts did not change: 2 high in the backend, and 4 high and 11 moderate in 
 - Frontend: `css-select`, `domutils`, `htmlparser2` and `renderkid`, which belong to the build tools.
 
 The findings are still open. The automatic fix for the backend needs a new major version of Prisma, so it was not applied.
+
+## Backend Fixed on December 30, 2026
+
+- Backend: `mysql2` was updated to 3.27.0 with an override in `backend/package.json`. Prisma stays on version 7. The backend audit now reports 0 findings.
+- Frontend: 5 high and 11 moderate findings. `html-minifier-terser` was added to the list since the last audit. The other high findings are `css-select`, `domutils`, `htmlparser2` and `renderkid`. They belong to the build tools of `react-scripts`. `html-minifier-terser` has no fixed version yet, and the automatic fix for the others would downgrade `react-scripts` to 3.3.0.
+
+The frontend findings are still open. Removing them means replacing `react-scripts`.

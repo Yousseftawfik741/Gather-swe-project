@@ -37,6 +37,8 @@ flowchart LR
     U8(["Issue invitations and check in guests"])
     U9(["Review a completed booking"])
     U10(["Read notifications"])
+    U11(["View my account"])
+    U12(["Report a review"])
   end
   A --- U1
   A --- U2
@@ -48,6 +50,8 @@ flowchart LR
   A --- U8
   A --- U9
   A --- U10
+  A --- U11
+  A --- U12
   C(["Check availability"])
   S(["Verify payment signature"])
   P["💳 Paymob"]
@@ -119,7 +123,7 @@ flowchart LR
 | Actor | Requirements |
 |---|---|
 | Visitor | FR-01, FR-02, FR-06 to FR-11, FR-14 |
-| Customer | FR-12, FR-13, FR-22 to FR-28, FR-30, FR-33, FR-35 to FR-41, FR-43 to FR-46, FR-48, FR-49, FR-50 |
+| Customer | FR-05, FR-12, FR-13, FR-20 (report a review), FR-22 to FR-28, FR-30, FR-33 to FR-50 |
 | Guest | FR-45 |
 | Provider | FR-13 to FR-19, FR-31, FR-33, FR-50 |
 | Administrator | FR-14, FR-20, FR-50 |
