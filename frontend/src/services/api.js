@@ -15,9 +15,11 @@ export async function apiRequest(path, options = {}) {
   const isFormData =
     typeof FormData !== "undefined" && options.body instanceof FormData;
 
+  const isFile = typeof Blob !== "undefined" && options.body instanceof Blob;
+
   const headers = {
     Accept: "application/json",
-    ...(!isFormData && options.body !== undefined
+    ...(!isFormData && !isFile && options.body !== undefined
       ? { "Content-Type": "application/json" }
       : {}),
     ...options.headers,
@@ -26,6 +28,7 @@ export async function apiRequest(path, options = {}) {
   const body =
     options.body !== undefined &&
     !isFormData &&
+    !isFile &&
     typeof options.body !== "string"
       ? JSON.stringify(options.body)
       : options.body;
@@ -57,6 +60,32 @@ export async function apiRequest(path, options = {}) {
   }
 
   return data;
+}
+
+// For answers that are files instead of JSON, such as the guest list CSV.
+export async function apiDownload(path) {
+  let response;
+
+  try {
+    response = await fetch(
+      `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`,
+      { credentials: "include" }
+    );
+  } catch (error) {
+    throw new ApiError("Unable to connect to Gather server.", 0, error);
+  }
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+
+    throw new ApiError(
+      data?.message || "Something went wrong. Please try again.",
+      response.status,
+      data
+    );
+  }
+
+  return response.blob();
 }
 
 export default apiRequest;
