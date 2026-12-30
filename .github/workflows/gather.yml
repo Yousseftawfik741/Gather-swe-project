@@ -29,11 +29,11 @@ jobs:
       CI: "true"
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
@@ -60,7 +60,7 @@ jobs:
 
       - name: Save the frontend build
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: frontend-build
           path: frontend/build
@@ -97,11 +97,11 @@ jobs:
       BUILDER_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/gather_event_builder_test?schema=public
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "24"
           cache: npm
@@ -121,7 +121,7 @@ jobs:
 
       - name: Save the backend build
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: backend-build
           path: backend/dist
@@ -137,18 +137,18 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
 
       - name: Get the frontend build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: frontend-build
           path: package/frontend
 
       - name: Get the backend build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: backend-build
           path: package/dist
@@ -184,12 +184,17 @@ jobs:
       group: gather-production
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
 
       - name: Azure login
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -204,6 +209,30 @@ jobs:
           docker push "$IMAGE"
           echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
           echo "Published image: $IMAGE"
+
+      # Runs before the new version starts. Without the secret, the deployment
+      # stops if the live version is missing a database migration.
+      - name: Update the production database
+        if: inputs.deploy
+        env:
+          APP_NAME: ${{ vars.AZURE_CONTAINER_APP || 'gather-app-spain' }}
+          DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+        run: |
+          if [ -n "$DATABASE_URL" ]; then
+            cd backend
+            env -u DATABASE_URL npm ci
+            npx prisma migrate deploy --config prisma7.config.ts
+            exit 0
+          fi
+          az extension add --name containerapp --upgrade
+          LIVE=$(az containerapp show -n "$APP_NAME" -g rg-gather-spain --query 'properties.template.containers[0].image' -o tsv)
+          LIVE_COMMIT="${LIVE##*:}"
+          if git cat-file -e "$LIVE_COMMIT^{commit}" 2>/dev/null && git diff --quiet "$LIVE_COMMIT" HEAD -- backend/prisma/migrations; then
+            echo "No new migrations since the live version ($LIVE_COMMIT)."
+          else
+            echo "::error::Database migrations changed since the live version, or the live version is unknown. Add the PRODUCTION_DATABASE_URL secret to the production environment and run the deployment again."
+            exit 1
+          fi
 
       - name: Deploy production revision
         if: inputs.deploy
