@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Course | CSCI313 / ECEN 527 Software Engineering, Nile University |
+| Course | CSCI313 Software Engineering, Nile University |
 | Team | Omar Hatem (leader), Yasmin Abdelaziz, Youssef Tawfik, Mohamed Mostafa |
 | Describes | Application revision `e6366d0`, reviewed 29 December 2026 |
 | Live website | https://gather-app-spain.politefield-af240def.spaincentral.azurecontainerapps.io |
-| Last verified deployment | `e6366d0`, [GitHub Actions run 52422211229](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52422211229). Frontend/backend CI, container publish, deployment and production health verification passed. Authenticated account access and reported booking/moderation checks passed; TC-38 remains partially verified. |
+| Last verified deployment | `2e67e6c`, [run 35](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52630587403), 30 December 2026. Tests, builds, container publish, deployment and the health check passed. The application code is the same as in `e6366d0`. Authenticated account access and reported booking/moderation checks passed; TC-38 remains partially verified. |
 
 ## 1. Introduction
 
@@ -177,7 +177,7 @@ Summary: 44 Done, 4 Partial, 1 Not built, 3 API only.
 |---|---|---|---|---|---|
 | FR-50 | Booking and user notifications | Authenticated user | List own notifications, mark them read, and create them on booking and moderation decisions. | **Done**. Providers and administrators have a notification view; Youssef’s customer notifications page is merged in `13a88b8`, with the targeted frontend test passing | PRs #24, #25; `13a88b8` |
 | FR-51 | Integrated customer/provider workflows | All | Complete real API-driven browser journeys for discovery, booking, payment, provider and guest actions. | **Partial**. Pages use the real API; TC-38 records successful authenticated access and reported booking, notification, scheduling and listing-rejection checks. Remaining payment and other live acceptance steps are not yet verified | #51, #68, #49, #50 |
-| FR-52 | Deployment and health | Operator | Public HTTPS frontend and API; managed PostgreSQL; /api/health reachable; migration and smoke checks green. | **Done**. Existing Azure Container App updated and verified at `e6366d0` ([GitHub Actions run 52422211229](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52422211229)). | #51 |
+| FR-52 | Deployment and health | Operator | Public HTTPS frontend and API; managed PostgreSQL; /api/health reachable; migration and smoke checks green. | **Done**. Azure Container App last updated and checked at `2e67e6c` ([run 35](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52630587403)). | #51 |
 
 ## 4. External interfaces
 
@@ -199,7 +199,7 @@ Summary: 44 Done, 4 Partial, 1 Not built, 3 API only.
 | NFR-04 | Security | Payment authenticity | Require HMAC verification and matching signed data; no raw card data in Gather; replay safe. | Done in automated payment authenticity tests; deployed sandbox acceptance is not yet verified |
 | NFR-05 | Privacy | Limit guest and account exposure | Minimize PII, redact credential errors, limit invitation data, restrict exports. | Done: guest contacts and tokens are hidden from public responses and exports |
 | NFR-06 | Reliability | Atomicity and financial integrity | Transactions, database constraints, unique payment/review keys, immutable snapshots; no overpayment. | Done: covered by automated tests |
-| NFR-07 | Reliability | Recovery and availability | Use managed database backups, restore rehearsal, health monitoring and documented rollback. | Partial: hosted database and health check exist; a restore rehearsal is not recorded |
+| NFR-07 | Reliability | Recovery and availability | Use managed database backups, restore rehearsal, health monitoring and documented rollback. | Partial: hosted database and health check exist, and the README explains how to undo a deployment; a restore rehearsal is not recorded |
 | NFR-08 | Performance | Interactive responsiveness | Proposed target: p95 API reads ≤500 ms and writes ≤1 s under 20 concurrent users, excluding Paymob/network waits. Benchmark before accepting. | Not measured |
 | NFR-09 | Performance | Pagination and bounded data | Paginate marketplace, admin and notification lists; limit guest import size; avoid unbounded results. | Done: lists are paginated and guest import is limited to 500 rows; no load test |
 | NFR-10 | Usability | Consistent responsive experience | Navigation and forms work at mobile/tablet/desktop widths; clear error, empty and loading states. | Partial: responsive pages exist; a final check on phone, tablet and desktop is not recorded |
@@ -209,7 +209,7 @@ Summary: 44 Done, 4 Partial, 1 Not built, 3 API only.
 | NFR-14 | Portability | Reproducible environment | Node and PostgreSQL versions documented; npm ci, Prisma migrate/generate and builds reproduce from lockfiles. | Done: `npm ci`, migrations, tests and builds run on clean GitHub machines |
 | NFR-15 | Compatibility | Browser and API interoperability | Support current modern browsers; stable JSON APIs; verify same-origin production cookie behavior. | Not measured: no recorded cross-browser test |
 | NFR-16 | Testability | Regression and deployment gates | Unit/integration tests, isolated database, CI checks, smoke and E2E acceptance; preserve evidence. | Done: frontend and backend tests run on every push and pull request |
-| NFR-17 | Security | Dependency risk | At release, no unresolved critical/high findings; moderate findings reviewed and approved, no forced breaking upgrade. | Done at the last audit: 0 critical, 0 high; moderate findings documented in docs/security/DEPENDENCY_SECURITY.md |
+| NFR-17 | Security | Dependency risk | At release, no unresolved critical/high findings; moderate findings reviewed and approved, no forced breaking upgrade. | Not met: the audit of 30 December 2026 found 0 critical and 6 high findings (2 backend, 4 frontend) in Prisma and frontend build dependencies. No forced upgrade was made; see docs/security/DEPENDENCY_SECURITY.md |
 | NFR-18 | Observability | Operational troubleshooting | Health route, redacted logs, transaction identifiers/status, migration logs, failure notifications. | Partial: health route and redacted errors exist; no automatic failure alerts recorded |
 
 ## 6. Dependability and security specification

@@ -1,5 +1,7 @@
 # Gather Frontend Security and Authentication Notes
 
+> **Update:** the authentication branch described here was merged on 18 December 2026 in [PR #32](https://github.com/Yousseftawfik741/Gather-swe-project/pull/32). Sections 5, 15, 18 and 19 were written before that, so their "Pending" entries for publication and merge show the state at that time.
+
 ## 1. Project Configuration
 
 - Project: Gather
