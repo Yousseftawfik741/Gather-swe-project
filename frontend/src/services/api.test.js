@@ -1,4 +1,4 @@
-import apiRequest, { ApiError } from "./api";
+import apiRequest, { ApiError, apiDownload } from "./api";
 
 const originalFetch = global.fetch;
 
@@ -136,5 +136,41 @@ test("converts network failures into an ApiError", async () => {
     message: "Unable to connect to Gather server.",
     status: 0,
     data: networkError,
+  });
+});
+
+test("sends a file without changing it or adding a JSON content type", async () => {
+  mockResponse({ success: true });
+
+  const file = new Blob(["name,email,phone,group"], { type: "text/csv" });
+
+  await apiRequest("/events/1/guests/import", {
+    method: "POST",
+    headers: { "Content-Type": "text/csv" },
+    body: file,
+  });
+
+  const [, options] = global.fetch.mock.calls[0];
+
+  expect(options.body).toBe(file);
+  expect(options.headers["Content-Type"]).toBe("text/csv");
+});
+
+test("returns a downloaded file and reports a refused download", async () => {
+  const blob = new Blob(["name"]);
+
+  global.fetch.mockResolvedValueOnce({
+    ok: true,
+    status: 200,
+    blob: jest.fn().mockResolvedValue(blob),
+  });
+
+  await expect(apiDownload("/events/1/guests/export")).resolves.toBe(blob);
+
+  mockResponse({ message: "Event not found" }, 404);
+
+  await expect(apiDownload("/events/1/guests/export")).rejects.toMatchObject({
+    message: "Event not found",
+    status: 404,
   });
 });

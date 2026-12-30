@@ -6,10 +6,10 @@
 |---|---|---|---|
 | Yasmin Abdelaziz | Events, bookings, budget and guests | TC-01 to TC-38, TC-97, TC-98 | 40 |
 | Omar Hatem | Accounts, marketplace, approval and payments | TC-39 to TC-60 | 22 |
-| Youssef Tawfik | Frontend accounts, discovery, event workspace and checkout | TC-61 to TC-78, TC-101 | 19 |
+| Youssef Tawfik | Frontend accounts, discovery, event workspace and checkout | TC-61 to TC-78, TC-101 to TC-105 | 23 |
 | Mohamed Mostafa | Venues, services, provider and administrator pages | TC-79 to TC-96, TC-99, TC-100 | 20 |
 
-Of the 101 documented cases, 98 automated cases and 2 pipeline cases passed. TC-38 has partial live acceptance results: verified account access, event/booking workflow, confirmation, notifications, scheduling validation and listing rejection passed. No confirmed new defect was reported. The remaining unverified steps are identified in section 3.
+Of the 105 documented cases, 102 automated cases and 2 pipeline cases passed. TC-38 has partial live acceptance results: verified account access, event/booking workflow, confirmation, notifications, scheduling validation and listing rejection passed. No confirmed new defect was reported. The remaining unverified steps are identified in section 3.
 
 **Evidence for "Pass":** [GitHub Actions run 52331907615](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52331907615) on commit `bf85fe3`, 28 December 2026. The complete backend and frontend test suites passed in that run. TC-99 and TC-100 are merged in PR #114. [Run 52391863997](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52391863997) on `42afd16` passed backend CI, 108 frontend suites / 2,347 frontend regression tests and the additional live-only regression (4 suites / 13 tests). TC-97, TC-98 and TC-101 are now merged in `13a88b8`. Local verification passed all five booking-completion integration tests, 111 targeted frontend tests across eight suites, backend typecheck and frontend production build. [Run 52405294438](https://github.com/Yousseftawfik741/Gather-swe-project/actions/runs/52405294438) passed backend CI and all 109 frontend regression suites / 2,348 tests, the additional 4 suites / 13 live-only regression tests, and frontend production build. The public marketplace verification passed for 20 venues, 110 services and 330 service packages; this does not constitute TC-38.
 
@@ -128,6 +128,10 @@ TC-01 to TC-38 keep the numbers used in the project report.
 | TC-77 | FR-38 | Return from checkout | Success shows only after the server confirms it | [CustomerBookings](../../frontend/src/pages/CustomerBookings.test.js): displays successful payment only after server confirmation | Pass |
 | TC-78 | FR-33 | Request a cancellation | It is sent only after the customer confirms | [CustomerBookings](../../frontend/src/pages/CustomerBookings.test.js): submits a cancellation request after explicit confirmation | Pass |
 | TC-101 | FR-50 | Customer opens the notifications page and marks one as read | Own notifications appear and the change is confirmed | [CustomerNotifications](../../frontend/src/pages/CustomerNotifications.test.js): shows the customer’s own notifications and marks one as read | Pass (CI) |
+| TC-102 | FR-34 | Customer books a cancelled service again | A new selection is added and the button disappears | [LiveEventActions](../../frontend/src/pages/LiveEventActions.test.js): sends the new time and then hides the button | Pass |
+| TC-103 | FR-42 | Recording an expense payment fails, then the customer tries again | The same key is sent, so the payment is not recorded twice | [LiveEventActions](../../frontend/src/pages/LiveEventActions.test.js): a retry after a failure uses the same key | Pass |
+| TC-104 | FR-47 | Import a guest file with a wrong email | The page shows which line is wrong | [LiveEventActions](../../frontend/src/pages/LiveEventActions.test.js): shows which lines are wrong | Pass |
+| TC-105 | FR-49 | Issue an invitation | The designed invitation can be downloaded with the event name | [LiveEventActions](../../frontend/src/pages/LiveEventActions.test.js): offers the designed invitation with the event name | Pass |
 
 ### 2.4 Mohamed Mostafa: venues, services, provider and administrator pages
 

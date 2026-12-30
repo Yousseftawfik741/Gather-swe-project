@@ -9,14 +9,20 @@ sequenceDiagram
   participant A as API
   participant D as Database
   U->>W: Enter email and password
-  W->>A: POST /api/auth/login
+  alt Customer
+    W->>A: POST /api/auth/login
+  else Provider
+    W->>A: POST /api/auth/partner/login
+  else Administrator
+    W->>A: POST /api/auth/admin/login
+  end
   A->>A: Check rate limit and input
   A->>D: Find account
   D-->>A: Account
   alt Correct password and active account
     A-->>W: Session cookie and role
     W-->>U: Open the page for this role
-  else Wrong details
+  else Wrong details or wrong sign-in page
     A-->>W: 401
     W-->>U: Show an error
   end
@@ -90,11 +96,13 @@ sequenceDiagram
   A->>M: Create payment intention
   M-->>A: Checkout link
   A-->>C: Open the checkout page
-  C->>M: Pay the deposit or the full price
+  C->>M: Pay the deposit, the full price or the balance
   M->>A: POST /api/payments/paymob/webhook
-  A->>A: Check signature, amount, currency and order
-  alt Valid and successful
+  A->>A: Check signature, integration, order, amount and currency
+  alt Valid and paid
     A->>D: Set payment to SUCCEEDED
+  else Valid, but the payment failed
+    A->>D: Keep PENDING and save the failure reason
   else Invalid signature or data
     A-->>M: Rejected, nothing changes
   end
@@ -114,14 +122,20 @@ sequenceDiagram
   A->>D: Save only a digest of the token
   A-->>C: Private link, shown once
   C->>G: Share the link
+  G->>A: POST /api/guest-invitations/details
+  A-->>G: Event name, date and RSVP status
   G->>A: POST /api/guest-invitations/respond
   A->>D: Save ACCEPTED or DECLINED
   C->>A: POST /api/events/{id}/guests/{guestId}/qr
-  A-->>C: QR pass
+  alt Guest accepted
+    A-->>C: QR pass
+  else Not accepted
+    A-->>C: 409, no pass
+  end
   C->>A: POST /api/events/{id}/check-ins
   alt Valid pass for this event
     A->>D: Save one check-in
-  else Expired, replaced or other event
+  else Expired, replaced, already used or other event
     A-->>C: Rejected
   end
 ```

@@ -14,6 +14,7 @@ This page lists the main addresses. They were checked against the route files at
 | [Event builder](EVENT_BUILDER_API.md) | Selections, budget and expenses |
 | [Guest planning](GUEST_PLANNING_API.md) | Guests, checklist and invitations |
 | [Bookings](BOOKING_API.md) | Bookings, cancellations and completion |
+| [Payments](PAYMENT_API.md) | Starting a payment, its status and the Paymob result |
 
 ## Accounts
 
@@ -21,7 +22,9 @@ This page lists the main addresses. They were checked against the route files at
 |---|---|---|---|
 | `/api/auth/register` | POST | Visitor | Create a customer account |
 | `/api/auth/partner/register` | POST | Visitor | Apply as a provider |
-| `/api/auth/login` | POST | Visitor | Sign in |
+| `/api/auth/login` | POST | Visitor | Sign in on the customer page |
+| `/api/auth/partner/login` | POST | Visitor | Sign in as a provider |
+| `/api/auth/admin/login` | POST | Visitor | Sign in as an administrator |
 | `/api/auth/me` | GET | Signed-in user | Get the current account and renew the session |
 | `/api/auth/logout` | POST | Everyone | Sign out |
 

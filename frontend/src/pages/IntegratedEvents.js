@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { useAuth } from '../context/AuthContext';
@@ -11,60 +11,20 @@ import {
   requestData, eventPath, listWorkspaceEvents, findWorkspaceEvent, toEventFields,
   saveWorkspaceEvent, completeWorkspaceDraft, listGuests, addSelection, fetchReview, submitSelections
 } from '../services/eventWorkspaceApi';
+import { dateLabel, exportJson, Feedback, Loading, money, scheduleIso, useLoad, useMutation } from '../components/event-workspace/shared';
+import RebookSelection, { canRebook } from '../components/event-workspace/RebookSelection';
+import ExpensePayments from '../components/event-workspace/ExpensePayments';
+import GuestCsvPanel from '../components/event-workspace/GuestCsvPanel';
+import { createInvitationImage } from '../utils/invitationImage';
 import './IntegratedEvents.css';
 
 const steps = ['Event details', 'Venue', 'Services', 'Budget', 'Guests', 'Review'];
-const money = (value, currency = 'EGP') => value == null ? 'Not set' : `${currency} ${Number(value).toLocaleString('en-EG', { maximumFractionDigits: 2 })}`;
-const dateLabel = (value, timeZone) => value ? new Date(value).toLocaleString('en-EG', { dateStyle: 'medium', timeStyle: 'short', timeZone: timeZone || undefined }) : 'Date not set';
 
 function Layout({ title, subtitle, action, children }) {
   return <><Navbar /><main className="gather-integrated"><div className="gather-integrated-inner">
     <header className="gather-integrated-header"><div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>{action}</header>
     {children}
   </div></main><Footer /></>;
-}
-
-function useLoad(loader, key) {
-  const [state, setState] = useState({ loading: true, data: null, error: '', loader: null, key: null });
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let active = true;
-    setState({ loading: true, data: null, error: '', loader, key });
-    loader().then(data => { if (active) setState({ loading: false, data, error: '', loader, key }); })
-      .catch(error => { if (active) setState({ loading: false, data: null, error: error.message || 'Unable to load information.', loader, key }); });
-    return () => { active = false; };
-  }, [loader, key, attempt]);
-  return { ...(state.loader === loader && state.key === key ? state : { loading: true, data: null, error: '' }), refresh: () => setAttempt(value => value + 1) };
-}
-
-function Loading({ state }) {
-  if (state.loading) return <p role="status">Loading from Gather…</p>;
-  if (state.error) return <div role="alert"><p>{state.error}</p><button type="button" onClick={state.refresh}>Retry</button></div>;
-  return null;
-}
-
-function useMutation() {
-  const lock = useRef(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-  async function run(operation, message) {
-    if (lock.current) return undefined;
-    lock.current = true; setBusy(true); setError(''); setNotice('');
-    try {
-      const result = await operation();
-      if (message) setNotice(message);
-      return result;
-    } catch (failure) {
-      setError(failure.status === 0 ? 'The connection was interrupted. Refresh to check whether the change was saved before retrying.' : failure.message || 'The change could not be saved.');
-      return undefined;
-    } finally { lock.current = false; setBusy(false); }
-  }
-  return { busy, error, notice, run };
-}
-
-function Feedback({ action }) {
-  return <>{action.error && <p role="alert">{action.error}</p>}{action.notice && <p role="status">{action.notice}</p>}{action.busy && <p role="status">Saving to Gather…</p>}</>;
 }
 
 export function IntegratedMyEvents() {
@@ -99,12 +59,6 @@ function Fields({ fields, setFields, venueOnly = false }) {
 
 function selectionLabel(item) { return item.venuePackage?.name || item.venue?.name || item.servicePackage?.name || 'Marketplace selection'; }
 
-function scheduleIso(value) {
-  if (!value) return '';
-  const date = new Date(value);
-  return Number.isFinite(+date) ? date.toISOString() : '';
-}
-
 function SelectionSchedule({ item, eventStartDate, disabled, onSave }) {
   const isVenue = Boolean(item.venueId || item.venuePackageId);
   const [serviceSchedule, setServiceSchedule] = useState(() =>
@@ -138,8 +92,15 @@ function SelectionList({ path, kind, reloadKey = 0, type, eventStartDate, onChan
     }), 'Selection schedule saved.');
     if (result) { state.refresh(); onChange?.(); }
   }
+  async function rebook(item, scheduledAt) {
+    const result = await action.run(() => requestData(`${path}/selections/${item.id}/rebook`, {
+      method: 'POST', body: { scheduledAt }
+    }), 'Added again. Submit it to send a new booking request.');
+    if (result) { state.refresh(); onChange?.(); }
+  }
   return <><Loading state={state} /><Feedback action={action} />
-    {state.data && <ul className="gather-integrated-list">{items.map(item => <li key={item.id}><div><strong>{selectionLabel(item)}</strong><p>{money(item.estimatedPrice, item.currency)} · {item.status}</p>
+    {state.data && <ul className="gather-integrated-list">{items.map(item => <li key={item.id}><div><strong>{selectionLabel(item)}</strong><p>{money(item.estimatedPrice, item.currency)} · {item.status}{item.booking?.status === 'CANCELLED' && ' · Booking cancelled'}</p>
+      {kind === 'event' && canRebook(item, state.data) && <RebookSelection item={item} eventStartDate={eventStartDate} disabled={action.busy} onRebook={scheduledAt => rebook(item, scheduledAt)} />}
       {!item.bookingId && item.status === 'SELECTED' && !item.supersededAt &&
         <SelectionSchedule item={item} eventStartDate={eventStartDate} disabled={action.busy} onSave={scheduledAt => saveSchedule(item, scheduledAt)} />}</div>
       {item.bookingId ? <Link to={`/bookings/${item.bookingId}`}>View booking</Link> :
@@ -210,6 +171,7 @@ function BudgetPanel({ path, record }) {
   const [expense, setExpense] = useState({ category: '', description: '', amount: '' });
   const [editing, setEditing] = useState('');
   const [voidId, setVoidId] = useState('');
+  const [paying, setPaying] = useState(null);
   const [reason, setReason] = useState('');
   useEffect(() => { if (state.data) setBudget(state.data[0].plannedBudget ?? ''); }, [state.data]);
   async function saveBudget(e) {
@@ -231,13 +193,14 @@ function BudgetPanel({ path, record }) {
     {state.data && <><div className="gather-integrated-grid"><p>Planned budget: <strong>{money(state.data[0].plannedBudget, record.currency)}</strong></p><p>Recorded costs: <strong>{money(state.data[0].actualRecordedCost, record.currency)}</strong></p><p>Committed booking costs: <strong>{money(state.data[0].committedBookingCost, record.currency)}</strong></p></div>
       <form onSubmit={saveBudget}><label>Planned budget ({record.currency})<input type="number" min="0" step="0.01" value={budget} onChange={e => setBudget(e.target.value)} /></label><div className="gather-integrated-actions"><button disabled={action.busy}>Save budget</button></div></form>
       <h2>Manual expenses</h2><form onSubmit={saveExpense}><div className="gather-integrated-grid">{Object.entries(expense).map(([key, value]) => <label key={key}>{key[0].toUpperCase() + key.slice(1)}<input required value={value} onChange={e => setExpense(old => ({ ...old, [key]: e.target.value }))} {...(key === 'amount' ? { type:'number', min:'0.01', step:'0.01' } : {})} /></label>)}</div><div className="gather-integrated-actions"><button className="gi-primary" disabled={action.busy}>{editing ? 'Update expense' : 'Add expense'}</button>{editing && <button type="button" onClick={() => { setEditing(''); setExpense({ category:'', description:'', amount:'' }); }}>Cancel edit</button>}</div></form>
-      <ul className="gather-integrated-list">{state.data[1].map(item => <li key={item.id}><span>{item.description} · {item.category} · {money(item.amount, item.currency)} · {item.status}</span>{item.status === 'ACTIVE' && <div className="gather-integrated-actions"><button disabled={action.busy} onClick={() => { setEditing(item.id); setExpense({ category: item.category, description: item.description, amount: item.amount }); }}>Edit</button><button disabled={action.busy} onClick={() => setVoidId(item.id)}>Void</button></div>}</li>)}</ul>
+      <ul className="gather-integrated-list">{state.data[1].map(item => <li key={item.id}><span>{item.description} · {item.category} · {money(item.amount, item.currency)} · {item.status}{Number(item.paid) > 0 && ` · Paid ${money(item.paid, item.currency)}`}</span><div className="gather-integrated-actions"><button type="button" disabled={action.busy} onClick={() => setPaying(item)}>Payments</button>{item.status === 'ACTIVE' && <><button disabled={action.busy} onClick={() => { setEditing(item.id); setExpense({ category: item.category, description: item.description, amount: item.amount }); }}>Edit</button><button disabled={action.busy} onClick={() => setVoidId(item.id)}>Void</button></>}</div></li>)}</ul>
       {voidId && <form onSubmit={voidExpense}><label>Reason for voiding expense<input required value={reason} onChange={e => setReason(e.target.value)} /></label><div className="gather-integrated-actions"><button disabled={action.busy}>Confirm void</button><button type="button" onClick={() => setVoidId('')}>Cancel</button></div></form>}
     </>}
+    {paying && <ExpensePayments key={paying.id} path={path} expense={paying} onChange={state.refresh} onClose={() => setPaying(null)} />}
   </section>;
 }
 
-function GuestPanel({ path, kind }) {
+function GuestPanel({ path, kind, eventTitle }) {
   const loader = useCallback(async () => Promise.all([listGuests(path), requestData(`${path}/guest-groups`)]), [path]);
   const state = useLoad(loader, path);
   const action = useMutation();
@@ -247,12 +210,19 @@ function GuestPanel({ path, kind }) {
   const [credential, setCredential] = useState(null);
   const [token, setToken] = useState('');
   const [image, setImage] = useState('');
+  const [design, setDesign] = useState('');
   useEffect(() => {
     let active = true;
     setImage('');
-    if (credential) QRCode.toDataURL(credential.value, { width: 220, margin: 2 }).then(value => { if (active) setImage(value); }).catch(() => {});
+    setDesign('');
+    if (credential) {
+      QRCode.toDataURL(credential.value, { width: 220, margin: 2 }).then(value => { if (active) setImage(value); }).catch(() => {});
+      QRCode.toDataURL(credential.value, { width: 640, margin: 2 }).then(value => createInvitationImage(value, credential.guest, {
+        eventTitle, ...(credential.qr ? {} : { action: 'Reply to this invitation', instruction: 'Scan this QR code to accept or decline.', note: 'This invitation is personal. Please do not share it.' })
+      })).then(value => { if (active) setDesign(value); }).catch(() => {});
+    }
     return () => { active = false; };
-  }, [credential]);
+  }, [credential, eventTitle]);
   async function saveGuest(e) {
     e.preventDefault();
     const saved = await action.run(() => requestData(`${path}/guests${editing ? `/${editing}` : ''}`, { method: editing ? 'PATCH' : 'POST', body: { name: form.name, email: form.email || null, phone: form.phone || null, groupId: form.groupId || null } }), 'Guest saved.');
@@ -290,9 +260,10 @@ function GuestPanel({ path, kind }) {
         <button disabled={action.busy} onClick={async () => { if (!window.confirm(`Archive ${guest.name}?`)) return; if (await action.run(() => requestData(`${path}/guests/${guest.id}`, { method: 'DELETE' }), 'Guest archived.')) state.refresh(); }}>Archive</button>
         {kind === 'event' && !guest.checkIn && <><button disabled={action.busy} onClick={() => issue(guest, false)}>Issue invitation</button>{guest.rsvpStatus === 'ACCEPTED' && <button disabled={action.busy} onClick={() => issue(guest, true)}>Issue QR pass</button>}</>}</div></li>)}</ul>
       {kind === 'draft' && <p className="gi-note">Invitations and attendance become available after completing the event.</p>}
-      {credential && <div className="gather-integrated-panel"><h3>{credential.guest}: {credential.qr ? 'attendance pass' : 'RSVP invitation'}</h3><p>Share only with this guest. This credential will not be shown again after leaving this page.</p>{image && <img className="gi-qr" src={image} alt={credential.qr ? 'Guest attendance QR code' : 'Guest RSVP QR code'} />}<p className="gi-secret">{credential.value}</p><button onClick={() => setCredential(null)}>Hide credential</button></div>}
+      {credential && <div className="gather-integrated-panel"><h3>{credential.guest}: {credential.qr ? 'attendance pass' : 'RSVP invitation'}</h3><p>Share only with this guest. This credential will not be shown again after leaving this page.</p>{image && <img className="gi-qr" src={image} alt={credential.qr ? 'Guest attendance QR code' : 'Guest RSVP QR code'} />}<p className="gi-secret">{credential.value}</p>{design && <a className="gi-button gi-primary" href={design} download={credential.qr ? 'gather-qr-pass.png' : 'gather-invitation.png'}>Download {credential.qr ? 'QR pass' : 'invitation'}</a>} <button onClick={() => setCredential(null)}>Hide credential</button></div>}
       {kind === 'event' && <form onSubmit={checkIn}><label>Attendance token (from guest QR pass)<input required value={token} onChange={e => setToken(e.target.value)} autoComplete="off" /></label><div className="gather-integrated-actions"><button disabled={action.busy}>Check in guest</button></div></form>}
     </>}
+    <GuestCsvPanel path={path} onChange={state.refresh} />
   </section>;
 }
 
@@ -362,7 +333,7 @@ function BuilderWorkspace({ initial, initialType, initialStep = 0 }) {
     {step === 1 && path && <section className="gather-integrated-panel"><MarketplacePicker path={path} kind={record.kind} type="venue" eventType={fields.type} eventStartDate={record.startDate} /><h2>External venue (optional)</h2><Fields fields={fields} setFields={setFields} venueOnly /></section>}
     {step === 2 && path && <section className="gather-integrated-panel"><MarketplacePicker path={path} kind={record.kind} type="service" eventType={fields.type} eventStartDate={record.startDate} /></section>}
     {step === 3 && (record?.kind === 'event' ? <BudgetPanel path={path} record={record} /> : <section className="gather-integrated-panel"><h2>Planning budget</h2><label>Planned budget (EGP)<input type="number" min="0" step="0.01" value={fields.plannedBudget} onChange={e => setFields(old => ({ ...old, plannedBudget:e.target.value }))} /></label><p>Record expenses after completing the draft.</p></section>)}
-    {step === 4 && path && <GuestPanel path={path} kind={record.kind} />}
+    {step === 4 && path && <GuestPanel path={path} kind={record.kind} eventTitle={record.title} />}
     {step === 5 && path && <><section className="gather-integrated-panel"><h2>{fields.title || 'Untitled event'}</h2><p>{availableEventTypes[fields.type]} · {fields.startDate.replace('T',' ')}</p><p>{fields.city}</p><p>Expected guests: {fields.guestCount || 'Not set'}</p></section><ReviewPanel path={path} kind={record.kind} eventStartDate={record.startDate} /></>}
     <div className="gather-integrated-actions">
       {step > 0 && <button disabled={action.busy} onClick={() => save(step - 1)}>Previous</button>}
@@ -430,13 +401,6 @@ function CustomerEventBuilder() {
   return <BuilderWorkspace key={id || 'new'} initial={state.data} initialType={initialType} initialStep={id ? initialStep : 0} />;
 }
 
-function exportJson(data, name) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-  const anchor = document.createElement('a');
-  anchor.href = url; anchor.download = name; anchor.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 function EventSummary({ record, section }) {
   const path = eventPath(record.kind, record.id);
   const base = `/my-events/${record.id}`;
@@ -448,7 +412,7 @@ function EventSummary({ record, section }) {
     </nav>
     <Feedback action={action} />
     {section === 'dashboard' && <><section className="gather-integrated-panel"><h2>Event details</h2><p>{availableEventTypes[record.type]} · {record.city || 'City not specified'}</p><p>{record.description}</p><p>{record.externalVenueName && `External venue: ${record.externalVenueName}`}</p><p>Expected guests: {record.guestCount ?? 'Not set'}</p>{record.kind === 'event' && <button disabled={action.busy} onClick={async () => { const data = await action.run(() => requestData(`${path}/export`)); if (data) exportJson(data, `event-${record.id}.json`); }}>Export event summary</button>}</section><ChecklistPanel path={path} /><ReviewPanel path={path} kind={record.kind} eventStartDate={record.startDate} /></>}
-    {section === 'guests' && <GuestPanel path={path} kind={record.kind} />}
+    {section === 'guests' && <GuestPanel path={path} kind={record.kind} eventTitle={record.title} />}
     {section === 'budget' && (record.kind === 'event' ? <BudgetPanel path={path} record={record} /> : <p>Complete your draft before recording expenses.</p>)}
     {section === 'seating' && <SeatingPanel path={path} kind={record.kind} />}
   </Layout>;
